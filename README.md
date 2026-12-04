@@ -9,7 +9,7 @@ Arabic & English UI · Pick your audio tracks · Confirm playlists before they s
 
 <br>
 
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0b0d12?style=for-the-badge&logo=windows&logoColor=FFC21A) ![Python](https://img.shields.io/badge/python-3.12-0b0d12?style=for-the-badge&logo=python&logoColor=FFC21A) ![Engine](https://img.shields.io/badge/engine-yt--dlp-0b0d12?style=for-the-badge&logoColor=FFC21A) ![UI](https://img.shields.io/badge/UI-AR%20%7C%20EN-0b0d12?style=for-the-badge&logoColor=FFC21A)
+![License](https://img.shields.io/badge/license-MIT-0b0d12?style=for-the-badge&logoColor=FFC21A) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0b0d12?style=for-the-badge&logo=windows&logoColor=FFC21A) ![Python](https://img.shields.io/badge/python-3.12-0b0d12?style=for-the-badge&logo=python&logoColor=FFC21A) ![Engine](https://img.shields.io/badge/engine-yt--dlp-0b0d12?style=for-the-badge&logoColor=FFC21A) ![UI](https://img.shields.io/badge/UI-AR%20%7C%20EN-0b0d12?style=for-the-badge&logoColor=FFC21A)
 
 <br>
 
@@ -149,6 +149,13 @@ Every option in the UI shows the real `yt-dlp` flag it uses.
 - Sahab is a front-end for `yt-dlp`. **Only download content you have the right to download**, and respect the platform's terms and your local law.
 - Signing in with a browser's cookies can fail while Chrome or Edge is open — Firefox is the most reliable.
 - Estimated sizes are an approximation (marked with `≈`) when YouTube doesn't report exact sizes.
+
+<br>
+
+## 📄 License
+
+Sahab's own code is released under the [MIT License](LICENSE).
+The bundled tools keep their own licenses: [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [ffmpeg](https://ffmpeg.org/) (GPL build), [deno](https://deno.com/) (MIT).
 
 <br>
 
