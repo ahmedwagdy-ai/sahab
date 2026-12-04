@@ -1,0 +1,107 @@
+/* ===== Theme "Reimagined" — after the Windows 10 Redesign concept (warm charcoal, glass, yellow accent, outline controls) ===== */
+:root[data-theme=dark]{
+  --bg:#06080B;--side:rgba(26,22,22,.72);--s1:rgba(30,27,27,.78);--s2:rgba(255,255,255,.055);--s3:rgba(255,255,255,.10);
+  --bd:rgba(255,255,255,.16);--tx:#f4efec;--mu:#a79d98;
+  --ac:#FFC21A;--ac2:#FFA800;--acs:rgba(255,194,26,.14);--on-ac:#17120a;
+  --sh:0 18px 44px rgba(0,0,0,.5);--track:transparent;--ok:#7dd87f;--err:#ff6a52;--warn:#ffb020;--glass:blur(18px) saturate(1.2)}
+:root[data-theme=light]{
+  --bg:#f4ece6;--side:rgba(255,255,255,.62);--s1:rgba(255,255,255,.78);--s2:rgba(40,25,20,.045);--s3:rgba(40,25,20,.09);
+  --bd:rgba(40,25,20,.2);--tx:#1d1613;--mu:#7a6c66;
+  --ac:#F2A900;--ac2:#FFC21A;--acs:rgba(242,169,0,.16);--on-ac:#1d1300;
+  --sh:0 16px 38px rgba(120,60,40,.16);--track:transparent;--glass:blur(18px) saturate(1.1)}
+body{
+  background:
+   radial-gradient(900px 520px at 88% -12%,rgba(225,76,50,.30),transparent 62%),
+   radial-gradient(760px 520px at -8% 108%,rgba(159,82,69,.26),transparent 60%),var(--bg)}
+:root[data-theme=light] body{background:
+   radial-gradient(900px 520px at 88% -12%,rgba(255,150,110,.55),transparent 62%),
+   radial-gradient(760px 520px at -8% 108%,rgba(255,200,150,.5),transparent 60%),var(--bg)}
+/* thin, airy type like the concept */
+h1,h2,h3{font-weight:400;letter-spacing:.2px}
+.top h1{font-size:25px;font-weight:300}
+b,strong{font-weight:600}
+/* floating rounded sidebar */
+.app{padding:12px;gap:12px}
+.side{border:1px solid var(--bd);border-radius:26px;background:linear-gradient(180deg,var(--side),rgba(12,10,10,.86) 100%);backdrop-filter:var(--glass);padding:16px 12px;box-shadow:var(--sh)}
+:root[data-theme=light] .side{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,235,220,.6))}
+.main{border-radius:26px}
+.brand b{font-weight:600;font-size:16px}
+.nav{border-radius:14px;color:var(--mu);position:relative;font-weight:400}
+.nav:hover{background:var(--s2);color:var(--tx)}
+.nav.on{background:var(--s2);color:var(--tx);font-weight:500}
+.nav.on::before{content:"";position:absolute;inset-inline-start:-12px;top:22%;bottom:22%;width:4px;border-radius:4px;background:var(--ac)}
+.nav.on svg{color:var(--ac)}
+.nav .n{background:transparent;border:1px solid var(--bd);color:var(--mu)}
+.nav.on .n{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+.speedbox{border-radius:18px;background:var(--s2);border:1px solid var(--bd)}
+.speedbox .v{font-weight:300}
+/* glass cards */
+.add,.job,.dlg,.panel,.toast,.q2 .bx{background:var(--s1);backdrop-filter:var(--glass);border:1px solid var(--bd)}
+.add{border-radius:26px;padding:18px}
+.job{border-radius:22px;padding:13px;gap:16px}
+.dlg{border-radius:26px}.panel{border-radius:26px 0 0 26px;border-inline-start:1px solid var(--bd)}
+.panel{top:12px;bottom:12px}[dir=rtl] .panel{border-radius:0 26px 26px 0}
+.toast{border-radius:18px}.q2 .bx{border-radius:22px}
+.th{border-radius:16px;overflow:hidden}
+/* outline controls (search-field look) */
+.urlbox,select,input[data-i],.btn2,.seg{background:transparent;border:1.5px solid var(--bd);border-radius:16px}
+.urlbox:focus-within,select:focus,input[data-i]:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.seg{padding:3px;height:44px}
+.seg button{border-radius:12px;color:var(--mu);font-weight:400}
+.seg button:hover{color:var(--tx)}
+:root .seg button.on,:root .seg button.on:hover{background:var(--ac)!important;color:var(--on-ac)!important;font-weight:700;box-shadow:none}
+select,input[data-i]{height:44px}
+.fld label{font-weight:500;letter-spacing:.2px;color:var(--mu)}
+.btn2{font-weight:500}.btn2:hover{border-color:var(--ac);color:var(--ac)}
+/* primary = flat yellow */
+.go,.clip button.a,.pick .go{background:var(--ac)!important;color:var(--on-ac)!important;box-shadow:none;border-radius:16px;font-weight:700}
+.go:hover{filter:brightness(1.06)}
+.adv-t{background:transparent;border:1.5px solid var(--bd);color:var(--tx);border-radius:16px;font-weight:500}
+.adv-t svg{color:var(--ac)}
+.adv-t:hover{border-color:var(--ac);filter:none}
+/* switch */
+.sw{background:transparent;border:1.5px solid var(--bd);width:40px;height:23px}
+.sw::after{background:var(--mu);width:15px;height:15px;top:3px;inset-inline-start:3.5px;box-shadow:none}
+.tog.on .sw{background:var(--ac);border-color:var(--ac)}
+.tog.on .sw::after{background:var(--on-ac);inset-inline-start:20px}
+/* thin outlined progress, yellow fill (like the flyout) */
+.bar{height:8px;border-radius:8px;background:var(--track);border:1.5px solid var(--bd);margin:9px 0 7px}
+.bar>b{background:var(--ac)!important;border-radius:8px}
+.bar.shim>b{background-image:linear-gradient(90deg,var(--ac),#fff7,var(--ac))!important}
+.bar.error>b{background:var(--err)!important}.bar.cancelled>b{background:var(--warn)!important}
+/* badges / tags flat + outlined */
+.badge,.tag{background:transparent;border:1px solid var(--bd);color:var(--mu)}
+.badge.downloading{color:var(--ac);border-color:rgba(255,194,26,.5)}
+.badge.fetching,.badge.processing{background:transparent;color:var(--ac);border-color:rgba(255,194,26,.5)}
+.badge.error{background:transparent;border-color:rgba(255,106,82,.5)}.badge.cancelled{background:transparent;border-color:rgba(255,176,32,.5)}
+.tag.g{border-color:rgba(125,216,127,.45)}
+/* round outlined action buttons (pause button in the concept) */
+.ibtn{border-radius:12px}
+.acts .ibtn{border-radius:50%;border:1.5px solid transparent;width:34px;height:34px}
+.acts .ibtn:hover{border-color:var(--bd);background:transparent}
+.acts .ibtn.pri{background:transparent;border-color:var(--ac);color:var(--ac)}
+.acts .ibtn.pri:hover{background:var(--ac);color:var(--on-ac)}
+.acts .ibtn.warn{background:transparent;border-color:var(--warn);color:var(--warn)}
+.acts .ibtn.danger:hover{border-color:var(--err)}
+.clip{border-radius:18px;border:1.5px dashed var(--ac);background:var(--acs)}
+.clip svg{color:var(--ac)}
+.plhint{color:var(--ac)}
+.warn{border-radius:16px}
+.empty .art{background:transparent;border:1.5px solid var(--bd);color:var(--ac);border-radius:50%}
+/* links underlined like "Show in folder" */
+.job .lk,.job .link{text-decoration:underline;text-underline-offset:3px}
+.dot{background:var(--ac)!important}
+/* logo tile stays black; give it the yellow ring */
+.logo{border-radius:14px!important}
+:root[data-theme=dark] .logo{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.scrim,.q2{backdrop-filter:blur(6px)}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+/* accent used as TEXT/ICON: darker amber on light for contrast */
+:root[data-theme=dark]{--acx:#FFC21A}
+:root[data-theme=light]{--acx:#9a6400}
+.badge.downloading,.badge.fetching,.badge.processing,.plhint,.adv-t svg,.clip svg,.nav.on svg,.btn2:hover,.empty .art,.acts .ibtn.pri{color:var(--acx)}
+:root[data-theme=light] .badge.downloading,:root[data-theme=light] .badge.fetching,:root[data-theme=light] .badge.processing{border-color:rgba(154,100,0,.5)}
+:root[data-theme=light] .acts .ibtn.pri{border-color:var(--ac)}
+.acts .ibtn.pri:hover{color:var(--on-ac)}
+.panel h3,.sec h4,.dlg .sec h4{color:var(--acx);font-weight:600}
+:root[data-theme=light] .mini,:root[data-theme=light] .chip.on{color:var(--acx)}

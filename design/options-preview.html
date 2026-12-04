@@ -1,0 +1,392 @@
+<style>
+:root{--font:"Segoe UI Variable Text","Segoe UI",system-ui,Tahoma,sans-serif;--ok:#16a34a;--warn:#d97706}
+.root[data-theme=light]{--bg:#f3f4f9;--s1:#fff;--s2:#f3f4f9;--s3:#e8eaf3;--bd:#e3e6ef;--tx:#171a23;--mu:#6b7385;--ac:#4f5bf0;--ac2:#9b51e0;--acs:rgba(79,91,240,.09);--sh:0 8px 24px rgba(30,40,90,.07)}
+.root[data-theme=dark]{--bg:#0b0d12;--s1:#141822;--s2:#1b2030;--s3:#232a3c;--bd:#262d3f;--tx:#e9ecf4;--mu:#8d96ab;--ac:#6d7cff;--ac2:#b46bff;--acs:rgba(109,124,255,.14);--sh:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0}
+.root{font:14px/1.55 var(--font);background:var(--bg);color:var(--tx);border-radius:16px;padding:16px;max-width:1040px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{font-size:18px;font-weight:700}
+.top .sp{flex:1}
+.legend{display:flex;gap:8px;flex-wrap:wrap;color:var(--mu);font-size:12px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;white-space:nowrap}
+.pill.new{background:rgba(79,91,240,.12);color:var(--ac)}
+.pill.ex{background:rgba(22,163,74,.13);color:var(--ok)}
+.pill.rec{background:rgba(217,119,6,.14);color:var(--warn)}
+.pill.e1{background:var(--s3);color:var(--mu)}
+.pill.e2{background:var(--s3);color:var(--mu)}
+.pill.e3{background:rgba(244,63,94,.12);color:#e11d48}
+.ibtn{padding:6px 12px;border-radius:9px;background:var(--s1);border:1px solid var(--bd);font-size:12.5px;color:var(--mu)}
+.ibtn:hover{color:var(--tx);border-color:var(--ac)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;background:var(--s1);border:1px solid var(--bd);border-radius:14px;margin-bottom:12px}
+.tab{padding:8px 13px;border-radius:10px;color:var(--mu);font-weight:600;font-size:13px;white-space:nowrap;display:flex;gap:7px;align-items:center}
+.tab:hover{color:var(--tx)}
+.tab.on{background:var(--acs);color:var(--ac)}
+.tab .n{font-size:11px;min-width:20px;text-align:center;padding:0 6px;border-radius:20px;background:var(--s3);color:var(--mu)}
+.tab.on .n{background:var(--ac);color:#fff}
+.list{display:flex;flex-direction:column;gap:10px}
+.opt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;background:var(--s1);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.opt.picked{border-color:var(--ac)}
+.main{padding:14px 16px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.head b{font-size:14.5px}
+.head .sp{flex:1}
+.want{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);padding:3px 10px;border-radius:20px;border:1px solid var(--bd);background:var(--s2)}
+.want:hover{border-color:var(--ac);color:var(--tx)}
+.want.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.d{color:var(--mu);font-size:12.8px}
+.note{font-size:12px;color:var(--warn);display:flex;gap:6px}
+.seg{display:flex;flex-wrap:wrap;background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:2px;width:fit-content;max-width:100%}
+.seg button{padding:7px 13px;border-radius:9px;color:var(--mu);font-size:13px;font-weight:500;transition:.15s}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--s1);color:var(--ac);font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.14)}
+.root[data-theme=dark] .seg button.on{background:var(--s3)}
+.seg.multi button.on::before{content:"✓ "}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer;width:fit-content}
+.sw{width:38px;height:22px;border-radius:20px;background:var(--s3);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.tog.on .sw{background:var(--ac)}.tog.on .sw::after{inset-inline-start:19px}
+.tog span.s{font-size:13px;color:var(--mu)}.tog.on span.s{color:var(--tx);font-weight:600}
+.inp{display:flex;gap:8px;flex-wrap:wrap}
+.inp label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mu)}
+.inp input{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:150px;outline:0;direction:ltr;text-align:start;color:var(--tx)}
+.inp input:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.help{background:var(--acs);border-inline-start:1px solid var(--bd);padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:0}
+.help .hh{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ac)}
+.help .hh i{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
+.help p{color:var(--tx)}
+.help .row{padding:7px 10px;border-radius:9px;color:var(--mu);border:1px solid transparent}
+.help .row.act{background:var(--s1);border-color:var(--ac);color:var(--tx)}
+.help .row b{display:block;font-size:11.5px;color:var(--mu);margin-bottom:1px}
+.help .row.act b{color:var(--ac)}
+.help code{direction:ltr;text-align:left;display:block;font:11.5px Consolas,"Cascadia Mono",monospace;background:var(--s1);border:1px dashed var(--bd);padding:5px 9px;border-radius:8px;color:var(--mu);word-break:break-all;margin-top:2px}
+.foot{position:sticky;bottom:0;margin-top:12px;background:var(--s1);border:1px solid var(--ac);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:var(--sh)}
+.foot .sp{flex:1}
+.foot b{font-size:14px}
+.go{padding:9px 20px;border-radius:11px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:700}
+.go:hover{filter:brightness(1.08)}
+@media(max-width:760px){.opt{grid-template-columns:1fr}.help{border-inline-start:0;border-top:1px solid var(--bd)}}
+</style>
+
+<div class="root" id="root" data-theme="light" dir="rtl">
+  <div class="top">
+    <h1>كل الخيارات الممكنة إضافتها</h1>
+    <span class="sp"></span>
+    <button class="ibtn" id="all">تحديد كل الجديد</button>
+    <button class="ibtn" id="none">مسح التحديد</button>
+    <button class="ibtn" id="theme">🌙 داكن</button>
+  </div>
+  <div class="legend" style="margin-bottom:12px">
+    <span class="pill ex">موجود</span> في التطبيق الآن
+    <span class="pill new">جديد</span> يمكن إضافته
+    <span class="pill rec">مقترح</span> أنصح به
+    <span class="pill e1">سهل</span><span class="pill e2">متوسط</span><span class="pill e3">أصعب</span> جهد التنفيذ
+    <span>— اضغط «أريدها» على ما يعجبك، واختر قيمة لترى الشرح بجانبها.</span>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="list"></div>
+  <div class="foot"><b id="cnt"></b><span class="sp"></span><span class="d" style="font-size:12px">المقترح محدَّد مسبقًا — عدّله كما تشاء</span><button class="go" id="send">إرسال اختياراتي</button></div>
+</div>
+
+<script>
+const O=(o)=>o;
+const TABS=[
+{id:'type',n:'النوع والجودة',o:[
+ O({id:'kind',t:'نوع التنزيل',d:'فيديو كامل أم صوت فقط؟',rec:1,e:1,ch:[
+  {v:'video',l:'فيديو + صوت',def:1,h:'الملف الكامل بالصورة والصوت، وهو السلوك الحالي.',f:'(الافتراضي)'},
+  {v:'audio',l:'صوت فقط',h:'يستخرج الصوت وحده، مناسب للمحاضرات والموسيقى والبودكاست. الملف أصغر بكثير وأسرع تنزيلًا، فيوفّر إنترنت.',f:'-x --audio-format mp3'},
+  {v:'mute',l:'فيديو بلا صوت',h:'الصورة فقط. يفيدك لو ستركّب صوتًا آخر فوقها.',f:'-f bv'}]}),
+ O({id:'quality',t:'أعلى جودة',d:'سقف الدقة؛ لا ينزّل أعلى منه أبدًا.',ex:1,e:1,ch:[
+  {v:'2160',l:'2160p',h:'4K: أعلى جودة وأكبر حجم، ويحتاج جهازًا قويًا للتشغيل.',f:'-S res:2160'},
+  {v:'1440',l:'1440p',h:'2K: أوضح من Full HD قليلًا، وحجمه أكبر بنحو الضعف.',f:'-S res:1440'},
+  {v:'1080',l:'1080p',def:1,h:'Full HD: التوازن الأنسب بين الجودة والحجم لمعظم الشاشات (الافتراضي).',f:'-S res:1080'},
+  {v:'720',l:'720p',h:'HD: حجم أقل بوضوح، مناسب للهاتف والمشاهدة العابرة.',f:'-S res:720'},
+  {v:'480',l:'480p',h:'جودة متوسطة بحجم صغير، لتوفير الإنترنت والمساحة.',f:'-S res:480'},
+  {v:'360',l:'360p',h:'أقل حجم ممكن، الصورة واضحة على شاشة صغيرة فقط.',f:'-S res:360'}]}),
+ O({id:'vcodec',t:'ترميز الفيديو',d:'طريقة ضغط الصورة: تؤثر على التوافق والحجم.',rec:1,e:1,ch:[
+  {v:'h264',l:'H.264',def:1,h:'الأكثر توافقًا: يعمل على التلفاز والهواتف القديمة وكل المشغّلات. الحجم أكبر قليلًا (الوضع الحالي).',f:'-S vcodec:h264'},
+  {v:'vp9',l:'VP9',h:'حجم أصغر بنفس الجودة تقريبًا، لكن بعض الأجهزة القديمة لا تشغّله بسلاسة.',f:'-S vcodec:vp9'},
+  {v:'av1',l:'AV1',h:'الأصغر حجمًا، لكنه يحتاج جهازًا حديثًا ويتقطع على القديم.',f:'-S vcodec:av01'},
+  {v:'best',l:'الأفضل',h:'يترك الاختيار ليوتيوب دون تفضيل ترميز، فيأخذ أعلى جودة متاحة.',f:'(بدون vcodec في -S)'}]}),
+ O({id:'fps',t:'معدل الإطارات',d:'عدد الصور في الثانية.',e:1,ch:[
+  {v:'any',l:'الأعلى متاح',def:1,h:'يأخذ 60 إطارًا إن وُجدت: حركة أنعم وحجم أكبر.',f:'(الافتراضي)'},
+  {v:'30',l:'حتى 30',h:'يتجاهل نسخ 60 إطارًا، فيقلّ الحجم. كافٍ للمحاضرات والمسلسلات.',f:'-f "bv[fps<=30]+ba"'}]}),
+ O({id:'cont',t:'صيغة الملف',d:'الحاوية التي توضع فيها الصورة والصوت.',e:1,ch:[
+  {v:'mp4',l:'MP4',def:1,h:'الأوسع توافقًا مع التلفاز والهواتف والمشغّلات (الحالي).',f:'--merge-output-format mp4'},
+  {v:'mkv',l:'MKV',h:'يقبل أي ترميز وعدة مسارات صوت وترجمات دون قيود، لكن بعض التلفازات لا تفتحه.',f:'--merge-output-format mkv'},
+  {v:'webm',l:'WebM',h:'صيغة مفتوحة وخفيفة، وقد لا تدعم تضمين الصورة المصغّرة وبعض الترجمات.',f:'--merge-output-format webm'}]}),
+ O({id:'recode',t:'تحويل إلى H.264 عند الحاجة',d:'إعادة ترميز الملف بعد التنزيل.',e:2,tg:1,
+  on:'لو نزل الفيديو بترميز آخر (VP9/AV1) يُحوَّل إلى H.264 ليعمل في كل مكان. أبطأ ويستهلك المعالج.',
+  off:'يبقى الملف كما نزل من يوتيوب دون معالجة إضافية.',f:'--recode-video mp4'})
+]},
+{id:'audio',n:'الصوت',o:[
+ O({id:'tracks',t:'مسارات الصوت',d:'أي لغات تُضمَّن في الملف. هذا هو الخيار الذي تقترحه بدل «عربي + إنجليزي / عربي إن وُجد».',ex:1,rec:1,e:2,ch:[
+  {v:'aren',l:'عربي + إنجليزي',def:1,h:'يضع مسارين في الملف: عربي وإنجليزي. إن توفّر أحدهما فقط يأخذه دون تكرار. تبدّل بينهما من المشغّل.',f:'-f "bv+ba[language^=ar]+ba[language^=en]/…"'},
+  {v:'ar',l:'عربي فقط',h:'مسار عربي واحد. إن لم يوجد عربي يأخذ الصوت الأصلي للفيديو.',f:'-f "bv+ba[language^=ar]/bv+ba"'},
+  {v:'orig',l:'الأصلي فقط',h:'الصوت الأصلي للفيديو في مسار واحد. الأصغر حجمًا.',f:'-f "bv+ba[language=orig]/bv+ba"'},
+  {v:'all',l:'كل اللغات',h:'يضم كل مسارات الدبلجة المتاحة. يزيد الحجم مع كل لغة، ومناسب للأرشفة.',f:'-f "bv+mergeall[vcodec=none]" --audio-multistreams'}]}),
+ O({id:'first',t:'المسار الأول في الملف',d:'أغلب المشغّلات تبدأ بأول مسار تلقائيًا.',rec:1,e:1,ch:[
+  {v:'ar',l:'العربي أولًا',def:1,h:'يبدأ الفيديو بالعربي، ويبقى الإنجليزي في قائمة الصوت.',f:'(ترتيب الدمج)'},
+  {v:'en',l:'الإنجليزي أولًا',h:'يبدأ بالإنجليزي وتبدّل إلى العربي يدويًا.',f:'(ترتيب الدمج)'},
+  {v:'orig',l:'الأصلي أولًا',h:'يبدأ بلغة الفيديو الأصلية، أيًّا كانت.',f:'(ترتيب الدمج)'}]}),
+ O({id:'afmt',t:'صيغة الصوت',d:'تُستخدم عند اختيار «صوت فقط».',note:'يعمل فقط مع نوع التنزيل «صوت فقط».',e:1,ch:[
+  {v:'mp3',l:'MP3',def:1,h:'الأوسع توافقًا مع كل الأجهزة والسيارات.',f:'--audio-format mp3'},
+  {v:'m4a',l:'M4A',h:'جودة أفضل من MP3 بحجم مماثل، ويعمل على أجهزة آبل وأندرويد.',f:'--audio-format m4a'},
+  {v:'opus',l:'Opus',h:'أفضل جودة لكل ميغابايت، وهو صوت يوتيوب الأصلي فلا يُعاد ضغطه.',f:'--audio-format opus'},
+  {v:'flac',l:'FLAC',h:'بلا فقد إضافي، لكن الأصل مضغوط أصلًا فالحجم يكبر بلا فائدة تُذكر.',f:'--audio-format flac'},
+  {v:'wav',l:'WAV',h:'غير مضغوط: حجم كبير جدًا، مفيد فقط للتحرير الصوتي.',f:'--audio-format wav'}]}),
+ O({id:'abr',t:'جودة الصوت',d:'معدل البيانات عند التحويل (للصوت فقط).',note:'يعمل فقط مع «صوت فقط».',e:1,ch:[
+  {v:'0',l:'الأفضل',def:1,h:'أعلى جودة متاحة من المصدر.',f:'--audio-quality 0'},
+  {v:'320',l:'320k',h:'جودة عالية جدًا، حجم كبير نسبيًا.',f:'--audio-quality 320K'},
+  {v:'192',l:'192k',h:'جودة جيدة بحجم متوازن، تكفي أغلب الاستماع.',f:'--audio-quality 192K'},
+  {v:'128',l:'128k',h:'حجم صغير، يكفي للكلام والمحاضرات.',f:'--audio-quality 128K'}]}),
+ O({id:'norm',t:'توحيد علو الصوت',d:'معادلة مستوى الصوت داخل الملف.',e:2,tg:1,
+  on:'يعادل مستوى الصوت فلا يعلو مقطع ويخفت آخر. يعيد ترميز الصوت فيستغرق وقتًا أطول.',
+  off:'الصوت كما هو في المصدر.',f:'(مرشّح loudnorm في ffmpeg)'})
+]},
+{id:'subs',n:'الترجمات',o:[
+ O({id:'subs',t:'تنزيل الترجمات',d:'ترجمات الفيديو المنشورة.',ex:1,e:1,tg:1,
+  on:'ينزّل الترجمات بحسب اللغات المختارة ويدمجها في الملف. إن لم توجد ترجمات لا يفعل شيئًا.',
+  off:'لا ترجمات.',f:'--write-subs'}),
+ O({id:'sublangs',t:'لغات الترجمة',d:'يمكن اختيار أكثر من لغة.',multi:1,e:1,ch:[
+  {v:'ar',l:'العربية',def:1,h:'ترجمة عربية، بما فيها اللهجات المنشورة (ar-*).',f:'ar.*'},
+  {v:'en',l:'الإنجليزية',def:1,h:'ترجمة إنجليزية.',f:'en.*'},
+  {v:'fr',l:'الفرنسية',h:'ترجمة فرنسية.',f:'fr.*'},
+  {v:'es',l:'الإسبانية',h:'ترجمة إسبانية.',f:'es.*'},
+  {v:'tr',l:'التركية',h:'ترجمة تركية.',f:'tr.*'},
+  {v:'all',l:'كل اللغات',h:'كل الترجمات المتاحة. قد تتجاوز العشرات في بعض الفيديوهات.',f:'all'}]}),
+ O({id:'auto',t:'الترجمة التلقائية',d:'ترجمة يولّدها يوتيوب آليًا.',rec:1,e:1,tg:1,
+  on:'يضيف ترجمة آلية حين لا توجد ترجمة بشرية. مفيدة جدًا لكن قد تحتوي أخطاء.',
+  off:'ترجمات منشورة فقط من صاحب الفيديو.',f:'--write-auto-subs'}),
+ O({id:'submode',t:'طريقة حفظ الترجمة',d:'داخل الفيديو أو ملف مستقل.',e:1,ch:[
+  {v:'embed',l:'داخل الملف',def:1,h:'تظهر في قائمة الترجمة بالمشغّل ولا ملفات إضافية (الحالي).',f:'--embed-subs'},
+  {v:'file',l:'ملف منفصل',h:'ملف بجوار الفيديو، يسهل تعديله واستخدامه في برنامج آخر.',f:'--write-subs (بدون --embed-subs)'},
+  {v:'both',l:'الاثنان',h:'داخل الملف وملف مستقل في الوقت نفسه.',f:'--embed-subs -k'}]}),
+ O({id:'subfmt',t:'صيغة ملف الترجمة',d:'عند حفظها ملفًا منفصلًا.',e:1,ch:[
+  {v:'srt',l:'SRT',def:1,h:'الأوسع قبولًا في كل المشغّلات والمحرّرات.',f:'--convert-subs srt'},
+  {v:'vtt',l:'VTT',h:'الصيغة الأصلية في يوتيوب، مناسبة للويب.',f:'--convert-subs vtt'},
+  {v:'ass',l:'ASS',h:'تنسيق متقدم بالألوان والمواضع، مفيد للأنمي.',f:'--convert-subs ass'}]})
+]},
+{id:'pl',n:'قوائم التشغيل',o:[
+ O({id:'plall',t:'تنزيل القائمة كاملة',d:'يحل محل نمط «قائمة تشغيل» القديم ليصير مفتاحًا مستقلًا عن الصوت.',ex:1,rec:1,e:2,tg:1,
+  on:'رابط القائمة ينزّل كل فيديوهاتها، ويفعّل تلقائيًا عند لصق رابط قائمة.',
+  off:'ينزّل الفيديو الأول المذكور في الرابط فقط.',f:'--yes-playlist / --no-playlist'}),
+ O({id:'range',t:'نطاق الفيديوهات',d:'تنزيل جزء من القائمة فقط.',rec:1,e:1,inp:[{ph:'1-5, 8, 10-12',lb:'أرقام الفيديوهات'}],
+  h:'اكتب الأرقام المطلوبة فقط، مثل 1-5 أو 3,7. اتركه فارغًا لتنزيل الكل. مفيد جدًا لتوفير الإنترنت.',f:'--playlist-items {0}'}),
+ O({id:'rev',t:'عكس الترتيب',d:'البدء من الأحدث أو الأقدم.',e:1,tg:1,
+  on:'يبدأ من آخر فيديو في القائمة. مفيد لقوائم تُرتَّب من الأحدث.',off:'يبدأ من الفيديو الأول كما في القائمة.',f:'--playlist-reverse'}),
+ O({id:'arch',t:'تخطي ما نُزّل سابقًا',d:'سجل بما تم تنزيله.',rec:1,e:1,tg:1,
+  on:'يحفظ سجلًا بالفيديوهات المنزّلة؛ عند إعادة تشغيل القائمة ينزّل الجديد فقط. مثالي لمتابعة قناة أو مسلسل يُضاف إليه.',
+  off:'يعيد تنزيل كل شيء إن لم يكن الملف موجودًا.',f:'--download-archive archive.txt'}),
+ O({id:'num',t:'ترقيم الملفات',d:'يضع رقم الحلقة قبل الاسم.',ex:1,e:1,tg:1,
+  on:'01 - ... و02 - ...: الترتيب صحيح في الفولدر.',off:'أسماء بلا أرقام.',f:'%(playlist_index)02d - %(title)s'}),
+ O({id:'plf',t:'فولدر باسم القائمة',d:'ينظّم كل قائمة في مجلد.',ex:1,e:1,tg:1,
+  on:'ينشئ فولدرًا باسم القائمة ويضع فيه الفيديوهات.',off:'كل الملفات في مجلد الحفظ مباشرة.',f:'%(playlist_title)s/'}),
+ O({id:'max',t:'أقصى عدد للتنزيل',d:'حد أعلى لعدد الفيديوهات في المرة الواحدة.',e:1,inp:[{ph:'10',lb:'العدد'}],
+  h:'يتوقف بعد هذا العدد حتى لو كانت القائمة أطول. وسيلة أمان ضد استهلاك إنترنت كبير بالخطأ.',f:'--max-downloads {0}'}),
+ O({id:'fail',t:'عند فشل فيديو',d:'محذوف أو خاص أو محجوب.',ex:1,e:1,ch:[
+  {v:'skip',l:'تخطٍّ ومتابعة',def:1,h:'يكمل بقية القائمة (الحالي).',f:'--ignore-errors'},
+  {v:'stop',l:'إيقاف الكل',h:'يتوقف عند أول فشل.',f:'--abort-on-error'}]})
+]},
+{id:'files',n:'الملفات والأسماء',o:[
+ O({id:'tpl',t:'قالب اسم الملف',d:'كيف يُسمَّى الفيديو.',e:1,ch:[
+  {v:'title',l:'العنوان',def:1,h:'اسم الفيديو فقط (الحالي).',f:'%(title)s'},
+  {v:'chan',l:'القناة - العنوان',h:'يضيف اسم القناة، يفيد حين تجمع من قنوات كثيرة.',f:'%(channel)s - %(title)s'},
+  {v:'date',l:'التاريخ - العنوان',h:'يبدأ بتاريخ الرفع فيرتّب الملفات زمنيًا.',f:'%(upload_date)s - %(title)s'}]}),
+ O({id:'chf',t:'فولدر لكل قناة',d:'تنظيم تلقائي بحسب صاحب الفيديو.',e:1,tg:1,
+  on:'ينشئ مجلدًا باسم القناة داخل مكان الحفظ.',off:'كل الملفات في مجلد واحد.',f:'%(channel)s/%(title)s.%(ext)s'}),
+ O({id:'ascii',t:'أسماء ملفات آمنة',d:'للنقل إلى أنظمة قديمة.',note:'تنبيه: يحوّل الحروف غير اللاتينية (ومنها العربية) إلى شرطات سفلية، فلا تستخدمه مع العناوين العربية.',e:1,tg:1,
+  on:'أسماء بحروف لاتينية وأرقام فقط. الأسماء العربية تتشوّه.',off:'يحتفظ بالاسم كما هو، بما فيه العربية (الحالي).',f:'--restrict-filenames'}),
+ O({id:'mtime',t:'تاريخ الملف',d:'تاريخ التعديل الظاهر في ويندوز.',e:1,ch:[
+  {v:'now',l:'وقت التنزيل',def:1,h:'يظهر الفيديو في أعلى قائمة «الأحدث» (الحالي).',f:'--no-mtime'},
+  {v:'up',l:'تاريخ رفعه على يوتيوب',h:'يرتّب الملفات بحسب تاريخ نشر الفيديو الأصلي.',f:'--mtime'}]}),
+ O({id:'thumb',t:'الصورة المصغّرة',d:'غلاف الفيديو.',ex:1,e:1,ch:[
+  {v:'embed',l:'داخل الملف',def:1,h:'تظهر غلافًا للملف في المستكشف (الحالي).',f:'--embed-thumbnail'},
+  {v:'file',l:'ملف منفصل',h:'صورة بجوار الفيديو.',f:'--write-thumbnail'},
+  {v:'both',l:'الاثنان',h:'داخل الملف وصورة مستقلة.',f:'--embed-thumbnail --write-thumbnail'},
+  {v:'none',l:'بدون',h:'لا غلاف. أسرع قليلًا وأبسط.',f:'(بدون)'}]}),
+ O({id:'chap',t:'فصول الفيديو',d:'قائمة الأقسام داخل الفيديو.',rec:1,e:1,tg:1,
+  on:'إن كان للفيديو فصول تظهر علامات تنقّل في المشغّل.',off:'بدون علامات.',f:'--embed-chapters'}),
+ O({id:'meta',t:'البيانات الوصفية',d:'العنوان والقناة والتاريخ داخل الملف.',ex:1,e:1,tg:1,
+  on:'تُكتب بيانات الفيديو في الملف فتظهر في خصائصه (الحالي).',off:'ملف بلا بيانات.',f:'--embed-metadata'}),
+ O({id:'side',t:'ملفات جانبية',d:'ملفات نصية بجوار الفيديو.',multi:1,e:1,ch:[
+  {v:'desc',l:'الوصف (.txt)',h:'يحفظ وصف الفيديو كملف نصي.',f:'--write-description'},
+  {v:'json',l:'المعلومات (.json)',h:'كل بيانات الفيديو بصيغة JSON، مفيدة للأرشفة والبرمجة.',f:'--write-info-json'}]}),
+ O({id:'exist',t:'لو الملف موجود',d:'تجنّب التنزيل المكرر.',rec:1,e:1,ch:[
+  {v:'skip',l:'تخطٍّ',def:1,h:'لا يعيد تنزيل ملف موجود، فلا يستهلك إنترنت.',f:'--no-overwrites'},
+  {v:'over',l:'استبدال',h:'ينزّل من جديد ويستبدل القديم.',f:'--force-overwrites'}]}),
+ O({id:'keep',t:'الاحتفاظ بملفات الصورة والصوت المنفصلة',d:'بعد الدمج.',e:1,tg:1,
+  on:'يبقي ملفي الفيديو والصوت الأصليين بجوار الملف المدموج. يضاعف المساحة.',off:'يحذفها بعد الدمج (الحالي).',f:'-k'})
+]},
+{id:'cut',n:'القص والتنظيف',o:[
+ O({id:'sb',t:'إزالة المقاطع المزعجة',d:'يعتمد على بيانات SponsorBlock التي يضعها المجتمع.',multi:1,rec:1,e:2,note:'تعتمد على مساهمات المجتمع؛ الفيديوهات الجديدة أو الصغيرة قد لا تحتوي علامات. يعيد المعالجة فيزيد الوقت.',ch:[
+  {v:'sponsor',l:'الرعاية',def:1,h:'يقصّ إعلانات الرعاة من الفيديو نفسه.',f:'sponsor'},
+  {v:'self',l:'الترويج الذاتي',h:'يقصّ ترويج صاحب القناة لمنتجاته.',f:'selfpromo'},
+  {v:'intro',l:'المقدمة',h:'يقصّ الشارة والمقدمة المتكررة.',f:'intro'},
+  {v:'outro',l:'الخاتمة',h:'يقصّ الخاتمة وشاشات النهاية.',f:'outro'},
+  {v:'inter',l:'تذكير بالاشتراك',h:'يقصّ «اشتركوا وفعّلوا الجرس».',f:'interaction'},
+  {v:'filler',l:'الاستطرادات',h:'يقصّ الأجزاء غير المهمة. قد يقصّ أحيانًا ما لا ينبغي.',f:'filler'}]}),
+ O({id:'sbm',t:'سلوك SponsorBlock',d:'قصّ فعلي أم مجرد علامات.',e:1,ch:[
+  {v:'cut',l:'قصّ نهائي',def:1,h:'يحذف المقاطع من الملف فيصير أقصر.',f:'--sponsorblock-remove …'},
+  {v:'mark',l:'علامات فصول فقط',h:'يبقي الفيديو كاملًا ويضع علامات فصول على الأجزاء، فتتخطاها بنفسك.',f:'--sponsorblock-mark …'}]}),
+ O({id:'clip',t:'تنزيل مقطع فقط',d:'من وقت إلى وقت.',e:2,rec:1,inp:[{ph:'00:01:00',lb:'من'},{ph:'00:02:30',lb:'إلى'}],
+  h:'ينزّل المقطع المحدد فقط بدل الفيديو كله. اتركهما فارغين لتنزيل الفيديو كاملًا. يوفّر إنترنتًا كثيرًا مع الفيديوهات الطويلة.',f:'--download-sections "*{0}-{1}"'}),
+ O({id:'live',t:'البث المباشر',d:'التعامل مع البث وما سيُبث.',e:2,ch:[
+  {v:'none',l:'كأي فيديو',def:1,h:'لا معاملة خاصة.',f:'(الافتراضي)'},
+  {v:'wait',l:'انتظار البث ثم التسجيل',h:'إن كان البث لم يبدأ ينتظر ثم يسجّله عند بدايته.',f:'--wait-for-video 60'},
+  {v:'start',l:'تسجيل من البداية',h:'للبث الجاري، يسحب الجزء الذي مضى منه أيضًا.',f:'--live-from-start'}]})
+]},
+{id:'net',n:'الشبكة والحساب',o:[
+ O({id:'rate',t:'حد السرعة',d:'لئلا يستهلك التطبيق كل الإنترنت أثناء عملك.',rec:1,e:1,ch:[
+  {v:'0',l:'بلا حد',def:1,h:'يستخدم أقصى سرعة متاحة (الحالي).',f:'(الافتراضي)'},
+  {v:'1',l:'1 MB/s',h:'بطيء، يترك الإنترنت لغيره تقريبًا.',f:'--limit-rate 1M'},
+  {v:'3',l:'3 MB/s',h:'متوسط، يسمح بالتصفح والمكالمات بجانبه.',f:'--limit-rate 3M'},
+  {v:'10',l:'10 MB/s',h:'سريع مع ترك هامش بسيط.',f:'--limit-rate 10M'}]}),
+ O({id:'frag',t:'الاتصالات المتوازية',d:'تقسيم الملف إلى أجزاء تُنزّل معًا.',note:'يفيد مع الملفات المقسّمة إلى أجزاء (بعض البثوث)، وتأثيره على فيديوهات يوتيوب العادية محدود. زيادته كثيرًا قد تُحظر مؤقتًا.',e:1,ch:[
+  {v:'1',l:'1',def:1,h:'اتصال واحد، أكثر أمانًا.',f:'(الافتراضي)'},
+  {v:'4',l:'4',h:'توازٍ معتدل.',f:'-N 4'},
+  {v:'8',l:'8',h:'توازٍ عالٍ.',f:'-N 8'},
+  {v:'16',l:'16',h:'أقصى توازٍ، وفيه خطر الحظر المؤقت.',f:'-N 16'}]}),
+ O({id:'retry',t:'إعادة المحاولة عند الانقطاع',d:'عند أخطاء الشبكة أو 503.',e:1,ch:[
+  {v:'3',l:'3 مرات',h:'يستسلم سريعًا.',f:'--retries 3'},
+  {v:'10',l:'10 مرات',def:1,h:'الافتراضي في yt-dlp، ويكفي غالبًا.',f:'--retries 10'},
+  {v:'inf',l:'بلا نهاية',h:'يظل يحاول حتى يعود الاتصال، مناسب للشبكات غير المستقرة.',f:'--retries infinite'}]}),
+ O({id:'proxy',t:'بروكسي',d:'للشبكات التي تحجب يوتيوب.',e:1,inp:[{ph:'socks5://127.0.0.1:1080',lb:'عنوان البروكسي'}],
+  h:'يمرّر كل الاتصالات عبر هذا العنوان. اتركه فارغًا لاتصال مباشر.',f:'--proxy {0}'}),
+ O({id:'cookies',t:'الدخول بحساب المتصفح',d:'لتنزيل ما يحتاج تسجيل دخول.',rec:1,e:2,note:'قد يفشل مع Chrome وEdge الحديثين وهما مفتوحان؛ Firefox أثبت غالبًا.',ch:[
+  {v:'none',l:'بدون',def:1,h:'لا ربط بالحساب (الحالي).',f:'(الافتراضي)'},
+  {v:'edge',l:'Edge',h:'يقرأ كوكيز Edge محليًا لتنزيل المقيَّد بالعمر أو لأعضاء القناة. لا ترسل لأي جهة سوى يوتيوب.',f:'--cookies-from-browser edge'},
+  {v:'chrome',l:'Chrome',h:'نفس الفكرة بكوكيز Chrome.',f:'--cookies-from-browser chrome'},
+  {v:'firefox',l:'Firefox',h:'نفس الفكرة بكوكيز Firefox، وهو الأكثر ثباتًا.',f:'--cookies-from-browser firefox'}]})
+]},
+{id:'app',n:'التطبيق',o:[
+ O({id:'preset',t:'إعدادات مسبقة',d:'تغيّر عدة خيارات بضغطة، ويمكنك حفظ مجموعتك.',rec:1,e:2,ch:[
+  {v:'series',l:'مسلسلات',h:'عربي + إنجليزي، 1080p، قائمة كاملة، ترقيم وفولدر، تخطي المنزّل سابقًا.',f:'(مجموعة خيارات)'},
+  {v:'lect',l:'محاضرات',h:'720p، حتى 30 إطارًا، ترجمات آلية، فصول، صوت أصلي. أصغر حجمًا.',f:'(مجموعة خيارات)'},
+  {v:'music',l:'موسيقى',h:'صوت فقط MP3 بجودة 320k بصورة غلاف.',f:'(مجموعة خيارات)'},
+  {v:'save',l:'توفير الإنترنت',h:'480p، حتى 30 إطارًا، حد سرعة 3MB/s، تأكيد قبل البدء.',f:'(مجموعة خيارات)'},
+  {v:'mine',l:'+ حفظ إعداداتي',h:'يحفظ كل ما اخترته الآن باسم تختاره وتستدعيه لاحقًا.',f:'(مخزَّن في settings.json)'}]}),
+ O({id:'estimate',t:'عرض الحجم المتوقع',d:'قبل البدء الفعلي.',rec:1,e:1,tg:1,
+  on:'بعد قراءة الرابط يظهر حجم الملف المتوقع على البطاقة، فتلغي لو كبر الحجم. يتم الاطلاع على الحجم بلا تنزيل.',
+  off:'لا يعرض الحجم قبل التنزيل.',f:'(من بيانات -j)'}),
+ O({id:'confirm',t:'نافذة تأكيد قبل البدء',d:'مراجعة أخيرة.',rec:1,e:2,tg:1,
+  on:'تظهر نافذة بالعنوان والمدة والحجم المتوقع وعدد الفيديوهات، وتضغط «ابدأ» أو «إلغاء». تمنع تنزيل قائمة ضخمة بالخطأ.',
+  off:'يبدأ مباشرة عند الضغط على «تنزيل» (الحالي).',f:'(من بيانات -j)'}),
+ O({id:'pick',t:'اختيار الصيغة يدويًا',d:'للمحترفين.',e:2,tg:1,
+  on:'بعد قراءة الرابط تظهر قائمة بكل الصيغ (الدقة والترميز والحجم) لتختار منها بنفسك.',off:'يختار التطبيق تلقائيًا بحسب إعداداتك (الحالي).',f:'-F ثم -f ID'}),
+ O({id:'after',t:'بعد انتهاء التنزيل',d:'إجراءات تلقائية.',multi:1,rec:1,e:2,ch:[
+  {v:'toast',l:'إشعار ويندوز',h:'إشعار على سطح المكتب عند الانتهاء، حتى لو النافذة مصغّرة.',f:'(إشعار النظام)'},
+  {v:'sound',l:'صوت تنبيه',h:'نغمة قصيرة عند الانتهاء.',f:'(صوت)'},
+  {v:'open',l:'فتح المجلد',h:'يفتح المجلد على الملف بعد اكتماله.',f:'explorer /select'},
+  {v:'off',l:'إغلاق الجهاز',h:'يغلق الحاسوب بعد انتهاء كل التنزيلات، ويمهلك 60 ثانية للإلغاء. مفيد للتنزيلات الليلية.',f:'shutdown /s /t 60'}]}),
+ O({id:'clipauto',t:'إضافة روابط الحافظة تلقائيًا',d:'بدل السؤال في الشريط العلوي.',e:1,tg:1,
+  on:'أي رابط يوتيوب تنسخه يُضاف ويبدأ فورًا.',off:'يظهر شريط يسألك أولًا (الحالي).',f:'(من التطبيق)'}),
+ O({id:'autoupd',t:'تحديث yt-dlp تلقائيًا',d:'يوتيوب يغيّر أشياء كثيرة فتتعطل النسخ القديمة.',rec:1,e:1,tg:1,
+  on:'يفحص عند فتح التطبيق، فيتجنب أعطال النسخ القديمة. يستهلك كمية ضئيلة من الإنترنت عند كل تشغيل.',
+  off:'يدويًا من الإعدادات فقط (الحالي).',f:'yt-dlp -U'}),
+ O({id:'pause',t:'إيقاف مؤقت واستئناف',d:'لكل تنزيل.',e:2,tg:1,
+  on:'يظهر زر إيقاف مؤقت. الاستئناف يكمل من حيث توقف (الملفات الجزئية تُحفظ) بدل البدء من الصفر.',
+  off:'الإلغاء فقط (الحالي).',f:'--continue (الافتراضي)'}),
+ O({id:'tray',t:'التصغير إلى منطقة الإشعارات',d:'استمرار التنزيل بعد إغلاق النافذة.',note:'يتطلب عملًا إضافيًا لأن النافذة الحالية لا تدعمه مباشرة.',e:3,tg:1,
+  on:'إغلاق النافذة يخفيها وتبقى التنزيلات جارية. تخرج من التطبيق من أيقونة الإشعارات.',off:'إغلاق النافذة يلغي التنزيلات (الحالي).',f:'(أيقونة نظام)'}),
+ O({id:'par',t:'التنزيلات المتزامنة',d:'كم تنزيلًا في آنٍ واحد.',ex:1,e:1,ch:[
+  {v:'1',l:'1',h:'واحد تلو الآخر، أخف على الإنترنت.',f:'(طابور)'},
+  {v:'2',l:'2',def:1,h:'اثنان معًا (الافتراضي).',f:'(طابور)'},
+  {v:'3',l:'3',h:'ثلاثة معًا.',f:'(طابور)'},
+  {v:'4',l:'4',h:'أربعة معًا، الإنترنت يُوزَّع بينها.',f:'(طابور)'}]})
+]}
+];
+
+/* ---------- state ---------- */
+const st={}, want={};
+TABS.forEach(t=>t.o.forEach(o=>{
+  if(o.ch)st[o.id]=o.multi?o.ch.filter(c=>c.def).map(c=>c.v):[(o.ch.find(c=>c.def)||o.ch[0]).v];
+  else if(o.tg)st[o.id]=!!o.ex&&['subs','plall','num','plf','meta'].includes(o.id);
+  else if(o.inp)st[o.id]=o.inp.map(()=> '');
+  want[o.id]=!o.ex&&!!o.rec;
+}));
+let cur='type';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function helpHTML(o){
+  let h='';
+  if(o.ch){
+    const sel=st[o.id].map(v=>o.ch.find(c=>c.v===v)).filter(Boolean);
+    if(!sel.length)return `<div class="hh"><i>i</i>لم تُحدّد قيمة</div><p>اختر قيمة لعرض شرحها.</p>`;
+    h=`<div class="hh"><i>i</i>${o.multi?'المحدد ('+sel.length+')':'المحدد: '+esc(sel[0].l)}</div>`;
+    if(o.multi)h+=sel.map(c=>`<div class="row act"><b>${esc(c.l)}</b>${esc(c.h)}${c.f?`<code>${esc(c.f)}</code>`:''}</div>`).join('');
+    else h+=`<p>${esc(sel[0].h)}</p>${sel[0].f?`<code>${esc(sel[0].f)}</code>`:''}`;
+  }else if(o.tg){
+    const on=st[o.id];
+    h=`<div class="hh"><i>i</i>${on?'مفعّل':'متوقف'}</div>
+      <div class="row ${on?'act':''}"><b>عند التفعيل</b>${esc(o.on)}</div>
+      <div class="row ${!on?'act':''}"><b>عند الإيقاف</b>${esc(o.off)}</div>${o.f?`<code>${esc(o.f)}</code>`:''}`;
+  }else if(o.inp){
+    const v=st[o.id];let f=o.f;v.forEach((x,i)=>f=f.replace('{'+i+'}',x||o.inp[i].ph));
+    h=`<div class="hh"><i>i</i>ما الذي يفعله</div><p>${esc(o.h)}</p><code>${esc(f)}</code>`;
+  }
+  if(o.note)h+=`<div class="note" style="margin-top:2px">⚠ ${esc(o.note)}</div>`;
+  return h;
+}
+function controlHTML(o){
+  if(o.ch)return `<div class="seg ${o.multi?'multi':''}" data-id="${o.id}">${o.ch.map(c=>`<button data-v="${c.v}" class="${st[o.id].includes(c.v)?'on':''}">${esc(c.l)}</button>`).join('')}</div>`;
+  if(o.tg)return `<div class="tog ${st[o.id]?'on':''}" data-id="${o.id}"><span class="sw"></span><span class="s">${st[o.id]?'مفعّل':'متوقف'}</span></div>`;
+  if(o.inp)return `<div class="inp">${o.inp.map((p,i)=>`<label>${esc(p.lb)}<input data-id="${o.id}" data-i="${i}" placeholder="${esc(p.ph)}" value="${esc(st[o.id][i])}"></label>`).join('')}</div>`;
+  return '';
+}
+function optHTML(o){
+  const pills=(o.ex?'<span class="pill ex">موجود</span>':'<span class="pill new">جديد</span>')+(o.rec?'<span class="pill rec">★ مقترح</span>':'')+`<span class="pill e${o.e}">${['','سهل','متوسط','أصعب'][o.e]}</span>`;
+  const w=o.ex?'':`<button class="want ${want[o.id]?'on':''}" data-w="${o.id}">${want[o.id]?'✓ أريدها':'＋ أريدها'}</button>`;
+  return `<div class="opt ${want[o.id]?'picked':''}" id="o-${o.id}"><div class="main"><div class="head"><b>${esc(o.t)}</b>${pills}<span class="sp"></span>${w}</div><div class="d">${esc(o.d)}</div>${controlHTML(o)}</div><aside class="help" id="h-${o.id}">${helpHTML(o)}</aside></div>`;
+}
+function counts(){
+  const tab={};let tot=0;
+  TABS.forEach(t=>{tab[t.id]=t.o.filter(o=>want[o.id]&&!o.ex).length;tot+=tab[t.id]});
+  return {tab,tot};
+}
+function renderTabs(){
+  const c=counts();
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t.id===cur?'on':''}" data-t="${t.id}">${t.n}<span class="n">${c.tab[t.id]}</span></button>`).join('');
+  const nNew=TABS.reduce((s,t)=>s+t.o.filter(o=>!o.ex).length,0);
+  $('#cnt').textContent=`اخترت ${c.tot} من ${nNew} خيارًا جديدًا`;
+}
+function renderList(){$('#list').innerHTML=TABS.find(t=>t.id===cur).o.map(optHTML).join('')}
+function render(){renderTabs();renderList()}
+function refresh(id){
+  const o=TABS.flatMap(t=>t.o).find(x=>x.id===id);
+  $('#h-'+id).innerHTML=helpHTML(o);
+  const card=$('#o-'+id);card.classList.toggle('picked',!!want[id]);
+}
+document.addEventListener('click',e=>{
+  const root=$('#root');if(!root.contains(e.target))return;
+  const tb=e.target.closest('[data-t]');if(tb){cur=tb.dataset.t;render();return}
+  const w=e.target.closest('[data-w]');
+  if(w){const id=w.dataset.w;want[id]=!want[id];w.classList.toggle('on',want[id]);w.textContent=want[id]?'✓ أريدها':'＋ أريدها';refresh(id);renderTabs();return}
+  const sg=e.target.closest('.seg button');
+  if(sg){const seg=sg.parentElement,id=seg.dataset.id,o=TABS.flatMap(t=>t.o).find(x=>x.id===id),v=sg.dataset.v;
+    if(o.multi){const i=st[id].indexOf(v);i>=0?st[id].splice(i,1):st[id].push(v)}else st[id]=[v];
+    seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',st[id].includes(b.dataset.v)));refresh(id);return}
+  const tg=e.target.closest('.tog');
+  if(tg){const id=tg.dataset.id;st[id]=!st[id];tg.classList.toggle('on',st[id]);tg.querySelector('.s').textContent=st[id]?'مفعّل':'متوقف';refresh(id);return}
+});
+document.addEventListener('input',e=>{
+  const i=e.target.closest('input[data-id]');if(!i)return;
+  st[i.dataset.id][+i.dataset.i]=i.value;refresh(i.dataset.id);
+});
+$('#theme').onclick=()=>{const r=$('#root');const d=r.dataset.theme==='light';r.dataset.theme=d?'dark':'light';$('#theme').textContent=d?'☀ فاتح':'🌙 داكن'};
+$('#all').onclick=()=>{TABS.forEach(t=>t.o.forEach(o=>{if(!o.ex)want[o.id]=true}));render()};
+$('#none').onclick=()=>{TABS.forEach(t=>t.o.forEach(o=>{want[o.id]=false}));render()};
+$('#send').onclick=()=>{
+  const lines=[];
+  TABS.forEach(t=>{const ws=t.o.filter(o=>want[o.id]&&!o.ex);if(!ws.length)return;
+    lines.push(t.n+': '+ws.map(o=>{
+      let v='';if(o.ch)v=' ['+st[o.id].map(x=>o.ch.find(c=>c.v===x).l).join('، ')+']';
+      else if(o.tg)v=st[o.id]?' [مفعّل]':' [متوقف]';else if(o.inp&&st[o.id].some(Boolean))v=' ['+st[o.id].filter(Boolean).join(' → ')+']';
+      return o.t+v}).join(' | '))});
+  const msg='دي الخيارات اللي اخترتها للإضافة:\n'+lines.join('\n')+'\nنفّذها مع تعديل الصوت/القائمة.';
+  if(window.hermes&&window.hermes.send)window.hermes.send(msg);else alert(msg);
+};
+render();
+</script>

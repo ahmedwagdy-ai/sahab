@@ -1,0 +1,77 @@
+"""Fake yt-dlp for offline end-to-end tests: logs argv, emulates -J / -j / --version / progress."""
+import json, os, re, sys, time
+
+argv = sys.argv[1:]
+LOG = os.environ.get("FAKE_LOG", "")
+if LOG:
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(json.dumps(argv, ensure_ascii=False) + "\n")
+
+def val(flag):
+    return argv[argv.index(flag) + 1] if flag in argv else None
+
+url = argv[-1] if argv else ""
+if "--version" in argv:
+    vf = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "ver.txt")
+    print(open(vf).read().strip() if os.path.exists(vf) else "9999.01.01"); sys.exit(0)
+if "-U" in argv:
+    m = os.environ.get("FAKE_UPD", "uptodate")
+    if m == "fail":
+        print("ERROR: Unable to obtain version info (<urlopen error [Errno 11001] getaddrinfo failed>)"); sys.exit(1)
+    if m == "perm":
+        print("ERROR: [Errno 13] Permission denied: yt-dlp.exe"); sys.exit(1)
+    if m == "new":
+        open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "ver.txt"), "w").write("9999.02.02")
+    print("fake: " + m); sys.exit(0)
+if "bad" in url and ("-J" in argv or "-j" in argv):
+    print("ERROR: [youtube] bad: Video unavailable. This video is private"); sys.exit(1)
+
+fmts = [
+ {"format_id": "137", "vcodec": "avc1", "acodec": "none", "height": 1080, "filesize": 90_000_000},
+ {"format_id": "401", "vcodec": "av01", "acodec": "none", "height": 2160, "filesize": 300_000_000},
+ {"format_id": "140-0", "vcodec": "none", "acodec": "mp4a", "language": "ar", "filesize": 10_000_000},
+ {"format_id": "140-1", "vcodec": "none", "acodec": "mp4a", "language": "en", "filesize": 10_000_000},
+]
+if "playlist" in url and ("-J" in argv):
+    ents = [{"id": f"id{i}", "title": os.environ.get("FAKE_EP", "Episode") + f" {i:02d}", "duration": 600 + i * 30} for i in range(1, 7)]
+    print(json.dumps({"_type": "playlist", "title": os.environ.get("FAKE_PL", "Fake Series"), "uploader": os.environ.get("FAKE_CHAN", "Fake Channel"), "entries": ents})); sys.exit(0)
+if "-J" in argv:
+    print(json.dumps({"id": "abc", "title": os.environ.get("FAKE_TITLE", "Fake Video"), "uploader": os.environ.get("FAKE_CHAN", "Fake Channel"), "duration": 600,
+                      "thumbnail": "", "chapters": [{}, {}, {}], "formats": fmts})); sys.exit(0)
+if "-j" in argv:
+    rf = [fmts[0], fmts[2], fmts[3]]
+    print(json.dumps({"id": "abc", "title": os.environ.get("FAKE_TITLE", "Fake Video"), "uploader": os.environ.get("FAKE_CHAN", "Fake Channel"), "duration": 600,
+                      "thumbnail": "", "chapters": [{}, {}, {}], "requested_formats": rf, "_filename": "Fake Video.mp4"})); sys.exit(0)
+
+# ---- download
+out = val("-o") or "x.%(ext)s"
+folder = os.path.dirname(out.split("%(")[0]) or "."
+pl = "--yes-playlist" in argv
+items = [1, 2, 3, 4, 5, 6]
+if "--playlist-items" in argv:
+    items = []
+    for part in val("--playlist-items").split(","):
+        if ":" in part:
+            a, b = part.split(":"); items += list(range(int(a), int(b) + 1))
+        else:
+            items.append(int(part))
+if "--playlist-reverse" in argv:
+    items.reverse()
+n = len(items) if pl else 1
+fid_seq = ["137", "140-0", "140-1"]
+for k in range(n):
+    if pl:
+        print(f"[download] Downloading item {k + 1} of {n}", flush=True)
+    for fid in fid_seq:
+        for pct in range(0, 101, 10):
+            tot = 10_000_000
+            print(f"@@P|downloading|{tot * pct // 100}|{tot}|NA|2000000|{(100 - pct) / 10:.0f}|{fid}", flush=True)
+            time.sleep(0.12)
+        print(f"@@P|finished|{tot}|{tot}|NA|2000000|0|{fid}", flush=True)
+    d = os.path.join(folder, "Fake Series") if pl else folder
+    os.makedirs(d, exist_ok=True)
+    fp = os.path.join(d, f"{items[k]:02d} - Episode.mp4" if pl else "Fake Video.mp4")
+    open(fp, "wb").write(b"x" * 1024)
+    print(f'[Merger] Merging formats into "{fp}"', flush=True)
+    print("[Metadata] Adding metadata to file", flush=True)
+sys.exit(0)

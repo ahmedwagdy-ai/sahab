@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sahab - سحاب</title>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo" data-ic="logo"></div><div><b data-i="app"></b><small id="ver">yt-dlp</small></div></div>
+    <button class="nav on" data-f="all"><span data-ic="list"></span><span class="t" data-i="f_all"></span><span class="n" id="n-all">0</span></button>
+    <button class="nav" data-f="active"><span data-ic="down"></span><span class="t" data-i="f_active"></span><span class="n" id="n-active">0</span></button>
+    <button class="nav" data-f="done"><span data-ic="check"></span><span class="t" data-i="f_done"></span><span class="n" id="n-done">0</span></button>
+    <button class="nav" data-f="failed"><span data-ic="alert"></span><span class="t" data-i="f_failed"></span><span class="n" id="n-failed">0</span></button>
+    <div class="sp"></div>
+    <div class="speedbox"><div class="l"><span data-ic="bolt"></span><span data-i="speed"></span></div><div class="v" id="gs">0 <small>MB/s</small></div><div class="spark" id="spark"></div></div>
+    <button class="nav upd" id="updS"><span data-ic="refresh"></span><span class="t" id="updT"></span><i class="dot" id="updDot"></i></button>
+    <button class="nav" id="openS"><span data-ic="gear"></span><span class="t" data-i="settings"></span></button>
+  </aside>
+  <section class="main">
+    <div class="top"><h1 id="h1"></h1><span class="sp"></span>
+      <button class="ibtn" id="thq"><span data-ic="moon" id="thi"></span></button>
+      <button class="ibtn" id="lq" style="width:auto;padding:0 10px;font-weight:700;font-size:13px"></button></div>
+    <div class="scroll" id="scroll">
+      <div class="warn" id="warn"></div>
+      <div class="sd" id="sd"><span data-ic="alert"></span><span id="sdt"></span><button id="sdx"></button></div>
+      <div class="clip" id="clip"><span data-ic="clip"></span><span class="u" id="clip-u"></span><button class="a" id="clip-add" data-i="add_it"></button><button class="x" id="clip-x"><span data-ic="x"></span></button></div>
+      <div class="add" id="add">
+        <div class="urlrow"><div class="urlbox"><span data-ic="link"></span><textarea id="url" rows="1" spellcheck="false"></textarea>
+          <button class="pastebtn" id="paste"><span data-ic="paste"></span><span data-i="paste"></span></button></div>
+          <button class="go" id="go"><span data-ic="down"></span><span data-i="download"></span></button></div>
+        <div class="hint plhint" id="plhint"><span data-ic="list"></span><span data-i="hint_pl"></span></div>
+        <div class="quick" id="quick"></div>
+        <div class="adv-t" id="advT"><span data-ic="sliders"></span><span class="grow" data-i="adv"></span><span data-ic="chev" class="cv"></span></div>
+        <div class="adv" id="adv"></div>
+      </div>
+      <div class="lh"><h2 id="lh"></h2><span class="c" id="lc"></span><button class="txt" id="clear" data-i="clear"></button></div>
+      <div class="jobs" id="jobs"></div>
+      <div class="empty" id="empty"><div class="art" data-ic="down"></div><h3 data-i="e_t"></h3><p data-i="e_s"></p></div>
+    </div>
+  </section>
+  <div class="scrim" id="scrim"></div>
+  <aside class="panel" id="panel"><h2><span data-i="settings"></span><button class="ibtn" id="closeS"><span data-ic="x"></span></button></h2><div id="pbody" style="display:flex;flex-direction:column;gap:16px"></div></aside>
+  <div class="dlg" id="dlg"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="q2" id="q2"><div class="bx"><div id="q2t" style="font-size:14px"></div><div class="r"><button id="q2n"></button><button class="d" id="q2y"></button></div></div></div>
+
+<script>
+/* ================= icons ================= */
+const P={down:'<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',alert:'<path d="M12 8v5m0 3.5h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',clip:'<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 6.5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-4v4h4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',term:'<path d="m5 8 4 4-4 4m7 0h7"/>',play:'<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',pause:'<path d="M8 5v14M16 5v14"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',chev:'<path d="m6 9 6 6 6-6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'};
+const LOGO='<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><circle cx="32" cy="32" r="19" opacity=".3"/><circle cx="32" cy="32" r="19" stroke-dasharray="84 120" transform="rotate(-90 32 32)"/><path d="M32 23v15M26 32.5l6 6 6-6" stroke-width="4.5"/></svg>';
+const ic=n=>n==='logo'?LOGO:`<svg viewBox="0 0 24 24">${P[n]||''}</svg>`;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function paint(r=document){r.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic);e.classList.add('ic')})}
+
+/* ================= i18n ================= */
+const X=(ar,en)=>({ar,en});
+const L={
+ar:{app:'سحاب',f_all:'كل التنزيلات',f_active:'جارية',f_done:'مكتملة',f_failed:'فاشلة',speed:'السرعة الإجمالية',settings:'الإعدادات',paste:'لصق',download:'تنزيل',
+ ph:'الصق رابط يوتيوب — فيديو أو قائمة تشغيل…',adv:'خيارات متقدمة — القوائم، المقاطع، تخطي المنزّل',hint_pl:'تم اكتشاف رابط قائمة تشغيل — ستُنزَّل القائمة كاملة.',
+ add_it:'إضافة',clear:'مسح المكتملة',lh:'التنزيلات',e_t:'لا توجد تنزيلات هنا',e_s:'الصق رابطًا في الأعلى لبدء التنزيل.',update:'تحديث yt-dlp',updating:'جارٍ التحديث…',updated:'تم تحديث yt-dlp',u_ok:'أنت على آخر إصدار بالفعل',u_busy:'أوقف التنزيلات أو انتظر انتهاءها قبل التحديث',u_ro:'لا توجد صلاحية للكتابة في مجلد البرنامج',u_err:'تعذّر التحديث — تأكد من اتصال الإنترنت',u_old:'نسخة قديمة — يُنصح بالتحديث',
+ s_queued:'في الانتظار',s_fetching:'قراءة الرابط',s_downloading:'جارٍ التنزيل',s_merging:'جارٍ الدمج',s_processing:'جارٍ الإنهاء',s_paused:'متوقف مؤقتًا',s_done:'اكتمل',s_error:'فشل',s_cancelled:'أُلغي',
+ item:'العنصر',left:'متبقٍّ',cancel:'إلغاء',retry:'إعادة المحاولة',remove:'إزالة',open:'فتح',reveal:'إظهار في المجلد',log:'السجل',pause:'إيقاف مؤقت',resume:'استئناف من حيث توقف',
+ bad_url:'لم يُعثر على رابط صالح.',added:'أُضيف إلى الطابور',dup:'موجود بالفعل في القائمة',no_tools:'لم يُعثر على yt-dlp أو ffmpeg. ضعهما في مجلد bin بجانب البرنامج.',videos:'فيديو',
+ on:'مفعّل',off:'متوقف',f_t_all:'كل التنزيلات',f_t_active:'التنزيلات الجارية',f_t_done:'التنزيلات المكتملة',f_t_failed:'الفاشلة والملغاة',
+ g_net:'الشبكة والحساب',g_files:'الملفات',g_after:'بعد انتهاء التنزيل',g_win:'النافذة والتأكيد',g_look:'المظهر واللغة',
+ d_fmt:'الصيغة',d_pl:'فيديوهات القائمة',d_clip:'القص والتنظيف',d_clean:'التنظيف',d_save:'الحفظ والشبكة',d_reading:'جارٍ قراءة الرابط…',d_selall:'تحديد الكل',d_selnone:'إلغاء التحديد',d_inv:'عكس',
+ d_selc:'محدد',d_of:'من',d_prev:'نُزّلت سابقًا',d_start:'ابدأ التنزيل',d_cancel:'إلغاء',d_one:'فيديو واحد',d_vid:'فيديو',d_chap:'فصول ستُضمَّن تلقائيًا',d_est:'الحجم المتوقع',d_err:'تعذّرت قراءة الرابط',d_live:'بث مباشر — قد لا يكتمل',
+ q_keep:'إبقاء التطبيق',q_yes:'إغلاق وإلغاء',q_t:n=>`إغلاق النافذة سيُلغي ${n} تنزيل غير مكتمل. (فعّل «التصغير إلى منطقة الإشعارات» من الإعدادات ليستمر التنزيل في الخلفية.)`,
+ sd_t:s=>`سيُغلق الجهاز خلال ${s} ثانية`,sd_x:'إلغاء الإغلاق',chaps:n=>`${n} فصول مضمَّنة`,chip_pl:n=>`${n} فيديو مختار`,tag_sub:'ترجمات',tag_sb:'SponsorBlock',tag_clip:'مقطع',
+ k_video:'فيديو',k_audio:'صوت MP3',k_mute:'بلا صوت',tr_aren:'عربي+إنجليزي',tr_ar:'عربي',tr_orig:'أصلي',tr_all:'كل اللغات'},
+en:{app:'Sahab',f_all:'All downloads',f_active:'Active',f_done:'Completed',f_failed:'Failed',speed:'Total speed',settings:'Settings',paste:'Paste',download:'Download',
+ ph:'Paste a YouTube link — video or playlist…',adv:'Advanced — playlists, clips, skip downloaded',hint_pl:'Playlist link detected — the whole playlist will be downloaded.',
+ add_it:'Add',clear:'Clear finished',lh:'Downloads',e_t:'Nothing here yet',e_s:'Paste a link above to start downloading.',update:'Update yt-dlp',updating:'Updating…',updated:'yt-dlp updated',u_ok:'Already on the latest version',u_busy:'Stop or finish your downloads before updating',u_ro:'No write permission to the app folder',u_err:'Update failed - check your internet connection',u_old:'Old version - updating is recommended',
+ s_queued:'Queued',s_fetching:'Reading link',s_downloading:'Downloading',s_merging:'Merging',s_processing:'Finalizing',s_paused:'Paused',s_done:'Completed',s_error:'Failed',s_cancelled:'Cancelled',
+ item:'Item',left:'left',cancel:'Cancel',retry:'Retry',remove:'Remove',open:'Open',reveal:'Show in folder',log:'Log',pause:'Pause',resume:'Resume where it stopped',
+ bad_url:'No valid link found.',added:'Added to queue',dup:'Already in the list',no_tools:'yt-dlp or ffmpeg was not found. Put them in the "bin" folder next to the app.',videos:'videos',
+ on:'On',off:'Off',f_t_all:'All downloads',f_t_active:'Active downloads',f_t_done:'Completed downloads',f_t_failed:'Failed & cancelled',
+ g_net:'Network & account',g_files:'Files',g_after:'When downloads finish',g_win:'Window & confirmation',g_look:'Appearance & language',
+ d_fmt:'Format',d_pl:'Playlist videos',d_clip:'Clip & clean',d_clean:'Clean-up',d_save:'Saving & network',d_reading:'Reading the link…',d_selall:'Select all',d_selnone:'Select none',d_inv:'Invert',
+ d_selc:'selected',d_of:'of',d_prev:'Downloaded before',d_start:'Start download',d_cancel:'Cancel',d_one:'1 video',d_vid:'videos',d_chap:'chapters will be embedded automatically',d_est:'Estimated size',d_err:'Could not read the link',d_live:'Live stream — may not finish',
+ q_keep:'Keep app open',q_yes:'Close & cancel',q_t:n=>`Closing the window will cancel ${n} unfinished download(s). (Turn on "Minimize to tray" in Settings to keep downloading in the background.)`,
+ sd_t:s=>`The PC will shut down in ${s} s`,sd_x:'Cancel shutdown',chaps:n=>`${n} chapters embedded`,chip_pl:n=>`${n} videos selected`,tag_sub:'Subtitles',tag_sb:'SponsorBlock',tag_clip:'Clip',
+ k_video:'Video',k_audio:'Audio MP3',k_mute:'No audio',tr_aren:'Arabic+English',tr_ar:'Arabic',tr_orig:'Original',tr_all:'All languages'}};
+let lang='en',sysLang='en';
+const t=(k,...a)=>{const v=(L[lang]&&L[lang][k])??L.en[k]??k;return typeof v==='function'?v(...a):v};
+const S=x=>x==null?'':typeof x==='string'?x:x[lang];
+
+/* ================= format helpers ================= */
+const MB=1048576;
+const fmtB=n=>{if(!n)return'0 B';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}return(n>=100||i==0?n.toFixed(0):n.toFixed(i>=3?2:1))+' '+u[i]};
+const LTR=x=>'⁦'+x+'⁩';
+const fmtS=n=>n?fmtB(n)+'/s':'—';
+const fmtT=s=>{s=Math.round(s);if(!s)return'—';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const pad=n=>String(n).padStart(2,'0');
+function parseT(s){if(!s)return null;const p=s.trim().split(':').map(Number);if(p.some(isNaN)||p.length>3)return null;return p.reduce((a,b)=>a*60+b,0)}
+function clipLen(o){const a=parseT(o.clipFrom),b=parseT(o.clipTo);return a!=null&&b!=null&&b>a?b-a:0}
+function parseRange(s,n){s=(s||'').trim();if(!s)return new Set(Array.from({length:n},(_,i)=>i+1));const out=new Set();s.split(',').forEach(p=>{p=p.trim();const m=p.match(/^(\d+)\s*[-:]\s*(\d+)$/);if(m){for(let i=+m[1];i<=Math.min(+m[2],n);i++)out.add(i)}else if(/^\d+$/.test(p)&&+p<=n&&+p>0)out.add(+p)});return out}
+const isPlUrl=u=>/youtube\.com\/playlist\?/.test(u)||(/[?&]list=/.test(u)&&!/[?&]v=|youtu\.be\//.test(u));
+
+/* ================= option definitions ================= */
+const SBN={sponsor:X('الرعاية','Sponsor'),selfpromo:X('الترويج الذاتي','Self-promo'),intro:X('المقدمة','Intro'),outro:X('الخاتمة','Outro'),interaction:X('تذكير بالاشتراك','Subscribe reminder')};
+const QH={2160:X('4K — أعلى جودة وأكبر حجم.','4K — highest quality, biggest file.'),1440:X('2K — أوضح من Full HD بحجم أكبر.','2K — sharper than Full HD, larger file.'),1080:X('Full HD — التوازن الأنسب لمعظم الشاشات.','Full HD — the best balance for most screens.'),720:X('HD — حجم أقل، مناسب للهاتف.','HD — smaller, good for phones.'),480:X('جودة متوسطة بحجم صغير.','Medium quality, small file.'),360:X('أقل حجم — واضح على شاشة صغيرة فقط.','Smallest — only clear on small screens.')};
+const TPLS={title:X('العنوان','Title'),chan:X('القناة - العنوان','Channel - Title'),date:X('التاريخ - العنوان','Date - Title')};
+const SAMPLE={title:'Hermes Agent - Full Tutorial.mp4',chan:'Metics Media - Hermes Agent - Full Tutorial.mp4',date:'20261120 - Hermes Agent - Full Tutorial.mp4'};
+const D={
+ kind:{t:X('نوع التنزيل','Download type'),type:'seg',ch:[['video',X('فيديو + صوت','Video + audio')],['audio',X('صوت فقط','Audio only')],['mute',X('فيديو بلا صوت','Video, no audio')]],
+  h:{video:X('الملف الكامل بالصورة والصوت.','The full file with picture and sound.'),audio:X('يستخرج الصوت وحده (MP3) — أصغر حجمًا بكثير.','Extracts audio only (MP3) — much smaller.'),mute:X('الصورة فقط بلا صوت.','Picture only, no sound.')}},
+ tracks:{t:X('مسارات الصوت','Audio tracks'),type:'seg',span:1,ch:[['aren',X('عربي + إنجليزي','Arabic + English')],['ar',X('عربي فقط','Arabic only')],['orig',X('الأصلي فقط','Original only')],['all',X('كل اللغات','All languages')]],
+  h:{aren:X('مساران في الملف: عربي وإنجليزي. إن وُجد أحدهما فقط يأخذه دون تكرار.','Two tracks in the file: Arabic and English. If only one exists it is used, no duplicates.'),ar:X('مسار عربي واحد، وإن لم يوجد فالصوت الأصلي.','One Arabic track; if none, the original audio.'),orig:X('الصوت الأصلي للفيديو فقط — الأصغر حجمًا.','The video’s original audio only — smallest.'),all:X('كل لغات الدبلجة المتاحة — يزيد الحجم مع كل لغة.','Every dubbed language available — size grows with each one.')}},
+ quality:{t:X('أعلى جودة','Max quality'),type:'sel',ch:['2160','1440','1080','720','480','360'].map(q=>[q,q+'p']),hf:v=>S(QH[v])},
+ subs:{t:X('الترجمات','Subtitles'),type:'tog',h:{true:X('تُنزَّل الترجمات العربية والإنجليزية وتُدمج في الملف.','Arabic and English subtitles are downloaded and embedded.'),false:X('بدون ترجمات.','No subtitles.')}},
+ plall:{t:X('تنزيل القائمة كاملة','Download whole playlist'),type:'tog',h:{true:X('رابط القائمة ينزّل كل فيديوهاتها (يُفعَّل تلقائيًا عند لصق رابط قائمة).','A playlist link downloads all its videos (turns on automatically for playlist links).'),false:X('ينزّل الفيديو المذكور في الرابط فقط.','Downloads only the video in the link.')}},
+ range:{t:X('نطاق الفيديوهات','Video range'),type:'inp',ph:'1-5, 8, 10-12',hf:(v)=>v.trim()?S(X('سيُنزَّل المحدد فقط: ','Only these: '))+v:S(X('فارغ = كل القائمة. مثال: 1-5, 8, 10-12','Empty = whole list. Example: 1-5, 8, 10-12'))},
+ rev:{t:X('البدء من الأحدث','Start from newest'),type:'tog',h:{true:X('يبدأ من آخر فيديو في القائمة.','Starts from the last video in the list.'),false:X('يبدأ من الفيديو الأول.','Starts from the first video.')}},
+ arch:{t:X('تخطي ما نُزّل سابقًا','Skip already downloaded'),type:'tog',h:{true:X('يحفظ سجلًا بما نُزّل ويتخطاه مستقبلًا — لا استهلاك إنترنت مكرر.','Keeps a record and skips it next time — no repeated data use.'),false:X('يعيد تنزيل كل شيء.','Downloads everything again.')}},
+ sb:{t:X('إزالة المقاطع المزعجة (SponsorBlock)','Remove annoying segments (SponsorBlock)'),type:'multi',span:1,ch:Object.entries(SBN),
+  hf:v=>v.length?S(X('تُقصّ نهائيًا: ','Permanently cut: '))+v.map(x=>S(SBN[x])).join(lang==='ar'?'، ':', ')+S(X('. بحسب علامات المجتمع؛ قد لا توجد في الفيديوهات الجديدة.','. Based on community marks; new videos may have none.')):S(X('متوقف — الفيديو كما هو.','Off — the video is untouched.'))},
+ clip:{t:X('تنزيل مقطع فقط','Download a clip only'),type:'clip',hf:o=>{const c=clipLen(o);return c?S(X('سيُنزَّل مقطع مدته ','Only a clip of '))+fmtT(c)+S(X(' فقط — يوفّر إنترنتًا.',' will be downloaded — saves data.')):S(X('من وقت إلى وقت. فارغ = الفيديو كاملًا.','From time to time. Empty = the whole video.'))}},
+ tpl:{t:X('قالب اسم الملف','File name template'),type:'sel',ch:Object.entries(TPLS),hf:v=>S(X('مثال: ','Example: '))+SAMPLE[v]},
+ rate:{t:X('حد السرعة','Speed limit'),type:'seg',ch:[['0',X('بلا حد','No limit')],['1','1 MB/s'],['3','3 MB/s'],['10','10 MB/s']],h:{0:X('أقصى سرعة متاحة.','Full available speed.'),1:X('بطيء — يترك الإنترنت لغيره تقريبًا.','Slow — leaves the connection to others.'),3:X('متوسط — يسمح بالتصفح والمكالمات بجانبه.','Medium — browsing and calls still work.'),10:X('سريع مع هامش بسيط.','Fast with a little headroom.')}},
+ retry:{t:X('إعادة المحاولة عند الانقطاع','Retry on disconnect'),type:'seg',ch:[['3',X('3 مرات','3 times')],['10',X('10 مرات','10 times')],['inf',X('بلا نهاية','Forever')]],h:{3:X('يستسلم سريعًا.','Gives up quickly.'),10:X('يكفي غالبًا (الافتراضي).','Enough most of the time (default).'),inf:X('يحاول حتى يعود الاتصال — للشبكات غير المستقرة.','Keeps trying until the connection returns — for unstable networks.')}},
+ cookies:{t:X('الدخول بحساب المتصفح','Sign in with a browser'),type:'seg',ch:[['none',X('بدون','None')],['edge','Edge'],['chrome','Chrome'],['firefox','Firefox']],h:{none:X('بدون ربط بحساب.','No account link.'),edge:X('يقرأ كوكيز Edge محليًا للفيديوهات المقيّدة أو لأعضاء القناة.','Reads Edge cookies locally for restricted or members-only videos.'),chrome:X('نفس الفكرة بكوكيز Chrome (قد يفشل والمتصفح مفتوح).','Same idea with Chrome cookies (may fail while Chrome is open).'),firefox:X('نفس الفكرة بكوكيز Firefox — الأكثر ثباتًا.','Same idea with Firefox cookies — the most reliable.')}},
+ folder:{t:X('مكان الحفظ','Save to'),type:'folder'},
+ after:{t:X('بعد انتهاء التنزيل','After downloading'),type:'multi',ch:[['toast',X('إشعار ويندوز','Windows notification')],['sound',X('صوت تنبيه','Alert sound')],['open',X('فتح المجلد','Open folder')],['off',X('إغلاق الجهاز','Shut down PC')]],
+  hf:v=>{const p=[];if(v.includes('toast'))p.push(S(X('إشعار على سطح المكتب','Desktop notification')));if(v.includes('sound'))p.push(S(X('نغمة قصيرة','Short beep')));if(v.includes('open'))p.push(S(X('يفتح المجلد على الملف','Opens the folder at the file')));if(v.includes('off'))p.push(S(X('⚠ يغلق الحاسوب بعد آخر تنزيل بمهلة 60 ثانية للإلغاء','⚠ Shuts the PC down after the last download, 60 s to cancel')));return p.length?p.join(' · '):S(X('لا إجراء.','No action.'))}},
+ confirm:{t:X('نافذة تأكيد قبل البدء','Confirm window before starting'),type:'tog',h:{true:X('تظهر نافذة تراجع فيها كل شيء (العنوان، الحجم المتوقع، فيديوهات القائمة) قبل التنزيل.','A window lets you review everything (title, estimated size, playlist videos) first.'),false:X('يبدأ التنزيل مباشرة بإعداداتك.','Starts right away with your settings.')}},
+ tray:{t:X('التصغير إلى منطقة الإشعارات','Minimize to tray'),type:'tog',h:{true:X('إغلاق النافذة يخفيها وتبقى التنزيلات جارية. تخرج من أيقونة الإشعارات.','Closing the window hides it and downloads continue. Exit from the tray icon.'),false:X('إغلاق النافذة يلغي التنزيلات الجارية.','Closing the window cancels running downloads.')}},
+ parallel:{t:X('التنزيلات المتزامنة','Simultaneous downloads'),type:'seg',ch:[['1','1'],['2','2'],['3','3'],['4','4']],h:{1:X('واحد تلو الآخر.','One after another.'),2:X('اثنان معًا.','Two at a time.'),3:X('ثلاثة معًا.','Three at a time.'),4:X('أربعة معًا.','Four at a time.')}},
+ theme:{t:X('المظهر','Appearance'),type:'seg',ch:[['system',X('النظام','System')],['light',X('فاتح','Light')],['dark',X('داكن','Dark')]],h:{system:X('يتبع ويندوز.','Follows Windows.'),light:X('مظهر فاتح.','Light theme.'),dark:X('مظهر داكن.','Dark theme.')}},
+ lang:{t:X('اللغة','Language'),type:'seg',ch:[['auto',X('تلقائي','Auto')],['ar','العربية'],['en','English']],h:{auto:X('حسب لغة ويندوز.','Follows the Windows language.'),ar:X('واجهة عربية (من اليمين لليسار).','Arabic interface (right-to-left).'),en:X('English interface.','English interface.')}}
+};
+let cfg={lang:'auto',theme:'system',kind:'video',tracks:'aren',quality:'1080',subs:false,plall:false,range:'',rev:false,arch:true,sb:[],clipFrom:'',clipTo:'',tpl:'title',rate:'0',retry:'10',cookies:'none',folder:'',after:['toast'],tray:false,confirm:true,parallel:2};
+let draft={};
+function hintOf(k,o){const d=D[k];if(d.type==='clip')return d.hf(o);if(d.hf)return d.hf(o[k],o);if(d.h)return S(d.h[String(o[k])]);return''}
+function ctl(k,o){const d=D[k],v=o[k];
+ if(d.type==='seg')return `<div class="seg">${d.ch.map(([x,l])=>`<button data-v="${x}" class="${v==x?'on':''}">${esc(S(l))}</button>`).join('')}</div>`;
+ if(d.type==='multi')return `<div class="chips">${d.ch.map(([x,l])=>`<button class="chip ${v.includes(x)?'on':''}" data-v="${x}">${esc(S(l))}</button>`).join('')}</div>`;
+ if(d.type==='sel')return `<select>${d.ch.map(([x,l])=>`<option value="${x}" ${v==x?'selected':''}>${esc(S(l))}</option>`).join('')}</select>`;
+ if(d.type==='tog')return `<div class="tog ${v?'on':''}"><span class="s">${t(v?'on':'off')}</span><span class="sw"></span></div>`;
+ if(d.type==='inp')return `<input data-i="${k}" class="wide" placeholder="${d.ph}" value="${esc(v)}">`;
+ if(d.type==='clip')return `<div class="two"><input data-i="clipFrom" placeholder="0:01:00" value="${esc(o.clipFrom)}"><span>→</span><input data-i="clipTo" placeholder="0:02:30" value="${esc(o.clipTo)}"></div>`;
+ if(d.type==='folder')return `<button class="fbtn" data-folder>${ic('folder')}<span class="p">${esc(v)}</span></button>`}
+function fld(k,tp){const o=tp==='cfg'?cfg:draft;return `<div class="fld ${D[k].span?'span2':''}" data-k="${k}" data-t="${tp}"><label>${esc(S(D[k].t))}</label>${ctl(k,o)}<div class="hint">${esc(hintOf(k,o))}</div></div>`}
+function refreshFld(el){const k=el.dataset.k,o=el.dataset.t==='cfg'?cfg:draft,d=D[k];
+ if(d.type==='seg')el.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v==o[k]));
+ else if(d.type==='multi')el.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',o[k].includes(b.dataset.v)));
+ else if(d.type==='tog'){const tg=el.querySelector('.tog');tg.classList.toggle('on',!!o[k]);tg.querySelector('.s').textContent=t(o[k]?'on':'off')}
+ else if(d.type==='folder')el.querySelector('.p').textContent=o[k];
+ else if(d.type==='sel')el.querySelector('select').value=o[k];
+ el.querySelector('.hint').textContent=hintOf(k,o)}
+function dim(){const g=f=>f.dataset.t==='cfg'?cfg:draft;
+ $$('.fld[data-k=tracks]').forEach(f=>f.classList.toggle('dim',g(f).kind==='mute'));
+ $$('.fld[data-k=quality],.fld[data-k=subs]').forEach(f=>f.classList.toggle('dim',g(f).kind==='audio'));
+ $$('.fld[data-k=range],.fld[data-k=rev]').forEach(f=>f.classList.toggle('dim',!g(f).plall))}
+
+/* ================= state / api ================= */
+let api=null,filter='all',jobs=new Map(),seenClip='',speeds=Array(22).fill(0);
+const ACTIVE=['queued','fetching','downloading','merging','processing','paused'];
+const RUN=['fetching','downloading','merging','processing'];
+let saveT=null;
+function saveCfg(){clearTimeout(saveT);saveT=setTimeout(()=>api&&api.save_cfg(cfg),150)}
+function buildMain(){
+ $('#quick').innerHTML=['kind','quality','tracks','subs','folder'].map(k=>fld(k,'cfg')).join('');
+ $('#adv').innerHTML=['plall','arch','range','rev','clip','sb'].map(k=>fld(k,'cfg')).join('');dim()}
+function buildPanel(){
+ const g=(k,a)=>`<h3>${t(k)}</h3>`+a.map(x=>fld(x,'cfg')).join('');
+ $('#pbody').innerHTML=g('g_net',['rate','retry','cookies'])+g('g_files',['tpl','folder'])+g('g_after',['after'])+g('g_win',['confirm','tray','parallel'])+g('g_look',['theme','lang'])
+  +`<button class="btn2" id="upd">${ic('refresh')}<span>${t('update')}</span></button><div class="ver" id="s-ver"></div>`;
+ $('#s-ver').textContent=$('#ver').textContent;$('#upd').onclick=updateYt}
+function applyAll(){
+ lang=cfg.lang==='auto'?sysLang:cfg.lang;
+ const dark=cfg.theme==='dark'||(cfg.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
+ const r=document.documentElement;r.dataset.theme=dark?'dark':'light';r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';
+ $$('[data-i]').forEach(e=>{if(!e.matches('input[data-i]'))e.textContent=t(e.dataset.i)});
+ $('#url').placeholder=t('ph');$('#lq').textContent=lang==='ar'?'EN':'ع';$('#thi').innerHTML=ic(dark?'sun':'moon');
+ $('#sdx').textContent=t('sd_x');$('#q2n').textContent=t('q_keep');$('#q2y').textContent=t('q_yes');
+ buildMain();buildPanel();paint();paintUpd();
+ const T={all:'f_t_all',active:'f_t_active',done:'f_t_done',failed:'f_t_failed'};
+ $('#h1').textContent=t(T[filter]);$('#lh').textContent=t('lh');renderAll()}
+
+/* ================= job cards ================= */
+const key=j=>[j.status,j.title,j.thumb,j.idx,j.total,j.error,j.item,j.chapters,Math.round(j.est/MB),lang].join('|');
+function tagsOf(j){const o=j.o,x=[];x.push(t('k_'+o.kind));if(o.kind!=='audio')x.push(o.quality+'p');if(o.kind!=='mute')x.push(t('tr_'+o.tracks));
+ if(o.subs&&o.kind!=='audio')x.push(t('tag_sub'));if(o.sb.length)x.push(t('tag_sb'));if(!j.pl&&clipLen(o))x.push(t('tag_clip')+' '+fmtT(clipLen(o)));if(o.rate!=='0')x.push('≤ '+o.rate+' MB/s');return x}
+function cardHTML(j){
+ const run=RUN.includes(j.status),pl=j.pl;
+ const thumb=j.thumb?`<img src="${esc(j.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:ic('video');
+ const dur=!pl&&j.duration?`<span class="dur">${fmtT(clipLen(j.o)||j.duration)}</span>`:'';
+ const plb=pl&&j.total?`<div class="pl">${ic('list')}<b>${j.total}</b><small>${t('videos')}</small></div>`:'';
+ const ck=j.status==='done'?`<div class="ck">${ic('check')}</div>`:'';
+ let sub=`<span class="badge ${j.status}"><i></i>${t('s_'+j.status)}</span>`;
+ if(j.channel)sub+=`<span class="dot"></span><span class="ell">${esc(j.channel)}</span>`;
+ if(pl&&j.idx&&run)sub+=`<span class="dot"></span><span class="ell">${t('item')} ${j.idx}/${j.total}${j.item?' · '+esc(j.item):''}</span>`;
+ const tg=tagsOf(j).map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(j.chapters?`<span class="tag g">${t('chaps',j.chapters)}</span>`:'');
+ const barCls=(j.status==='fetching'||j.status==='queued')?'ind':(run?'shim':j.status);
+ const meta=j.status==='done'?`<span>${j.size?'<b>'+fmtB(j.size)+'</b>':''}</span>`:(j.status==='error'||j.status==='fetching'||j.status==='queued')?'':`<span data-f="pct"></span><span data-f="size"></span><span data-f="speed"></span><span data-f="eta"></span>`;
+ const err=j.status==='error'&&j.error?`<div class="err" title="${esc(j.error)}">${esc(j.error)}</div>`:'';
+ let a='';
+ if(j.status==='downloading'||j.status==='merging')a+=`<button class="ibtn warn" data-a="pause" title="${t('pause')}">${ic('pause')}</button>`;
+ if(j.status==='paused')a+=`<button class="ibtn pri" data-a="resume" title="${t('resume')}">${ic('play')}</button>`;
+ if(ACTIVE.includes(j.status))a+=`<button class="ibtn danger" data-a="cancel" title="${t('cancel')}">${ic('stop')}</button>`;
+ if(j.status==='done')a+=`<button class="ibtn pri" data-a="open" title="${t('open')}">${ic(pl?'folder':'play')}</button><button class="ibtn" data-a="reveal" title="${t('reveal')}">${ic('folder')}</button>`;
+ if(j.status==='error'||j.status==='cancelled')a+=`<button class="ibtn pri" data-a="retry" title="${t('retry')}">${ic('retry')}</button>`;
+ a+=`<button class="ibtn" data-a="log" title="${t('log')}">${ic('term')}</button>`;
+ if(!ACTIVE.includes(j.status))a+=`<button class="ibtn danger" data-a="remove" title="${t('remove')}">${ic('trash')}</button>`;
+ return `<div class="th">${thumb}${dur}${plb}${ck}</div><div style="min-width:0"><div class="ttl" title="${esc(j.title||j.url)}">${esc(j.title||j.url)}</div><div class="sub">${sub}</div><div class="tags">${tg}</div>
+  <div class="bar ${barCls}"><b></b></div><div class="meta">${meta}</div>${err}</div><div class="acts">${a}</div><pre class="logbox"></pre>`}
+function patch(el,j){
+ const b=el.querySelector('.bar>b');if(b&&!el.querySelector('.bar.ind'))b.style.width=(j.status==='done'?100:j.pct||0)+'%';
+ const set=(f,h)=>{const n=el.querySelector(`[data-f=${f}]`);if(n&&n.innerHTML!==h)n.innerHTML=h};
+ set('pct',`<b>${(j.pct||0).toFixed(j.pct>=100?0:1)}%</b>`);
+ set('size',j.est?`${fmtB(j.est*(j.pct||0)/100)} / ≈${fmtB(j.est)}`:'');
+ set('speed',j.status==='downloading'?'↓ <b>'+fmtS(j.speed)+'</b>':'');
+ set('eta',j.status==='downloading'&&j.eta?'<b>'+fmtT(j.eta)+'</b> '+t('left'):'');
+ el.classList.toggle('act',RUN.includes(j.status))}
+function visible(j){const s=j.status;return filter==='all'||(filter==='active'&&ACTIVE.includes(s))||(filter==='done'&&s==='done')||(filter==='failed'&&(s==='error'||s==='cancelled'))}
+function upsert(j){
+ jobs.set(j.id,j);let el=document.getElementById('j-'+j.id);
+ if(!el){el=document.createElement('div');el.className='job';el.id='j-'+j.id;el._k='';$('#jobs').prepend(el)}
+ const k=key(j);if(el._k!==k){const open=el.classList.contains('logopen');el.innerHTML=cardHTML(j);el._k=k;if(open)el.classList.add('logopen')}
+ patch(el,j);el.style.display=visible(j)?'':'none';stats()}
+function renderAll(){$$('#jobs .job').forEach(e=>e.remove());[...jobs.values()].sort((a,b)=>a.ts-b.ts).forEach(upsert);stats()}
+function stats(){
+ const v=[...jobs.values()];
+ const c={all:v.length,active:v.filter(j=>ACTIVE.includes(j.status)).length,done:v.filter(j=>j.status==='done').length,failed:v.filter(j=>j.status==='error'||j.status==='cancelled').length};
+ for(const k in c)$('#n-'+k).textContent=c[k];
+ const sp=v.filter(j=>j.status==='downloading').reduce((s,j)=>s+(j.speed||0),0);const [n,u]=fmtS(sp).split(' ');
+ $('#gs').innerHTML=(sp?n:'0')+' <small>'+(sp?u:'MB/s')+'</small>';
+ const vis=v.filter(visible).length;$('#empty').style.display=vis?'none':'block';$('#lc').textContent=vis?`(${vis})`:'';
+ $('#clear').style.display=c.done+c.failed?'':'none';
+ $$('.nav[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter))}
+setInterval(()=>{const sp=[...jobs.values()].filter(j=>j.status==='downloading').reduce((s,j)=>s+(j.speed||0),0);
+ speeds.push(sp);speeds.shift();const mx=Math.max(...speeds,1);$('#spark').innerHTML=speeds.map(x=>`<i style="height:${Math.max(2,x/mx*26)}px"></i>`).join('')},1000);
+
+/* ================= python callbacks ================= */
+window.onJob=j=>upsert(j);
+window.onRemove=id=>{jobs.delete(id);const e=document.getElementById('j-'+id);if(e)e.remove();stats()};
+window.onToast=({msg,kind})=>toast(msg,kind);
+function toast(msg,kind='info'){const d=document.createElement('div');d.className='toast '+kind;
+ d.innerHTML=`<div class="app-i">${ic(kind==='error'?'alert':kind==='success'?'check':'bolt')}</div><span class="m"></span>`;d.querySelector('.m').textContent=msg;
+ $('#toasts').append(d);setTimeout(()=>{d.style.opacity=0;d.style.transition='.3s';setTimeout(()=>d.remove(),300)},3800)}
+let sdTimer=null;
+window.onShutdown=s=>{$('#sd').classList.add('show');const f=()=>$('#sdt').textContent=t('sd_t',s);f();clearInterval(sdTimer);sdTimer=setInterval(()=>{s--;f();if(s<=0)clearInterval(sdTimer)},1000)};
+$('#sdx').onclick=()=>{clearInterval(sdTimer);$('#sd').classList.remove('show');api.shutdown_cancel()};
+window.askClose=n=>{$('#q2t').textContent=t('q_t',n);$('#q2').classList.add('show')};
+$('#q2n').onclick=()=>$('#q2').classList.remove('show');
+$('#q2y').onclick=()=>api.force_close();
+
+/* ================= adding ================= */
+const URLRE=/https?:\/\/[^\s"'<>]+/g;
+function autoGrow(){const u=$('#url');u.style.height='46px';const h=Math.min(u.scrollHeight,118);if(u.value.includes('\n')||u.scrollHeight>50)u.style.height=h+'px';u.style.overflow=h>=118?'auto':'hidden'}
+function urlsOf(text){return[...new Set((text.match(URLRE)||[]).map(u=>u.replace(/[),.;]+$/,'')))]}
+function detectPl(){const us=urlsOf($('#url').value),pl=us.length===1&&isPlUrl(us[0]);$('#plhint').classList.toggle('show',pl);
+ if(pl&&!cfg.plall){cfg.plall=true;$$('.fld[data-k=plall]').forEach(refreshFld);dim()}}
+function freshUrls(text){const us=urlsOf(text);
+ if(!us.length){toast(t('bad_url'),'error');return null}
+ const f=us.filter(u=>![...jobs.values()].some(j=>j.url===u&&ACTIVE.includes(j.status)));
+ if(!f.length){toast(t('dup'),'info');return null}return f}
+const cleanO=o=>({...o,sb:[...o.sb],after:[...o.after]});
+async function quickAdd(urls,o,pid,sel){await api.add(urls,cleanO(o),pid||null,sel||null);toast(t('added')+(urls.length>1?` (${urls.length})`:''),'info');
+ if(filter==='failed'||filter==='done'){filter='all';applyAll()}}
+$('#go').onclick=async()=>{const f=freshUrls($('#url').value);if(!f)return;
+ if(cfg.confirm&&f.length===1){openDlg(f[0])}else{await quickAdd(f,cfg);$('#url').value='';autoGrow();$('#plhint').classList.remove('show')}};
+$('#url').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#go').click()}});
+$('#url').addEventListener('input',()=>{autoGrow();detectPl()});
+$('#paste').onclick=async()=>{const c=await api.clipboard();if(c){$('#url').value=c.trim();autoGrow();detectPl();$('#url').focus()}};
+
+/* ================= confirm dialog ================= */
+let DL={};
+const dlgOpen=()=>$('#dlg').classList.contains('show');
+function showScrim(){$('#scrim').classList.add('show')}
+function hideScrim(){if(!$('#panel').classList.contains('show')&&!dlgOpen())$('#scrim').classList.remove('show')}
+async function openDlg(url){
+ DL={url,loading:true,sel:new Set(),est:{total:0,items:{}}};draft=cleanO(cfg);if(isPlUrl(url))draft.plall=true;
+ showScrim();const d=$('#dlg');d.classList.add('show');d.innerHTML=`<div class="ld"><div class="sp-ic"></div><div>${t('d_reading')}</div></div>`;
+ const r=await api.probe(url,draft);
+ if(!dlgOpen())return;
+ if(r.error){d.innerHTML=`<div class="ld"><div style="color:var(--err);font-weight:700">${t('d_err')}</div><div style="max-width:560px;text-align:center;user-select:text">${esc(r.error)}</div><button class="cancel" id="dc" style="height:42px;padding:0 20px;border-radius:12px;border:1px solid var(--bd);background:var(--s2);font-weight:600">${t('d_cancel')}</button></div>`;$('#dc').onclick=closeDlg;return}
+ DL={url,loading:false,r,sel:new Set(),est:{total:0,items:{}},pid:r.pid};buildDlg()}
+function closeDlg(){$('#dlg').classList.remove('show');hideScrim()}
+function applySel(){if(!DL.r.pl)return;const n=DL.r.items.length;let s=parseRange(draft.range,n);if(draft.arch)DL.r.items.forEach(i=>{if(i.archived)s.delete(i.n)});DL.sel=s}
+function buildDlg(){
+ const r=DL.r,pl=r.pl;if(pl){draft.plall=true;applySel()}
+ const thumb=r.thumb?`<img src="${esc(r.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:ic('video');
+ const chips=pl?`<span class="tag">${r.count} ${t('d_vid')}</span>`:`<span class="tag">${fmtT(r.duration)}</span>${r.chapters?`<span class="tag g">${r.chapters} ${t('d_chap')}</span>`:''}${r.live?`<span class="tag" style="color:var(--warn)">${t('d_live')}</span>`:''}`;
+ $('#dlg').innerHTML=`<div class="dh"><div class="th">${thumb}</div><div style="min-width:0"><h3>${esc(r.title)}</h3><div class="sub" style="margin-top:2px">${esc(r.channel)}</div><div class="info">${chips}<span class="tag" id="estTag"></span></div></div><button class="ibtn x" id="dx">${ic('x')}</button></div>
+ <div class="db"><div class="sec"><h4>${t('d_fmt')}</h4><div class="grid">${['kind','quality','tracks','subs'].map(k=>fld(k,'draft')).join('')}</div></div>
+ ${pl?`<div class="sec"><h4>${t('d_pl')}</h4><div class="pl-h"><button class="mini" id="sa">${t('d_selall')}</button><button class="mini" id="sn">${t('d_selnone')}</button><button class="mini" id="si">${t('d_inv')}</button><span class="sp"></span><span id="selc" style="font-size:12.5px"></span></div><div class="plist" id="plist"></div>
+   <div class="grid" style="margin-top:16px">${['arch','rev','range'].map(k=>fld(k,'draft')).join('')}</div></div><div class="sec"><h4>${t('d_clean')}</h4><div class="grid">${fld('sb','draft')}</div></div>`
+  :`<div class="sec"><h4>${t('d_clip')}</h4><div class="grid">${['clip','sb'].map(k=>fld(k,'draft')).join('')}</div></div>`}
+ <div class="sec"><h4>${t('d_save')}</h4><div class="grid">${['folder','tpl','rate'].map(k=>fld(k,'draft')).join('')}</div></div></div>
+ <div class="df"><div class="sum" id="sum"></div><span class="sp"></span><button class="cancel" id="dc">${t('d_cancel')}</button><button class="go" id="dgo">${ic('down')}<span>${t('d_start')}</span></button></div>`;
+ $('#dx').onclick=$('#dc').onclick=closeDlg;dim();if(pl)drawList();drawFoot();reEst();
+ $('#dgo').onclick=async()=>{const o=cleanO(draft);let sel=null;
+  if(pl){sel=[...DL.sel].sort((a,b)=>a-b);if(!sel.length)return;o.plall=true}
+  const pid=DL.pid,url=DL.url;closeDlg();await quickAdd([url],o,pid,sel);$('#url').value='';autoGrow();$('#plhint').classList.remove('show')};
+ if(pl){$('#sa').onclick=()=>{DL.sel=new Set(DL.r.items.map(i=>i.n));drawList();drawFoot()};$('#sn').onclick=()=>{DL.sel=new Set();drawList();drawFoot()};
+  $('#si').onclick=()=>{DL.sel=new Set(DL.r.items.filter(i=>!DL.sel.has(i.n)).map(i=>i.n));drawList();drawFoot()};
+  $('#plist').onclick=e=>{const row=e.target.closest('.pi');if(!row)return;const n=+row.dataset.n;DL.sel.has(n)?DL.sel.delete(n):DL.sel.add(n);drawList();drawFoot()}}}
+let estT=null;
+function reEst(){clearTimeout(estT);estT=setTimeout(async()=>{if(!dlgOpen()||!DL.pid)return;DL.est=await api.estimate(DL.pid,cleanO(draft),null);if(DL.r.pl)drawList();drawFoot()},180)}
+function drawList(){const r=DL.r,it=draft.rev?r.items.slice().reverse():r.items;
+ $('#plist').innerHTML=it.map(i=>{const z=DL.est.items[i.n];return `<div class="pi ${DL.sel.has(i.n)?'on':'off'}" data-n="${i.n}"><span class="cb"></span><span class="n">${i.n}</span><span class="t">${esc(i.title)}${i.archived?`<span class="arch-t">${t('d_prev')}</span>`:''}</span><span class="d">${fmtT(i.dur)}</span><span class="z">${z?'≈'+fmtB(z):''}</span></div>`}).join('');
+ $('#selc').textContent=`${DL.sel.size} ${t('d_of')} ${r.items.length} ${t('d_selc')}`}
+function drawFoot(){let n,tot;
+ if(DL.r.pl){n=DL.sel.size;tot=[...DL.sel].reduce((s,i)=>s+(DL.est.items[i]||0),0);const sc=$('#selc');if(sc)sc.textContent=`${DL.sel.size} ${t('d_of')} ${DL.r.items.length} ${t('d_selc')}`}
+ else{n=1;tot=DL.est.total}
+ $('#estTag').textContent=tot?t('d_est')+' '+LTR('≈ '+fmtB(tot)):'';
+ $('#sum').innerHTML=`<b>${DL.r.pl?n+' '+t('d_vid'):t('d_one')}</b>${tot?' · '+t('d_est')+' <b>'+LTR('≈ '+fmtB(tot))+'</b>':''}`;
+ $('#dgo').style.opacity=n?1:.4}
+
+/* ================= generic option controls ================= */
+function changed(k,tp,typing){
+ $$(`.fld[data-k=${k}]`).forEach(el=>{if(typing&&el.contains(document.activeElement))el.querySelector('.hint').textContent=hintOf(k,el.dataset.t==='cfg'?cfg:draft);else refreshFld(el)});
+ if(['theme','lang'].includes(k)){const keep=$('#panel').classList.contains('show');applyAll();if(keep)$('#panel').classList.add('show')}
+ dim();
+ if(tp==='cfg')saveCfg();
+ if(tp==='draft'){if(['range','arch','rev'].includes(k)){applySel();drawList();drawFoot()}else drawFoot();reEst()}}
+document.addEventListener('click',async e=>{
+ const f=e.target.closest('.fld');if(!f)return;const k=f.dataset.k,tp=f.dataset.t,o=tp==='cfg'?cfg:draft;let ch=false;
+ const sb=e.target.closest('.seg button');if(sb){o[k]=k==='parallel'?+sb.dataset.v:sb.dataset.v;ch=true}
+ const cp=e.target.closest('.chip');if(cp){const v=cp.dataset.v,i=o[k].indexOf(v);i>=0?o[k].splice(i,1):o[k].push(v);ch=true}
+ if(e.target.closest('.tog')){o[k]=!o[k];ch=true}
+ if(e.target.closest('[data-folder]')){const p=await api.pick_folder(o[k]);if(p){o[k]=p;ch=true}}
+ if(ch)changed(k,tp)});
+document.addEventListener('input',e=>{const i=e.target.closest('input[data-i]');if(!i)return;const f=i.closest('.fld'),o=f.dataset.t==='cfg'?cfg:draft;o[i.dataset.i]=i.value;changed(f.dataset.k,f.dataset.t,true)});
+document.addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const f=s.closest('.fld');(f.dataset.t==='cfg'?cfg:draft)[f.dataset.k]=s.value;changed(f.dataset.k,f.dataset.t)});
+
+/* ================= panel / shell ================= */
+$('#advT').onclick=()=>{$('#adv').classList.toggle('show');$('#advT').classList.toggle('open')};
+$('#updS').onclick=updateYt;
+$('#openS').onclick=()=>{$('#panel').classList.add('show');showScrim()};
+const closeP=()=>{$('#panel').classList.remove('show');hideScrim()};
+$('#closeS').onclick=closeP;
+$('#scrim').onclick=()=>{closeP();if(dlgOpen()&&!DL.loading)closeDlg()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeP();if(dlgOpen())closeDlg()}});
+$('#thq').onclick=()=>{const dark=document.documentElement.dataset.theme==='dark';cfg.theme=dark?'light':'dark';applyAll();saveCfg()};
+$('#lq').onclick=()=>{cfg.lang=lang==='ar'?'en':'ar';applyAll();saveCfg()};
+$$('.nav[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;applyAll()});
+$('#clear').onclick=()=>api.clear_finished();
+let updBusy=false,curVer='';
+function verAge(v){const m=/^(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(v||'');return m?(Date.now()-new Date(+m[1],+m[2]-1,+m[3]))/864e5:0}
+function paintUpd(){const T=$('#updT'),b=$('#updS');if(!T)return;T.textContent=updBusy?t('updating'):t('update');b.classList.toggle('spin',updBusy);
+ const old=verAge(curVer)>60;$('#updDot').style.display=old&&!updBusy?'block':'none';b.title=old?t('u_old'):''}
+async function updateYt(){if(updBusy)return;updBusy=true;paintUpd();$$('#upd').forEach(b=>{b.disabled=true;b.querySelector('span').textContent=t('updating')});
+ let r;try{r=await api.update_ytdlp()}catch(e){r={ok:false,code:'error',out:String(e),version:curVer}}
+ updBusy=false;curVer=r.version||curVer;$('#ver').textContent='yt-dlp '+(curVer||'—');const sv=$('#s-ver');if(sv)sv.textContent=$('#ver').textContent;
+ $$('#upd').forEach(b=>{b.disabled=false;b.querySelector('span').textContent=t('update')});paintUpd();
+ const M={updated:[t('updated')+' — '+curVer,'success'],uptodate:[t('u_ok')+' ('+curVer+')','success'],busy:[t('u_busy'),'error'],readonly:[t('u_ro'),'error'],missing:['yt-dlp missing','error'],error:[t('u_err')+(r.out?' — '+r.out.split('\n').pop():''),'error']};
+ const m=M[r.code]||M.error;toast(m[0],m[1])}
+$('#jobs').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const el=b.closest('.job'),id=el.id.slice(2),a=b.dataset.a;
+ if(a==='cancel')api.cancel(id);else if(a==='retry')api.retry(id);else if(a==='remove')api.remove(id);else if(a==='pause')api.pause(id);else if(a==='resume')api.resume(id);
+ else if(a==='open')api.open_path(id,false);else if(a==='reveal')api.open_path(id,true);
+ else if(a==='log'){const open=el.classList.toggle('logopen');if(open){const lb=el.querySelector('.logbox');lb.textContent=await api.get_log(id)||'—';lb.scrollTop=1e9}}};
+setInterval(async()=>{for(const el of $$('.job.logopen')){const lb=el.querySelector('.logbox');if(!lb)continue;const txt=await api.get_log(el.id.slice(2));if(txt&&lb.textContent!==txt){const bot=lb.scrollTop+lb.clientHeight>=lb.scrollHeight-8;lb.textContent=txt;if(bot)lb.scrollTop=1e9}}},1200);
+const add=$('#add');
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();add.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'||e.relatedTarget===null)add.classList.remove('drag')}));
+document.addEventListener('drop',e=>{const tx=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text');if(tx){$('#url').value=tx.trim();autoGrow();detectPl();$('#url').focus()}});
+async function checkClip(){if(!api)return;const c=((await api.clipboard())||'').trim();const m=c.match(/https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s]+/);
+ if(!m||m[0]===seenClip)return;if([...jobs.values()].some(j=>j.url===m[0]))return;seenClip=m[0];$('#clip-u').textContent=m[0];$('#clip').classList.add('show')}
+$('#clip-x').onclick=()=>$('#clip').classList.remove('show');
+$('#clip-add').onclick=()=>{$('#clip').classList.remove('show');$('#url').value=seenClip;autoGrow();detectPl();$('#go').click()};
+window.addEventListener('focus',checkClip);
+
+/* ================= boot ================= */
+async function boot(){
+ paint();const r=await api.init();cfg={...cfg,...r.cfg};sysLang=r.sysLang;
+ (r.jobs||[]).forEach(j=>jobs.set(j.id,j));
+ curVer=r.version||'';$('#ver').textContent='yt-dlp '+(r.version||'—');applyAll();
+ if(!r.tools){const w=$('#warn');w.textContent=t('no_tools');w.classList.add('show')}
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>cfg.theme==='system'&&applyAll());
+ checkClip();$('#url').focus()}
+if(new URLSearchParams(location.search).has('mock')){document.write('<script src="mock.js"><\/script>');window.addEventListener('load',()=>{api=window.MOCK;boot()})}
+else window.addEventListener('pywebviewready',()=>{api=window.pywebview.api;boot()});
+paint();
+</script>
+</body>
+</html>

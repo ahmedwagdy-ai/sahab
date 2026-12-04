@@ -1,0 +1,27 @@
+# build output & tools (large, reproducible)
+.venv/
+dist/
+dist_od/
+build/
+build_od/
+installer/out/
+installer/tools/
+*.spec
+
+# generated / temporary
+__pycache__/
+*.pyc
+*.log
+_ref/
+_test/run*/
+_test/fake/
+_test/fakebuild/
+_test/patch*.py
+_test/brand_*.py
+_test/icon_*.png
+settings.json
+archive.txt
+
+# local WebView data
+wv/
+_wv/
