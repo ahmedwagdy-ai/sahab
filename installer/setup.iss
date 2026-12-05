@@ -1,6 +1,6 @@
-; YouTube Downloader - installer (Inno Setup 6). Build: ISCC.exe installer\setup.iss
+; Sahab - installer (Inno Setup 6). Build: ISCC.exe installer\setup.iss
 #define AppName "Sahab"
-#define AppVer "2.0.0"
+#define AppVer "2.1.0"
 #define AppExe "Sahab.exe"
 #define Dist "..\dist_od\Sahab"
 #define Tools "..\dist\bin"

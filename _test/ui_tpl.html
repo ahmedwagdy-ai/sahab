@@ -28,12 +28,14 @@
     <div class="scroll" id="scroll">
       <div class="warn" id="warn"></div>
       <div class="sd" id="sd"><span data-ic="alert"></span><span id="sdt"></span><button id="sdx"></button></div>
-      <div class="clip" id="clip"><span data-ic="clip"></span><span class="u" id="clip-u"></span><button class="a" id="clip-add" data-i="add_it"></button><button class="x" id="clip-x"><span data-ic="x"></span></button></div>
+      <div class="clip" id="clip"><span data-ic="clip"></span><span id="clip-b"></span><span class="u" id="clip-u"></span><button class="a" id="clip-add" data-i="add_it"></button><button class="x" id="clip-x"><span data-ic="x"></span></button></div>
       <div class="add" id="add">
-        <div class="urlrow"><div class="urlbox"><span data-ic="link"></span><textarea id="url" rows="1" spellcheck="false"></textarea>
+        <div class="urlrow"><div class="urlbox"><span data-ic="link"></span><span class="detect" id="detect"></span><textarea id="url" rows="1" spellcheck="false"></textarea>
           <button class="pastebtn" id="paste"><span data-ic="paste"></span><span data-i="paste"></span></button></div>
           <button class="go" id="go"><span data-ic="down"></span><span data-i="download"></span></button></div>
         <div class="hint plhint" id="plhint"><span data-ic="list"></span><span data-i="hint_pl"></span></div>
+        <div class="hint2"><span data-ic="link"></span><span data-i="hint_sites"></span></div>
+        <div class="sites" id="sites"></div>
         <div class="quick" id="quick"></div>
         <div class="adv-t" id="advT"><span data-ic="sliders"></span><span class="grow" data-i="adv"></span><span data-ic="chev" class="cv"></span></div>
         <div class="adv" id="adv"></div>
@@ -52,7 +54,7 @@
 
 <script>
 /* ================= icons ================= */
-const P={down:'<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',alert:'<path d="M12 8v5m0 3.5h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',clip:'<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 6.5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-4v4h4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',term:'<path d="m5 8 4 4-4 4m7 0h7"/>',play:'<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',pause:'<path d="M8 5v14M16 5v14"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',chev:'<path d="m6 9 6 6 6-6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'};
+const P={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',down:'<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',alert:'<path d="M12 8v5m0 3.5h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',clip:'<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 6.5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-4v4h4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',term:'<path d="m5 8 4 4-4 4m7 0h7"/>',play:'<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',pause:'<path d="M8 5v14M16 5v14"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',chev:'<path d="m6 9 6 6 6-6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'};
 const LOGO='<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><circle cx="32" cy="32" r="19" opacity=".3"/><circle cx="32" cy="32" r="19" stroke-dasharray="84 120" transform="rotate(-90 32 32)"/><path d="M32 23v15M26 32.5l6 6 6-6" stroke-width="4.5"/></svg>';
 const ic=n=>n==='logo'?LOGO:`<svg viewBox="0 0 24 24">${P[n]||''}</svg>`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -63,8 +65,8 @@ function paint(r=document){r.querySelectorAll('[data-ic]').forEach(e=>{e.innerHT
 const X=(ar,en)=>({ar,en});
 const L={
 ar:{app:'سحاب',f_all:'كل التنزيلات',f_active:'جارية',f_done:'مكتملة',f_failed:'فاشلة',speed:'السرعة الإجمالية',settings:'الإعدادات',paste:'لصق',download:'تنزيل',
- ph:'الصق رابط يوتيوب — فيديو أو قائمة تشغيل…',adv:'خيارات متقدمة — القوائم، المقاطع، تخطي المنزّل',hint_pl:'تم اكتشاف رابط قائمة تشغيل — ستُنزَّل القائمة كاملة.',
- add_it:'إضافة',clear:'مسح المكتملة',lh:'التنزيلات',e_t:'لا توجد تنزيلات هنا',e_s:'الصق رابطًا في الأعلى لبدء التنزيل.',update:'تحديث yt-dlp',updating:'جارٍ التحديث…',updated:'تم تحديث yt-dlp',u_ok:'أنت على آخر إصدار بالفعل',u_busy:'أوقف التنزيلات أو انتظر انتهاءها قبل التحديث',u_ro:'لا توجد صلاحية للكتابة في مجلد البرنامج',u_err:'تعذّر التحديث — تأكد من اتصال الإنترنت',u_old:'نسخة قديمة — يُنصح بالتحديث',
+ ph:'الصق أي رابط — يوتيوب أو إنستغرام أو فيسبوك أو تيك توك…',adv:'خيارات متقدمة — القوائم، المقاطع، تخطي المنزّل',hint_pl:'تم اكتشاف رابط قائمة تشغيل — ستُنزَّل القائمة كاملة.',
+ hint_sites:'يتعرّف سحاب إلى الموقع من الرابط تلقائيًا، ولا يعرض الصوت والترجمات إلا حيث يدعمها الموقع.',more_sites:'أكثر من 1700 موقع',lg_t:'يطلب هذا الموقع تسجيل الدخول لعرض هذا المحتوى.',lg_s:'سجّل الدخول إلى حسابك في المتصفح، ثم اختر المتصفح أدناه ليقرأ سحاب الجلسة المحفوظة فقط دون الاطلاع على كلمة المرور. وقد يتعذّر ذلك أحيانًا مع <bdi>Chrome</bdi> و<bdi>Edge</bdi>، والأوثق استخدام <bdi>Firefox</bdi>.',lg_use:b=>`استخدم <bdi>${b}</bdi>`,site_web:'موقع آخر',add_it:'إضافة',clear:'مسح المكتملة',lh:'التنزيلات',e_t:'لا توجد تنزيلات هنا',e_s:'الصق رابطًا في الأعلى لبدء التنزيل.',update:'تحديث yt-dlp',updating:'جارٍ التحديث…',updated:'تم تحديث yt-dlp',u_ok:'أنت على آخر إصدار بالفعل',u_busy:'أوقف التنزيلات أو انتظر انتهاءها قبل التحديث',u_ro:'لا توجد صلاحية للكتابة في مجلد البرنامج',u_err:'تعذّر التحديث — تأكد من اتصال الإنترنت',u_old:'نسخة قديمة — يُنصح بالتحديث',
  s_queued:'في الانتظار',s_fetching:'قراءة الرابط',s_downloading:'جارٍ التنزيل',s_merging:'جارٍ الدمج',s_processing:'جارٍ الإنهاء',s_paused:'متوقف مؤقتًا',s_done:'اكتمل',s_error:'فشل',s_cancelled:'أُلغي',
  item:'العنصر',left:'متبقٍّ',cancel:'إلغاء',retry:'إعادة المحاولة',remove:'إزالة',open:'فتح',reveal:'إظهار في المجلد',log:'السجل',pause:'إيقاف مؤقت',resume:'استئناف من حيث توقف',
  bad_url:'لم يُعثر على رابط صالح.',added:'أُضيف إلى الطابور',dup:'موجود بالفعل في القائمة',no_tools:'لم يُعثر على yt-dlp أو ffmpeg. ضعهما في مجلد bin بجانب البرنامج.',videos:'فيديو',
@@ -76,8 +78,8 @@ ar:{app:'سحاب',f_all:'كل التنزيلات',f_active:'جارية',f_done:
  sd_t:s=>`سيُغلق الجهاز خلال ${s} ثانية`,sd_x:'إلغاء الإغلاق',chaps:n=>`${n} فصول مضمَّنة`,chip_pl:n=>`${n} فيديو مختار`,tag_sub:'ترجمات',tag_sb:'SponsorBlock',tag_clip:'مقطع',
  k_video:'فيديو',k_audio:'صوت MP3',k_mute:'بلا صوت',tr_aren:'عربي+إنجليزي',tr_ar:'عربي',tr_orig:'أصلي',tr_all:'كل اللغات'},
 en:{app:'Sahab',f_all:'All downloads',f_active:'Active',f_done:'Completed',f_failed:'Failed',speed:'Total speed',settings:'Settings',paste:'Paste',download:'Download',
- ph:'Paste a YouTube link — video or playlist…',adv:'Advanced — playlists, clips, skip downloaded',hint_pl:'Playlist link detected — the whole playlist will be downloaded.',
- add_it:'Add',clear:'Clear finished',lh:'Downloads',e_t:'Nothing here yet',e_s:'Paste a link above to start downloading.',update:'Update yt-dlp',updating:'Updating…',updated:'yt-dlp updated',u_ok:'Already on the latest version',u_busy:'Stop or finish your downloads before updating',u_ro:'No write permission to the app folder',u_err:'Update failed - check your internet connection',u_old:'Old version - updating is recommended',
+ ph:'Paste any link — YouTube, Instagram, Facebook, TikTok…',adv:'Advanced — playlists, clips, skip downloaded',hint_pl:'Playlist link detected — the whole playlist will be downloaded.',
+ hint_sites:'Sahab recognises the site from the link and only shows audio tracks and subtitles where the site supports them.',more_sites:'1,700+ sites',lg_t:'This site asks you to sign in to view this content.',lg_s:'Sign in to your account in the browser, then pick that browser below so Sahab reads the saved session only — it never sees your password. Chrome and Edge may fail; Firefox is more reliable.',lg_use:b=>`Use ${b}`,site_web:'Other site',add_it:'Add',clear:'Clear finished',lh:'Downloads',e_t:'Nothing here yet',e_s:'Paste a link above to start downloading.',update:'Update yt-dlp',updating:'Updating…',updated:'yt-dlp updated',u_ok:'Already on the latest version',u_busy:'Stop or finish your downloads before updating',u_ro:'No write permission to the app folder',u_err:'Update failed - check your internet connection',u_old:'Old version - updating is recommended',
  s_queued:'Queued',s_fetching:'Reading link',s_downloading:'Downloading',s_merging:'Merging',s_processing:'Finalizing',s_paused:'Paused',s_done:'Completed',s_error:'Failed',s_cancelled:'Cancelled',
  item:'Item',left:'left',cancel:'Cancel',retry:'Retry',remove:'Remove',open:'Open',reveal:'Show in folder',log:'Log',pause:'Pause',resume:'Resume where it stopped',
  bad_url:'No valid link found.',added:'Added to queue',dup:'Already in the list',no_tools:'yt-dlp or ffmpeg was not found. Put them in the "bin" folder next to the app.',videos:'videos',
@@ -102,6 +104,18 @@ const pad=n=>String(n).padStart(2,'0');
 function parseT(s){if(!s)return null;const p=s.trim().split(':').map(Number);if(p.some(isNaN)||p.length>3)return null;return p.reduce((a,b)=>a*60+b,0)}
 function clipLen(o){const a=parseT(o.clipFrom),b=parseT(o.clipTo);return a!=null&&b!=null&&b>a?b-a:0}
 function parseRange(s,n){s=(s||'').trim();if(!s)return new Set(Array.from({length:n},(_,i)=>i+1));const out=new Set();s.split(',').forEach(p=>{p=p.trim();const m=p.match(/^(\d+)\s*[-:]\s*(\d+)$/);if(m){for(let i=+m[1];i<=Math.min(+m[2],n);i++)out.add(i)}else if(/^\d+$/.test(p)&&+p<=n&&+p>0)out.add(+p)});return out}
+
+/* ================= sites ================= */
+const SITES=[
+ ['yt','YouTube',/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/,'play'],['ig','Instagram',/(^|\.)(instagram\.com|instagr\.am)$/,'cam'],
+ ['fb','Facebook',/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/,'f'],['tt','TikTok',/(^|\.)tiktok\.com$/,'♪'],['x','X',/(^|\.)(twitter\.com|x\.com|t\.co)$/,'𝕏'],
+ ['rd','Reddit',/(^|\.)(reddit\.com|redd\.it)$/,'r'],['vm','Vimeo',/(^|\.)vimeo\.com$/,'V'],['tw','Twitch',/(^|\.)twitch\.tv$/,'T'],
+ ['sc','SoundCloud',/(^|\.)soundcloud\.com$/,'☁'],['pn','Pinterest',/(^|\.)(pinterest\.[a-z.]+|pin\.it)$/,'P'],['sn','Snapchat',/(^|\.)snapchat\.com$/,'S']];
+const GLY={cam:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="#fff"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M9 7v10l8-5-8-5Z" fill="#fff" stroke="none"/></svg>',web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>'};
+const siteOf=u=>{let h='';try{h=new URL(u).hostname.toLowerCase()}catch(e){}for(const s of SITES)if(s[2].test(h))return{k:s[0],n:s[1]};return{k:'web',n:h.replace(/^(www|m)\./,'')||t('site_web')}};
+const siteTile=(k,cls='')=>{const s=SITES.find(x=>x[0]===k);return `<span class="st ${k} ${cls}">${s?(GLY[s[3]]||s[3]):GLY.web}</span>`};
+const sitePill=(k,n)=>`<span class="site-pill">${siteTile(k,'sm')}${esc(n)}</span>`;
 const isPlUrl=u=>/youtube\.com\/playlist\?/.test(u)||(/[?&]list=/.test(u)&&!/[?&]v=|youtu\.be\//.test(u));
 
 /* ================= option definitions ================= */
@@ -179,7 +193,7 @@ function applyAll(){
  const dark=cfg.theme==='dark'||(cfg.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
  const r=document.documentElement;r.dataset.theme=dark?'dark':'light';r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';
  $$('[data-i]').forEach(e=>{if(!e.matches('input[data-i]'))e.textContent=t(e.dataset.i)});
- $('#url').placeholder=t('ph');$('#lq').textContent=lang==='ar'?'EN':'ع';$('#thi').innerHTML=ic(dark?'sun':'moon');
+ $('#url').placeholder=t('ph');$('#sites').innerHTML=SITES.slice(0,6).map(x=>sitePill(x[0],x[1])).join('')+`<span class="site-pill more">${t('more_sites')}</span>`;$('#lq').textContent=lang==='ar'?'EN':'ع';$('#thi').innerHTML=ic(dark?'sun':'moon');
  $('#sdx').textContent=t('sd_x');$('#q2n').textContent=t('q_keep');$('#q2y').textContent=t('q_yes');
  buildMain();buildPanel();paint();paintUpd();
  const T={all:'f_t_all',active:'f_t_active',done:'f_t_done',failed:'f_t_failed'};
@@ -189,19 +203,22 @@ function applyAll(){
 const key=j=>[j.status,j.title,j.thumb,j.idx,j.total,j.error,j.item,j.chapters,Math.round(j.est/MB),lang].join('|');
 function tagsOf(j){const o=j.o,x=[];x.push(t('k_'+o.kind));if(o.kind!=='audio')x.push(o.quality+'p');if(o.kind!=='mute')x.push(t('tr_'+o.tracks));
  if(o.subs&&o.kind!=='audio')x.push(t('tag_sub'));if(o.sb.length)x.push(t('tag_sb'));if(!j.pl&&clipLen(o))x.push(t('tag_clip')+' '+fmtT(clipLen(o)));if(o.rate!=='0')x.push('≤ '+o.rate+' MB/s');return x}
+const BR=[['firefox','Firefox'],['edge','Edge'],['chrome','Chrome']];
+const loginBox=id=>`<div class="login">${ic('lock')}<div><b>${t('lg_t')}</b><br>${t('lg_s')}<div class="row">${BR.map(b=>`<button data-lg="${b[0]}" data-id="${id}">${t('lg_use',b[1])}</button>`).join('')}</div></div></div>`;
 function cardHTML(j){
  const run=RUN.includes(j.status),pl=j.pl;
- const thumb=j.thumb?`<img src="${esc(j.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:ic('video');
+ const jk=j.site||siteOf(j.url).k,tile=`<span class="tile0">${siteTile(jk,'lg')}</span>`;
+ const thumb=j.thumb?`<img src="${esc(j.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`+tile:tile;
  const dur=!pl&&j.duration?`<span class="dur">${fmtT(clipLen(j.o)||j.duration)}</span>`:'';
  const plb=pl&&j.total?`<div class="pl">${ic('list')}<b>${j.total}</b><small>${t('videos')}</small></div>`:'';
  const ck=j.status==='done'?`<div class="ck">${ic('check')}</div>`:'';
- let sub=`<span class="badge ${j.status}"><i></i>${t('s_'+j.status)}</span>`;
+ let sub=sitePill(jk,j.site_name||siteOf(j.url).n)+`<span class="badge ${j.status}"><i></i>${t('s_'+j.status)}</span>`;
  if(j.channel)sub+=`<span class="dot"></span><span class="ell">${esc(j.channel)}</span>`;
  if(pl&&j.idx&&run)sub+=`<span class="dot"></span><span class="ell">${t('item')} ${j.idx}/${j.total}${j.item?' · '+esc(j.item):''}</span>`;
  const tg=tagsOf(j).map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(j.chapters?`<span class="tag g">${t('chaps',j.chapters)}</span>`:'');
  const barCls=(j.status==='fetching'||j.status==='queued')?'ind':(run?'shim':j.status);
  const meta=j.status==='done'?`<span>${j.size?'<b>'+fmtB(j.size)+'</b>':''}</span>`:(j.status==='error'||j.status==='fetching'||j.status==='queued')?'':`<span data-f="pct"></span><span data-f="size"></span><span data-f="speed"></span><span data-f="eta"></span>`;
- const err=j.status==='error'&&j.error?`<div class="err" title="${esc(j.error)}">${esc(j.error)}</div>`:'';
+ const err=j.status==='error'&&j.error?`<div class="err" title="${esc(j.error)}">${esc(j.error)}</div>`+(j.login?loginBox(j.id):''):'';
  let a='';
  if(j.status==='downloading'||j.status==='merging')a+=`<button class="ibtn warn" data-a="pause" title="${t('pause')}">${ic('pause')}</button>`;
  if(j.status==='paused')a+=`<button class="ibtn pri" data-a="resume" title="${t('resume')}">${ic('play')}</button>`;
@@ -267,10 +284,11 @@ const cleanO=o=>({...o,sb:[...o.sb],after:[...o.after]});
 async function quickAdd(urls,o,pid,sel){await api.add(urls,cleanO(o),pid||null,sel||null);toast(t('added')+(urls.length>1?` (${urls.length})`:''),'info');
  if(filter==='failed'||filter==='done'){filter='all';applyAll()}}
 $('#go').onclick=async()=>{const f=freshUrls($('#url').value);if(!f)return;
- if(cfg.confirm&&f.length===1){openDlg(f[0])}else{await quickAdd(f,cfg);$('#url').value='';autoGrow();$('#plhint').classList.remove('show')}};
+ if(cfg.confirm&&f.length===1){openDlg(f[0])}else{await quickAdd(f,cfg);$('#url').value='';autoGrow();$('#plhint').classList.remove('show');$('#detect').classList.remove('show')}};
 $('#url').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#go').click()}});
-$('#url').addEventListener('input',()=>{autoGrow();detectPl()});
-$('#paste').onclick=async()=>{const c=await api.clipboard();if(c){$('#url').value=c.trim();autoGrow();detectPl();$('#url').focus()}};
+function detectSite(){const us=urlsOf($('#url').value),d=$('#detect');if(us.length===1){const s=siteOf(us[0]);d.innerHTML=siteTile(s.k,'sm')+esc(s.n);d.classList.add('show')}else if(us.length>1){d.innerHTML=siteTile('web','sm')+us.length;d.classList.add('show')}else d.classList.remove('show')}
+$('#url').addEventListener('input',()=>{autoGrow();detectPl();detectSite()});
+$('#paste').onclick=async()=>{const c=await api.clipboard();if(c){$('#url').value=c.trim();autoGrow();detectPl();detectSite();$('#url').focus()}};
 
 /* ================= confirm dialog ================= */
 let DL={};
@@ -282,7 +300,7 @@ async function openDlg(url){
  showScrim();const d=$('#dlg');d.classList.add('show');d.innerHTML=`<div class="ld"><div class="sp-ic"></div><div>${t('d_reading')}</div></div>`;
  const r=await api.probe(url,draft);
  if(!dlgOpen())return;
- if(r.error){d.innerHTML=`<div class="ld"><div style="color:var(--err);font-weight:700">${t('d_err')}</div><div style="max-width:560px;text-align:center;user-select:text">${esc(r.error)}</div><button class="cancel" id="dc" style="height:42px;padding:0 20px;border-radius:12px;border:1px solid var(--bd);background:var(--s2);font-weight:600">${t('d_cancel')}</button></div>`;$('#dc').onclick=closeDlg;return}
+ if(r.error){d.innerHTML=`<div class="ld"><div style="color:var(--err);font-weight:700">${t('d_err')}</div><div style="max-width:560px;text-align:center;user-select:text">${esc(r.error)}</div>${r.login?loginBox('')+'':''}<button class="cancel" id="dc" style="height:42px;padding:0 20px;border-radius:12px;border:1px solid var(--bd);background:var(--s2);font-weight:600">${t('d_cancel')}</button></div>`;$('#dc').onclick=closeDlg;return}
  DL={url,loading:false,r,sel:new Set(),est:{total:0,items:{}},pid:r.pid};buildDlg()}
 function closeDlg(){$('#dlg').classList.remove('show');hideScrim()}
 function applySel(){if(!DL.r.pl)return;const n=DL.r.items.length;let s=parseRange(draft.range,n);if(draft.arch)DL.r.items.forEach(i=>{if(i.archived)s.delete(i.n)});DL.sel=s}
@@ -300,7 +318,7 @@ function buildDlg(){
  $('#dx').onclick=$('#dc').onclick=closeDlg;dim();if(pl)drawList();drawFoot();reEst();
  $('#dgo').onclick=async()=>{const o=cleanO(draft);let sel=null;
   if(pl){sel=[...DL.sel].sort((a,b)=>a-b);if(!sel.length)return;o.plall=true}
-  const pid=DL.pid,url=DL.url;closeDlg();await quickAdd([url],o,pid,sel);$('#url').value='';autoGrow();$('#plhint').classList.remove('show')};
+  const pid=DL.pid,url=DL.url;closeDlg();await quickAdd([url],o,pid,sel);$('#url').value='';autoGrow();$('#plhint').classList.remove('show');$('#detect').classList.remove('show')};
  if(pl){$('#sa').onclick=()=>{DL.sel=new Set(DL.r.items.map(i=>i.n));drawList();drawFoot()};$('#sn').onclick=()=>{DL.sel=new Set();drawList();drawFoot()};
   $('#si').onclick=()=>{DL.sel=new Set(DL.r.items.filter(i=>!DL.sel.has(i.n)).map(i=>i.n));drawList();drawFoot()};
   $('#plist').onclick=e=>{const row=e.target.closest('.pi');if(!row)return;const n=+row.dataset.n;DL.sel.has(n)?DL.sel.delete(n):DL.sel.add(n);drawList();drawFoot()}}}
@@ -355,7 +373,8 @@ async function updateYt(){if(updBusy)return;updBusy=true;paintUpd();$$('#upd').f
  $$('#upd').forEach(b=>{b.disabled=false;b.querySelector('span').textContent=t('update')});paintUpd();
  const M={updated:[t('updated')+' — '+curVer,'success'],uptodate:[t('u_ok')+' ('+curVer+')','success'],busy:[t('u_busy'),'error'],readonly:[t('u_ro'),'error'],missing:['yt-dlp missing','error'],error:[t('u_err')+(r.out?' — '+r.out.split('\n').pop():''),'error']};
  const m=M[r.code]||M.error;toast(m[0],m[1])}
-$('#jobs').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const el=b.closest('.job'),id=el.id.slice(2),a=b.dataset.a;
+$('#dlg').addEventListener('click',e=>{const lg=e.target.closest('[data-lg]');if(!lg)return;cfg.cookies=lg.dataset.lg;saveCfg();$$('.fld[data-k=cookies]').forEach(refreshFld);openDlg(DL.url)});
+$('#jobs').onclick=async e=>{const lg=e.target.closest('[data-lg]');if(lg){api.retry_with(lg.dataset.id,lg.dataset.lg);return}const b=e.target.closest('[data-a]');if(!b)return;const el=b.closest('.job'),id=el.id.slice(2),a=b.dataset.a;
  if(a==='cancel')api.cancel(id);else if(a==='retry')api.retry(id);else if(a==='remove')api.remove(id);else if(a==='pause')api.pause(id);else if(a==='resume')api.resume(id);
  else if(a==='open')api.open_path(id,false);else if(a==='reveal')api.open_path(id,true);
  else if(a==='log'){const open=el.classList.toggle('logopen');if(open){const lb=el.querySelector('.logbox');lb.textContent=await api.get_log(id)||'—';lb.scrollTop=1e9}}};
@@ -364,8 +383,8 @@ const add=$('#add');
 ['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();add.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'||e.relatedTarget===null)add.classList.remove('drag')}));
 document.addEventListener('drop',e=>{const tx=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text');if(tx){$('#url').value=tx.trim();autoGrow();detectPl();$('#url').focus()}});
-async function checkClip(){if(!api)return;const c=((await api.clipboard())||'').trim();const m=c.match(/https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s]+/);
- if(!m||m[0]===seenClip)return;if([...jobs.values()].some(j=>j.url===m[0]))return;seenClip=m[0];$('#clip-u').textContent=m[0];$('#clip').classList.add('show')}
+async function checkClip(){if(!api)return;const c=((await api.clipboard())||'').trim();const m=c.match(/https?:\/\/[^\s"'<>]+/);
+ if(!m||m[0]===seenClip)return;if([...jobs.values()].some(j=>j.url===m[0]))return;seenClip=m[0];$('#clip-u').textContent=m[0];const sk=siteOf(m[0]);$('#clip-b').innerHTML=siteTile(sk.k,'sm');$('#clip').classList.add('show')}
 $('#clip-x').onclick=()=>$('#clip').classList.remove('show');
 $('#clip-add').onclick=()=>{$('#clip').classList.remove('show');$('#url').value=seenClip;autoGrow();detectPl();$('#go').click()};
 window.addEventListener('focus',checkClip);

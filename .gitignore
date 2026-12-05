@@ -25,3 +25,6 @@ archive.txt
 # local WebView data
 wv/
 _wv/
+dist_one/
+installer/_inst/
+_test/*.bak

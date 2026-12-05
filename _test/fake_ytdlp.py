@@ -23,6 +23,14 @@ if "-U" in argv:
     if m == "new":
         open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "ver.txt"), "w").write("9999.02.02")
     print("fake: " + m); sys.exit(0)
+if "login" in url and ("-J" in argv or "-j" in argv or "--progress" in argv) and "--cookies-from-browser" not in argv:
+    print("ERROR: [Instagram] x: Instagram API is not granting access. Use --cookies-from-browser or --cookies for the authentication"); sys.exit(1)
+TITLES = {"instagram": ("Weekend in Siwa - Reels", "siwa.diaries"), "facebook": ("Mango Kunafa Recipe", "Chef Hana"),
+          "tiktok": ("Weekly Dance Challenge", "dance.crew")}
+for _k, (_t, _c) in TITLES.items():
+    if _k in url and not os.environ.get("FAKE_TITLE_LOCK"):
+        os.environ["FAKE_TITLE"], os.environ["FAKE_CHAN"] = _t, _c
+IEK = "TikTok" if "tiktok" in url else "Instagram" if "instagram" in url else "Facebook" if "facebook" in url else "Youtube"
 if "bad" in url and ("-J" in argv or "-j" in argv):
     print("ERROR: [youtube] bad: Video unavailable. This video is private"); sys.exit(1)
 
@@ -33,8 +41,8 @@ fmts = [
  {"format_id": "140-1", "vcodec": "none", "acodec": "mp4a", "language": "en", "filesize": 10_000_000},
 ]
 if "playlist" in url and ("-J" in argv):
-    ents = [{"id": f"id{i}", "title": os.environ.get("FAKE_EP", "Episode") + f" {i:02d}", "duration": 600 + i * 30} for i in range(1, 7)]
-    print(json.dumps({"_type": "playlist", "title": os.environ.get("FAKE_PL", "Fake Series"), "uploader": os.environ.get("FAKE_CHAN", "Fake Channel"), "entries": ents})); sys.exit(0)
+    ents = [{"id": f"id{i}", "ie_key": IEK, "title": os.environ.get("FAKE_EP", "Episode") + f" {i:02d}", "duration": 600 + i * 30} for i in range(1, 7)]
+    print(json.dumps({"_type": "playlist", "extractor_key": IEK, "title": os.environ.get("FAKE_PL", "Fake Series"), "uploader": os.environ.get("FAKE_CHAN", "Fake Channel"), "entries": ents})); sys.exit(0)
 if "-J" in argv:
     print(json.dumps({"id": "abc", "title": os.environ.get("FAKE_TITLE", "Fake Video"), "uploader": os.environ.get("FAKE_CHAN", "Fake Channel"), "duration": 600,
                       "thumbnail": "", "chapters": [{}, {}, {}], "formats": fmts})); sys.exit(0)

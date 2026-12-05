@@ -4,8 +4,8 @@
 
 # Sahab &nbsp;·&nbsp; سحاب
 
-**A modern Windows downloader for YouTube videos and playlists — built on `yt-dlp`.**
-Arabic & English UI · Pick your audio tracks · Confirm playlists before they start
+**A modern Windows downloader for videos from YouTube, Instagram, Facebook, TikTok, X and 1,700+ more sites — built on `yt-dlp`.**
+Paste any link · Arabic & English UI · Pick your audio tracks · Confirm playlists before they start
 
 <br>
 
@@ -25,6 +25,8 @@ Arabic & English UI · Pick your audio tracks · Confirm playlists before they s
 
 |   |   |
 |---|---|
+| 🌐 **Any site, one box** | Paste a link from YouTube, Instagram, Facebook, TikTok, X, Reddit, Vimeo and more. Sahab recognises the site, shows its badge, and hides options the site can't honour. |
+| 🔐 **Login when a site asks** | If a site needs you signed in, Sahab says so and offers *Use Firefox / Edge / Chrome* to read your saved browser session — it never sees your password. |
 | 🎧 **Audio tracks, done right** | Arabic + English, Arabic only, original only, or all languages. If a track doesn't exist, it falls back — no duplicates, no failed downloads. |
 | 📋 **Playlists you control** | Tick the exact videos you want, set a range like `1-5, 8, 10-12`, start from newest, and skip what you already have. |
 | ✅ **Confirm before you start** | A single dialog for format, tracks, subtitles and the video list, with a live **estimated size**. |
@@ -59,7 +61,7 @@ Arabic & English UI · Pick your audio tracks · Confirm playlists before they s
 
 ## 📥 Install
 
-1. Download **`Sahab-Setup-2.0.0.exe`** from the [Releases](../../releases) page.
+1. Download **`Sahab-Setup-2.1.0.exe`** from the [Releases](../../releases) page.
 2. Run it and click **Next → Next → Install**.
 3. Open **Sahab** from the Start menu or desktop.
 
@@ -70,7 +72,7 @@ Arabic & English UI · Pick your audio tracks · Confirm playlists before they s
 
 ### Keeping `yt-dlp` fresh
 
-YouTube changes often. If downloads start failing, press **Update yt-dlp** in the sidebar. It refuses to run while downloads are active, so it can't break a running job.
+Sites change their pages often (Instagram and Facebook especially). If downloads start failing, press **Update yt-dlp** in the sidebar. It refuses to run while downloads are active, so it can't break a running job.
 
 <br>
 
@@ -147,8 +149,10 @@ Every option in the UI shows the real `yt-dlp` flag it uses.
 ## ⚠️ Notes
 
 - Sahab is a front-end for `yt-dlp`. **Only download content you have the right to download**, and respect the platform's terms and your local law.
+- Public videos usually download without signing in. Instagram, Facebook and some others sometimes ask for a login (private posts, age limits, rate limits); that is a site decision, not something Sahab can bypass.
+- Account-wide downloads (a whole Instagram profile, TikTok tags) are marked *broken* upstream in `yt-dlp` at the moment; single posts and reels are the reliable path.
 - Signing in with a browser's cookies can fail while Chrome or Edge is open — Firefox is the most reliable.
-- Estimated sizes are an approximation (marked with `≈`) when YouTube doesn't report exact sizes.
+- Estimated sizes are an approximation (marked with `≈`) when the site doesn't report exact sizes.
 
 <br>
 

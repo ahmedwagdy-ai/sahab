@@ -1,6 +1,7 @@
 """Sahab (سحاب) - modern portable GUI around yt-dlp (pywebview + HTML UI)."""
 import ctypes
 import json
+import urllib.parse
 import os
 import re
 import shutil
@@ -33,7 +34,8 @@ OPT_DEFAULTS = {"kind": "video", "tracks": "aren", "quality": "1080", "subs": Fa
 DEFAULTS = {**OPT_DEFAULTS, "lang": "auto", "theme": "system", "after": ["toast"],
             "tray": False, "confirm": True, "parallel": 2, "history": []}
 
-TPL = {"title": "%(title)s", "chan": "%(channel)s - %(title)s", "date": "%(upload_date)s - %(title)s"}
+TPL = {"title": "%(title,id)s", "chan": "%(channel,uploader|unknown)s - %(title,id)s",
+       "date": "%(upload_date|0000)s - %(title,id)s"}
 MB_MIN = {2160: 100, 1440: 55, 1080: 25, 720: 13, 480: 7, 360: 4}   # rough h264 MB per minute
 TRACKS_N = {"aren": 2, "ar": 1, "orig": 1, "all": 4}
 
@@ -50,8 +52,8 @@ TXT = {
 # ---------------------------------------------------------------- helpers
 def default_folder():
     if os.path.isdir(r"D:\Dpwnloaded"):
-        return r"D:\Dpwnloaded\Youtube"
-    return os.path.join(os.path.expanduser("~"), "Downloads", "Youtube")
+        return r"D:\Dpwnloaded\Sahab"
+    return os.path.join(os.path.expanduser("~"), "Downloads", "Sahab")
 
 
 def tool(name):
@@ -181,6 +183,52 @@ def is_pl_url(u):
                 (re.search(r"[?&]list=", u) and not re.search(r"[?&]v=|youtu\.be/", u)))
 
 
+SITES = [  # (key, display name, host regex)
+    ("yt", "YouTube", r"(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$"),
+    ("ig", "Instagram", r"(^|\.)(instagram\.com|instagr\.am)$"),
+    ("fb", "Facebook", r"(^|\.)(facebook\.com|fb\.watch|fb\.com)$"),
+    ("tt", "TikTok", r"(^|\.)tiktok\.com$"),
+    ("x", "X", r"(^|\.)(twitter\.com|x\.com|t\.co)$"),
+    ("rd", "Reddit", r"(^|\.)(reddit\.com|redd\.it)$"),
+    ("vm", "Vimeo", r"(^|\.)vimeo\.com$"),
+    ("tw", "Twitch", r"(^|\.)twitch\.tv$"),
+    ("sc", "SoundCloud", r"(^|\.)soundcloud\.com$"),
+    ("pn", "Pinterest", r"(^|\.)(pinterest\.[a-z.]+|pin\.it)$"),
+    ("sn", "Snapchat", r"(^|\.)snapchat\.com$"),
+]
+
+
+def site_of(url):
+    """(key, name) for a link; unknown hosts become ('web', host)."""
+    try:
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+    except ValueError:
+        host = ""
+    for key, name, rx in SITES:
+        if re.search(rx, host):
+            return key, name
+    return "web", re.sub(r"^(www|m)\.", "", host) or "web"
+
+
+LOGIN_RX = re.compile(r"log ?in|sign ?in|cookies|private|not a bot|registered users|authenticat|"
+                      r"rate-limit|age.?restrict|members?[- ]only|checkpoint", re.I)
+
+
+def needs_login(err, o):
+    return bool(err) and (o or {}).get("cookies", "none") == "none" and bool(LOGIN_RX.search(err))
+
+
+def ent_thumb(e, info):
+    if not e:
+        return ""
+    t = e.get("thumbnail") or ((e.get("thumbnails") or [{}])[-1].get("url") if e.get("thumbnails") else "")
+    if t:
+        return t
+    if (e.get("ie_key") or info.get("extractor_key") or "").lower() == "youtube" and e.get("id"):
+        return f"https://i.ytimg.com/vi/{e['id']}/hqdefault.jpg"
+    return ""
+
+
 # ---------------------------------------------------------------- formats / args
 def formats(o):
     """(sort, format) for the chosen kind + audio tracks."""
@@ -209,7 +257,8 @@ def build_args(o, folder, pl, order=None, archive=None):
     sort, fmt = formats(o)
     kind = o.get("kind", "video")
     a = ["-S", sort, "-f", fmt, "--no-mtime", "--embed-metadata", "--embed-thumbnail",
-         "--embed-chapters", "--newline", "--no-colors", "--encoding", "utf-8"]
+         "--embed-chapters", "--newline", "--no-colors", "--encoding", "utf-8",
+         "--trim-filenames", "120"]
     if kind == "audio":
         a += ["-x", "--audio-format", "mp3", "--audio-quality", "0"]
     else:
@@ -228,7 +277,7 @@ def build_args(o, folder, pl, order=None, archive=None):
     a += cookie_args(o)
     tpl = TPL.get(o.get("tpl"), TPL["title"])
     if pl:
-        out = os.path.join(folder, "%(playlist_title)s", "%(playlist_index)02d - " + tpl + ".%(ext)s")
+        out = os.path.join(folder, "%(playlist_title,playlist_id|playlist)s", "%(playlist_index)02d - " + tpl + ".%(ext)s")
         a = ["-o", out, "--yes-playlist", "--ignore-errors"] + a
         if order:
             asc = sorted(order)
@@ -492,7 +541,7 @@ class Api:
         try:
             info = self._info(url, o)
         except Exception as e:
-            return {"error": str(e)}
+            return {"error": str(e), "login": needs_login(str(e), o)}
         pid = uuid.uuid4().hex[:8]
         self._probes[pid] = info
         for k in list(self._probes)[:-6]:
@@ -502,11 +551,11 @@ class Api:
             ents = [e for e in info.get("entries") or [] if e]
             items = [{"n": i + 1, "id": e.get("id"), "title": e.get("title") or "",
                       "dur": int(num(e.get("duration"))),
-                      "archived": f"youtube {e.get('id')}" in arch} for i, e in enumerate(ents)]
-            first = ents[0].get("id") if ents else None
+                      "archived": f"{(e.get('ie_key') or info.get('extractor_key') or 'youtube').lower()} {e.get('id')}" in arch}
+                     for i, e in enumerate(ents)]
             return {"pid": pid, "pl": True, "title": info.get("title") or url,
                     "channel": info.get("uploader") or info.get("channel") or "",
-                    "thumb": f"https://i.ytimg.com/vi/{first}/hqdefault.jpg" if first else "",
+                    "thumb": ent_thumb(ents[0] if ents else None, info),
                     "items": items, "count": len(items)}
         return {"pid": pid, "pl": False, "title": info.get("title") or url,
                 "channel": info.get("uploader") or info.get("channel") or "",
@@ -540,8 +589,10 @@ class Api:
         with self._lock:
             for u in urls:
                 jid = uuid.uuid4().hex[:10]
-                pl = want_pl(u, o)
+                pl = want_pl(u, o) or (self._probes.get(pid) or {}).get("_type") == "playlist"
+                sk, sn = site_of(u)
                 j = {"id": jid, "url": u, "o": dict(o), "pl": pl, "sel": sel if pl else None,
+                     "site": sk, "site_name": sn, "login": False,
                      "folder": o["folder"], "status": "queued", "title": "", "thumb": "",
                      "channel": "", "duration": 0, "pct": 0, "speed": 0, "eta": 0, "idx": 0,
                      "total": 0, "item": "", "path": "", "is_dir": False, "size": 0, "est": 0,
@@ -593,9 +644,16 @@ class Api:
         if not j or j["status"] not in ("error", "cancelled"):
             return
         rt.update(cancel=False, pause=False, log=[], proc=None, started=False)
-        j.update(status="queued", pct=0, speed=0, eta=0, error="", idx=0, failed=0)
+        j.update(status="queued", pct=0, speed=0, eta=0, error="", idx=0, failed=0, login=False)
         self._push(j, True)
         self._pump()
+
+    def retry_with(self, jid, browser):
+        """Retry a job that asked for a login, reading the session from the chosen browser."""
+        j = self._jobs.get(jid)
+        if j and browser in ("edge", "chrome", "firefox"):
+            j["o"]["cookies"] = browser
+            self.retry(jid)
 
     def remove(self, jid):
         j = self._jobs.get(jid)
@@ -757,6 +815,7 @@ class Api:
                 self._download(j, rt)
         except Exception as e:
             j["status"], j["error"] = "error", str(e)
+            j["login"] = needs_login(str(e), j["o"])
         if rt["pause"] and not rt["cancel"]:
             j["status"], j["error"] = "paused", ""
         elif rt["cancel"]:
@@ -792,7 +851,7 @@ class Api:
             j["title"] = info.get("title") or j["url"]
             j["channel"] = info.get("uploader") or info.get("channel") or ""
             if ents:
-                j["thumb"] = f"https://i.ytimg.com/vi/{ents[0].get('id')}/hqdefault.jpg"
+                j["thumb"] = ent_thumb(ents[0], info)
             j["est"] = sum(est_heur(num(ents[i - 1].get("duration")), o) for i in order)
             rt["exp"] = {}
             self._push(j, True)
@@ -913,6 +972,7 @@ class Api:
             j["status"], j["pct"], j["error"] = "done", 100, ""
         else:
             j["status"], j["error"] = "error", last_err or f"yt-dlp exit code {rc}"
+            j["login"] = needs_login(j["error"], j["o"])
 
     # ---- after-download actions
     def _after_job(self, j):

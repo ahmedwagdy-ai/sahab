@@ -105,3 +105,25 @@ select,input[data-i]{height:44px}
 .acts .ibtn.pri:hover{color:var(--on-ac)}
 .panel h3,.sec h4,.dlg .sec h4{color:var(--acx);font-weight:600}
 :root[data-theme=light] .mini,:root[data-theme=light] .chip.on{color:var(--acx)}
+
+/* ===== sites: badges, detect chip, login hint ===== */
+.st{--c:#888;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font:800 13px/1 "Segoe UI",sans-serif;flex:none}
+.st svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st.yt{--c:#e62117}.st.ig{background:linear-gradient(45deg,#f9a03f,#e1306c 45%,#7c3aed)}.st.fb{--c:#1877f2;font-size:17px}
+.st.tt,.st.x{--c:#111;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}.st.rd{--c:#ff4500}.st.vm{--c:#1ab7ea}.st.tw{--c:#9146ff}.st.sc{--c:#ff5500}.st.pn{--c:#e60023}.st.sn{--c:#fffc00;color:#111}.st.web{--c:#5b6472}
+.st.lg{width:46px;height:46px;border-radius:14px;font-size:19px}.st.lg svg{width:23px;height:23px}
+.st.sm{width:20px;height:20px;border-radius:6px;font-size:10px}.st.sm svg{width:12px;height:12px}
+.th .tile0{position:absolute;inset:0;display:grid;place-items:center;z-index:0}.th img{position:relative;z-index:1}
+.sites{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.site-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 3px;border-radius:20px;border:1px solid var(--bd);font-size:11.5px;font-weight:600;background:var(--s2);color:var(--tx)}
+[dir=rtl] .site-pill{padding:2px 3px 2px 9px}.site-pill.more{padding:2px 10px;color:var(--mu);font-weight:500}
+.job .sub .site-pill{font-size:11px}
+.hint2{display:flex;gap:8px;align-items:center;color:var(--mu);font-size:12.5px;margin-top:10px}.hint2 svg{width:16px;height:16px;flex:none}
+.detect{display:none;align-items:center;gap:7px;padding:3px 10px 3px 4px;border-radius:12px;background:var(--s2);border:1px solid var(--bd);font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
+[dir=rtl] .detect{padding:3px 4px 3px 10px}.detect.show{display:inline-flex}
+.clip #clip-b{display:inline-flex}
+.login{margin-top:9px;display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:14px;border:1.5px solid rgba(255,176,32,.55);background:rgba(255,176,32,.09);font-size:12.5px;line-height:1.6}
+.login>svg{width:18px;height:18px;color:var(--warn);flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.login button{padding:6px 12px;border-radius:11px;border:1.5px solid var(--bd);font-size:12px;font-weight:600;background:var(--s2);color:var(--tx)}
+.login button:first-child{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}

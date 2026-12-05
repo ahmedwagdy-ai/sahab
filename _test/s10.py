@@ -23,7 +23,7 @@ try:
     print(f"boot {time.time()-t0:.1f}s | brand:", ev("document.querySelector('.brand b').textContent"), "| title:", ev("document.title"),
           "| ver:", ev("document.querySelector('#ver').textContent"), "| tools warn:", ev("document.querySelector('#warn').classList.contains('show')"))
     ev("cfg.confirm=false;cfg.folder='" + (RUN + "/out").replace('/', '\\\\') + "';applyAll()")
-    ev("document.querySelector('#url').value='https://www.youtube.com/watch?v=aaa';document.querySelector('#url').dispatchEvent(new Event('input'));document.querySelector('#go').click()")
+    ev("document.querySelector('#url').value='https://www.instagram.com/reel/C8x/';document.querySelector('#url').dispatchEvent(new Event('input'));document.querySelector('#go').click()")
     for _ in range(60):
         if ev("[...jobs.values()].some(j=>j.status==='done'||j.status==='completed')"): break
         time.sleep(.5)
