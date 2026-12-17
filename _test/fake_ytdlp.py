@@ -33,6 +33,26 @@ for _k, (_t, _c) in TITLES.items():
 IEK = "TikTok" if "tiktok" in url else "Instagram" if "instagram" in url else "Facebook" if "facebook" in url else "Youtube"
 if "bad" in url and ("-J" in argv or "-j" in argv):
     print("ERROR: [youtube] bad: Video unavailable. This video is private"); sys.exit(1)
+# ---- 2.2 error hooks (fetch -J/-j and download)
+STEP = "-J" in argv or "-j" in argv or "--progress" in argv
+HOOKS = [("geo", "ERROR: [youtube] x: The uploader has not made this video available in your country"),
+         ("removed", "ERROR: [youtube] x: Video unavailable. This video has been removed by the uploader"),
+         ("ratelimit", "ERROR: [instagram] x: HTTP Error 429: Too Many Requests"),
+         ("netfail", "ERROR: Unable to download webpage: <urlopen error [Errno 11001] getaddrinfo failed>")]
+if STEP:
+    for _k, _msg in HOOKS:
+        if _k in url:
+            print(_msg, flush=True); sys.exit(1)
+    if "imp" in url and "--impersonate" not in argv:
+        print("ERROR: [facebook] x: HTTP Error 403: Forbidden", flush=True); sys.exit(1)
+    if "dl403" in url and "--progress" in argv and "--impersonate" not in argv:   # fetch ok, download refused
+        print("ERROR: [download] Got HTTP Error 403: Forbidden", flush=True); sys.exit(1)
+CAROUSEL = "carousel" in url and "instagram" in url
+if CAROUSEL and "-J" in argv:
+    ents = [{"id": f"c{i}", "ie_key": "Instagram", "_type": "url", "url": f"{url}?img_index={i}",
+             "title": f"Post item {i}", "duration": 15 * i} for i in range(1, 4)]
+    print(json.dumps({"_type": "playlist", "extractor_key": "Instagram", "id": "carousel", "title": os.environ.get("FAKE_TITLE", "Post"),
+                      "uploader": os.environ.get("FAKE_CHAN", "insta.user"), "entries": ents})); sys.exit(0)
 
 fmts = [
  {"format_id": "137", "vcodec": "avc1", "acodec": "none", "height": 1080, "filesize": 90_000_000},
@@ -55,7 +75,7 @@ if "-j" in argv:
 out = val("-o") or "x.%(ext)s"
 folder = os.path.dirname(out.split("%(")[0]) or "."
 pl = "--yes-playlist" in argv
-items = [1, 2, 3, 4, 5, 6]
+items = [1, 2, 3] if CAROUSEL else [1, 2, 3, 4, 5, 6]
 if "--playlist-items" in argv:
     items = []
     for part in val("--playlist-items").split(","):
@@ -74,7 +94,7 @@ for k in range(n):
         for pct in range(0, 101, 10):
             tot = 10_000_000
             print(f"@@P|downloading|{tot * pct // 100}|{tot}|NA|2000000|{(100 - pct) / 10:.0f}|{fid}", flush=True)
-            time.sleep(0.12)
+            time.sleep(0 if os.environ.get("FAKE_FAST") else 0.12)
         print(f"@@P|finished|{tot}|{tot}|NA|2000000|0|{fid}", flush=True)
     d = os.path.join(folder, "Fake Series") if pl else folder
     os.makedirs(d, exist_ok=True)

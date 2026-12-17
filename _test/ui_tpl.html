@@ -16,16 +16,19 @@
     <button class="nav" data-f="active"><span data-ic="down"></span><span class="t" data-i="f_active"></span><span class="n" id="n-active">0</span></button>
     <button class="nav" data-f="done"><span data-ic="check"></span><span class="t" data-i="f_done"></span><span class="n" id="n-done">0</span></button>
     <button class="nav" data-f="failed"><span data-ic="alert"></span><span class="t" data-i="f_failed"></span><span class="n" id="n-failed">0</span></button>
+    <button class="nav" data-f="history"><span data-ic="hist"></span><span class="t" data-i="f_hist"></span></button>
     <div class="sp"></div>
     <div class="speedbox"><div class="l"><span data-ic="bolt"></span><span data-i="speed"></span></div><div class="v" id="gs">0 <small>MB/s</small></div><div class="spark" id="spark"></div></div>
     <button class="nav upd" id="updS"><span data-ic="refresh"></span><span class="t" id="updT"></span><i class="dot" id="updDot"></i></button>
     <button class="nav" id="openS"><span data-ic="gear"></span><span class="t" data-i="settings"></span></button>
   </aside>
   <section class="main">
-    <div class="top"><h1 id="h1"></h1><span class="sp"></span>
+    <div class="top"><h1 id="h1"></h1><label class="search"><span data-ic="search"></span><input id="q" type="search" spellcheck="false" autocomplete="off"></label><span class="sp"></span>
+      <button class="ibtn" id="kq"><span data-ic="kbd"></span></button>
       <button class="ibtn" id="thq"><span data-ic="moon" id="thi"></span></button>
       <button class="ibtn" id="lq" style="width:auto;padding:0 10px;font-weight:700;font-size:13px"></button></div>
     <div class="scroll" id="scroll">
+      <div class="updb" id="updb"></div>
       <div class="warn" id="warn"></div>
       <div class="sd" id="sd"><span data-ic="alert"></span><span id="sdt"></span><button id="sdx"></button></div>
       <div class="clip" id="clip"><span data-ic="clip"></span><span id="clip-b"></span><span class="u" id="clip-u"></span><button class="a" id="clip-add" data-i="add_it"></button><button class="x" id="clip-x"><span data-ic="x"></span></button></div>
@@ -40,9 +43,17 @@
         <div class="adv-t" id="advT"><span data-ic="sliders"></span><span class="grow" data-i="adv"></span><span data-ic="chev" class="cv"></span></div>
         <div class="adv" id="adv"></div>
       </div>
-      <div class="lh"><h2 id="lh"></h2><span class="c" id="lc"></span><button class="txt" id="clear" data-i="clear"></button></div>
+      <div class="lh" id="lhrow"><h2 id="lh"></h2><span class="c" id="lc"></span><button class="txt" id="clear" data-i="clear"></button></div>
+      <div class="fchips" id="fchips"></div>
       <div class="jobs" id="jobs"></div>
-      <div class="empty" id="empty"><div class="art" data-ic="down"></div><h3 data-i="e_t"></h3><p data-i="e_s"></p></div>
+      <div class="empty" id="empty"><div class="e1"><div class="art" data-ic="down"></div><h3 id="e_t"></h3><p id="e_s"></p></div>
+        <div class="e2"><div class="lh"><h2 data-i="tl_h"></h2><span class="c" data-i="tl_s"></span></div><div class="tiles" id="tiles"></div></div></div>
+      <div class="hist" id="hist">
+        <div class="htool"><div class="seg sm" id="hseg"><button data-s="" data-i="h_all"></button><button data-s="done" data-i="h_done"></button><button data-s="error" data-i="h_failed"></button></div><span class="hc" id="hc"></span><span class="sp"></span><button class="hclear" id="hclear"><span data-ic="trash"></span><span data-i="h_clear"></span></button></div>
+        <div class="fchips" id="hchips"></div>
+        <div class="hlist" id="hlist"></div>
+        <div class="empty" id="hempty"><div class="e1"><div class="art" data-ic="hist"></div><h3></h3><p></p></div></div>
+      </div>
     </div>
   </section>
   <div class="scrim" id="scrim"></div>
@@ -51,10 +62,12 @@
 </div>
 <div class="toasts" id="toasts"></div>
 <div class="q2" id="q2"><div class="bx"><div id="q2t" style="font-size:14px"></div><div class="r"><button id="q2n"></button><button class="d" id="q2y"></button></div></div></div>
+<div class="sheet" id="sheet"><div class="bx"></div></div>
+<div class="drop" id="drop"><div class="di" data-ic="down"></div><h2 data-i="drop_t"></h2><p data-i="drop_s"></p></div>
 
 <script>
 /* ================= icons ================= */
-const P={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',down:'<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',alert:'<path d="M12 8v5m0 3.5h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',clip:'<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 6.5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-4v4h4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',term:'<path d="m5 8 4 4-4 4m7 0h7"/>',play:'<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',pause:'<path d="M8 5v14M16 5v14"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',chev:'<path d="m6 9 6 6 6-6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'};
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/>',kbd:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>',puzzle:'<path d="M10 5.5V5a2 2 0 1 1 4 0v.5h3.5a1 1 0 0 1 1 1V10h.5a2 2 0 1 1 0 4h-.5v3.5a1 1 0 0 1-1 1H14V18a2 2 0 1 0-4 0v.5H6.5a1 1 0 0 1-1-1V14H5a2 2 0 1 1 0-4h.5V6.5a1 1 0 0 1 1-1Z"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 16.5v-9M8 11l4-4 4 4"/>',stack:'<rect x="7.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M4 16.5V6a2.5 2.5 0 0 1 2.5-2.5H17"/>',out:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',down:'<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',alert:'<path d="M12 8v5m0 3.5h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',clip:'<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 6.5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-4v4h4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',term:'<path d="m5 8 4 4-4 4m7 0h7"/>',play:'<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',pause:'<path d="M8 5v14M16 5v14"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',chev:'<path d="m6 9 6 6 6-6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'};
 const LOGO='<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><circle cx="32" cy="32" r="19" opacity=".3"/><circle cx="32" cy="32" r="19" stroke-dasharray="84 120" transform="rotate(-90 32 32)"/><path d="M32 23v15M26 32.5l6 6 6-6" stroke-width="4.5"/></svg>';
 const ic=n=>n==='logo'?LOGO:`<svg viewBox="0 0 24 24">${P[n]||''}</svg>`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -76,7 +89,31 @@ ar:{app:'سحاب',f_all:'كل التنزيلات',f_active:'جارية',f_done:
  d_selc:'محدد',d_of:'من',d_prev:'نُزّلت سابقًا',d_start:'ابدأ التنزيل',d_cancel:'إلغاء',d_one:'فيديو واحد',d_vid:'فيديو',d_chap:'فصول ستُضمَّن تلقائيًا',d_est:'الحجم المتوقع',d_err:'تعذّرت قراءة الرابط',d_live:'بث مباشر — قد لا يكتمل',
  q_keep:'إبقاء التطبيق',q_yes:'إغلاق وإلغاء',q_t:n=>`إغلاق النافذة سيُلغي ${n} تنزيل غير مكتمل. (فعّل «التصغير إلى منطقة الإشعارات» من الإعدادات ليستمر التنزيل في الخلفية.)`,
  sd_t:s=>`سيُغلق الجهاز خلال ${s} ثانية`,sd_x:'إلغاء الإغلاق',chaps:n=>`${n} فصول مضمَّنة`,chip_pl:n=>`${n} فيديو مختار`,tag_sub:'ترجمات',tag_sb:'SponsorBlock',tag_clip:'مقطع',
- k_video:'فيديو',k_audio:'صوت MP3',k_mute:'بلا صوت',tr_aren:'عربي+إنجليزي',tr_ar:'عربي',tr_orig:'أصلي',tr_all:'كل اللغات'},
+ k_video:'فيديو',k_audio:'صوت MP3',k_mute:'بلا صوت',tr_aren:'عربي+إنجليزي',tr_ar:'عربي',tr_orig:'أصلي',tr_all:'كل اللغات',
+ f_hist:'السجل',f_t_hist:'سجل التنزيلات',details:'التفاصيل',
+ ec_private:'هذا المحتوى خاص، ولا يمكن تنزيله إلا بحساب يملك صلاحية مشاهدته.',ec_removed:'حُذف هذا المحتوى أو لم يعد متاحًا على الموقع.',ec_geo:'هذا المحتوى غير متاح في بلدك.',
+ ec_age:'هذا المحتوى مقيّد بالعمر؛ سجّل الدخول في المتصفح بحساب موثَّق، ثم اختر ذلك المتصفح من «الدخول بحساب المتصفح» في الإعدادات.',ec_rate:'رفض الموقع الطلبات مؤقتًا لكثرتها. انتظر بضع دقائق ثم أعد المحاولة.',
+ ec_network:'تعذّر الاتصال بالموقع. تحقّق من اتصال الإنترنت ثم أعد المحاولة.',ec_unsupported:'لا يدعم سحاب هذا الرابط، أو لا يحتوي على فيديو قابل للتنزيل.',
+ ec_ffmpeg:'اكتمل التنزيل لكن تعذّرت معالجة الملف (الدمج أو التحويل). تأكّد من وجود <bdi>ffmpeg</bdi> في مجلد <bdi>bin</bdi>.',ec_disk:'تعذّرت الكتابة في مجلد الحفظ: المساحة ممتلئة أو لا توجد صلاحية. اختر مجلدًا آخر من الإعدادات.',
+ ec_login:'يطلب الموقع تسجيل الدخول، ولم تنجح الجلسة المحفوظة في المتصفح المختار. سجّل الدخول من جديد ثم أعد المحاولة.',ec_unknown:'تعذّر التنزيل لسبب غير معروف. اطّلع على التفاصيل أو السجل لمعرفة السبب.',
+ imp_t:'وضع المتصفح',imp_h:'أُعيدت المحاولة بهوية متصفح \u2068Chrome\u2069 بعد أن رفض الموقع الطلب الأول.',
+ up_t:v=>`يتوفر إصدار جديد من سحاب: <bdi>${v}</bdi>`,up_dl:'تنزيل',up_later:'لاحقًا',up_ok:v=>`تستخدم أحدث إصدار من سحاب (${v})`,up_err:'تعذّر التحقق من التحديثات — تأكّد من اتصال الإنترنت',
+ g_app:'التحديثات',chk_now:'تحقق الآن',checking:'جارٍ التحقق…',
+ g_ext:'إضافة المتصفح',ext_s:'تضيف إلى <bdi>Chrome</bdi> و<bdi>Edge</bdi> أمر «تنزيل بسحاب» في قائمة الزر الأيمن وزرًّا في شريط الأدوات، فيصل الرابط إلى سحاب مباشرة. للتثبيت: افتح صفحة الإضافات في المتصفح، وفعّل «وضع المطوّر»، ثم اختر «تحميل إضافة غير مضغوطة» وحدّد هذا المجلد.',ext_btn:'فتح مجلد الإضافة',ext_missing:'لم يُعثر على مجلد الإضافة بجانب البرنامج.',
+ car_b:n=>`منشور متعدد الوسائط · ${n}`,car_t:'منشور متعدد',d_items:'عناصر المنشور',d_itm:'عنصر',items_l:'عنصر',
+ h_all:'الكل',h_done:'المكتملة',h_failed:'الفاشلة',h_clear:'مسح السجل',h_clear_q:'سيُمسح سجل التنزيلات كله، أما الملفات المنزّلة فتبقى في مكانها. هل تريد المتابعة؟',h_missing:'الملف غير موجود',h_again:'إعادة التنزيل',h_del:'حذف من السجل',
+ h_empty_t:'السجل فارغ',h_empty_s:'تظهر هنا التنزيلات المكتملة والفاشلة، حتى بعد إزالتها من القائمة.',h_count:n=>n===1?'عنصر واحد':n===2?'عنصران':n%100>=3&&n%100<=10?`${n} عناصر`:`${n} عنصرًا`,today_at:x=>`اليوم ${x}`,
+ q_dl:'ابحث في التنزيلات…',q_hist:'ابحث في السجل…',all_sites:'كل المواقع',no_match:'لا توجد نتائج مطابقة',no_match_s:'جرّب كلمة أخرى أو ألغِ تصفية الموقع.',
+ drop_t:'أفلت الرابط هنا',drop_s:'تُقبل الروابط والنصوص التي تحتوي على روابط.',
+ sch:'جدولة',sch_today:'اليوم',sch_tom:'غدًا',sch_today_l:'اليوم',sch_tom_l:'غدًا',sch_sum:(tm,d)=>`سيبدأ في ${tm} ${d}`,sch_past:'هذا الوقت مضى اليوم — اختر «غدًا» أو وقتًا لاحقًا.',sch_go:'جدولة',sch_added:(tm,d)=>`جُدول التنزيل: يبدأ في ${tm} ${d}`,
+ sch_help:'يجب أن يبقى الجهاز مستيقظًا وسحاب مفتوحًا (أو في شريط المهام) في الموعد.',s_scheduled:'مجدول',start_now:'ابدأ الآن',resch:'تغيير الموعد',resch_save:'حفظ الموعد',resch_x:'إلغاء',resch_ok:(tm,d)=>`تغيّر الموعد: يبدأ في ${tm} ${d}`,
+ tl_h:'المواقع',tl_s:'اختر موقعًا لفتحه في المتصفح، ثم انسخ رابط الفيديو وسيلتقطه سحاب تلقائيًا.',tl_more:'أي موقع آخر',
+ k_t:'اختصارات لوحة المفاتيح',k_open:'اختصارات لوحة المفاتيح (?)',q_back:'تراجع',ask_cancel:'هل تريد إلغاء هذا التنزيل؟ يمكنك إعادة المحاولة لاحقًا.',ask_cancel_y:'إلغاء التنزيل',
+ w_t:'مرحبًا بك في سحاب',w_s:'ثلاث خطوات سريعة، ثم تبدأ التنزيل.',w1:'اللغة والمظهر',w2:'مجلد الحفظ',w2_s:'تُحفظ التنزيلات في هذا المجلد، ويمكنك تغييره لاحقًا من الإعدادات.',w3:'إضافة المتصفح (اختيارية)',
+ w3_s:'تضيف أمر «تنزيل بسحاب» إلى قائمة الزر الأيمن في <bdi>Chrome</bdi> و<bdi>Edge</bdi>. افتح مجلدها، ثم ثبّتها من صفحة الإضافات بعد تفعيل «وضع المطوّر».',w_go:'ابدأ',
+ k_g1:'عام',k_g2:'على بطاقة تنزيل محددة (تنقّل بينها بـ <bdi>Tab</bdi>)',kb_paste:'لصق الرابط المنسوخ في مربع الروابط (خارج حقول الكتابة)',kb_box:'الانتقال إلى مربع الروابط',kb_find:'البحث في التنزيلات أو في السجل',kb_set:'فتح الإعدادات',
+ kb_esc:'إغلاق النافذة أو اللوحة المفتوحة',kb_help:'عرض قائمة الاختصارات هذه',kb_space:'إيقاف مؤقت أو استئناف',kb_del:'إزالة التنزيل المنتهي، أو إلغاء الجاري بعد التأكيد',kb_enter:'فتح الملف المنزّل',kb_r:'إعادة محاولة التنزيل الفاشل',kb_arrows:'الانتقال بين البطاقات',
+ ext_opened:'فُتح مجلد الإضافة'},
 en:{app:'Sahab',f_all:'All downloads',f_active:'Active',f_done:'Completed',f_failed:'Failed',speed:'Total speed',settings:'Settings',paste:'Paste',download:'Download',
  ph:'Paste any link — YouTube, Instagram, Facebook, TikTok…',adv:'Advanced — playlists, clips, skip downloaded',hint_pl:'Playlist link detected — the whole playlist will be downloaded.',
  hint_sites:'Sahab recognises the site from the link and only shows audio tracks and subtitles where the site supports them.',more_sites:'1,700+ sites',lg_t:'This site asks you to sign in to view this content.',lg_s:'Sign in to your account in the browser, then pick that browser below so Sahab reads the saved session only — it never sees your password. Chrome and Edge may fail; Firefox is more reliable.',lg_use:b=>`Use ${b}`,site_web:'Other site',add_it:'Add',clear:'Clear finished',lh:'Downloads',e_t:'Nothing here yet',e_s:'Paste a link above to start downloading.',update:'Update yt-dlp',updating:'Updating…',updated:'yt-dlp updated',u_ok:'Already on the latest version',u_busy:'Stop or finish your downloads before updating',u_ro:'No write permission to the app folder',u_err:'Update failed - check your internet connection',u_old:'Old version - updating is recommended',
@@ -89,7 +126,31 @@ en:{app:'Sahab',f_all:'All downloads',f_active:'Active',f_done:'Completed',f_fai
  d_selc:'selected',d_of:'of',d_prev:'Downloaded before',d_start:'Start download',d_cancel:'Cancel',d_one:'1 video',d_vid:'videos',d_chap:'chapters will be embedded automatically',d_est:'Estimated size',d_err:'Could not read the link',d_live:'Live stream — may not finish',
  q_keep:'Keep app open',q_yes:'Close & cancel',q_t:n=>`Closing the window will cancel ${n} unfinished download(s). (Turn on "Minimize to tray" in Settings to keep downloading in the background.)`,
  sd_t:s=>`The PC will shut down in ${s} s`,sd_x:'Cancel shutdown',chaps:n=>`${n} chapters embedded`,chip_pl:n=>`${n} videos selected`,tag_sub:'Subtitles',tag_sb:'SponsorBlock',tag_clip:'Clip',
- k_video:'Video',k_audio:'Audio MP3',k_mute:'No audio',tr_aren:'Arabic+English',tr_ar:'Arabic',tr_orig:'Original',tr_all:'All languages'}};
+ k_video:'Video',k_audio:'Audio MP3',k_mute:'No audio',tr_aren:'Arabic+English',tr_ar:'Arabic',tr_orig:'Original',tr_all:'All languages',
+ f_hist:'History',f_t_hist:'Download history',details:'Details',
+ ec_private:'This content is private — only an account allowed to view it can download it.',ec_removed:'This content was removed or is no longer available on the site.',ec_geo:'This content is not available in your country.',
+ ec_age:'This content is age-restricted. Sign in with a verified account in your browser, then pick that browser under “Sign in with a browser” in Settings.',ec_rate:'The site is temporarily refusing requests (too many). Wait a few minutes, then retry.',
+ ec_network:'Could not reach the site. Check your internet connection, then retry.',ec_unsupported:'This link is not supported, or it has no downloadable video.',
+ ec_ffmpeg:'The download finished but processing failed (merge or convert). Make sure ffmpeg is in the bin folder.',ec_disk:'Could not write to the save folder: the disk is full or access is denied. Pick another folder in Settings.',
+ ec_login:'The site asks you to sign in, and the saved browser session did not work. Sign in again, then retry.',ec_unknown:'The download failed for an unknown reason. Check the details or the log.',
+ imp_t:'Browser mode',imp_h:'Retried as a Chrome browser after the site refused the first request.',
+ up_t:v=>`A new version of Sahab is available: ${v}`,up_dl:'Download',up_later:'Later',up_ok:v=>`You have the latest Sahab (${v})`,up_err:'Could not check for updates — check your internet connection',
+ g_app:'Updates',chk_now:'Check now',checking:'Checking…',
+ g_ext:'Browser extension',ext_s:'Adds “Download with Sahab” to the right-click menu and a toolbar button in Chrome and Edge, sending the link straight to Sahab. To install: open the browser’s Extensions page, turn on “Developer mode”, choose “Load unpacked” and select this folder.',ext_btn:'Open extension folder',ext_missing:'The extension folder was not found next to the app.',
+ car_b:n=>`Multi-item post · ${n}`,car_t:'Multi-item post',d_items:'Post items',d_itm:'items',items_l:'items',
+ h_all:'All',h_done:'Completed',h_failed:'Failed',h_clear:'Clear history',h_clear_q:'The whole download history will be cleared. Downloaded files stay where they are. Continue?',h_missing:'File not found',h_again:'Download again',h_del:'Remove from history',
+ h_empty_t:'History is empty',h_empty_s:'Finished and failed downloads appear here, even after you remove them from the list.',h_count:n=>`${n} items`,today_at:x=>`Today ${x}`,
+ q_dl:'Search downloads…',q_hist:'Search history…',all_sites:'All sites',no_match:'No matching results',no_match_s:'Try another word or clear the site filter.',
+ drop_t:'Drop the link here',drop_s:'Links, or any text that contains links.',
+ sch:'Schedule',sch_today:'Today',sch_tom:'Tomorrow',sch_today_l:'today',sch_tom_l:'tomorrow',sch_sum:(tm,d)=>`Starts at ${tm} ${d}`,sch_past:'That time has already passed today — pick “Tomorrow” or a later time.',sch_go:'Schedule',sch_added:(tm,d)=>`Scheduled: starts at ${tm} ${d}`,
+ sch_help:'The PC must stay awake and Sahab open (or in the tray) at that time.',s_scheduled:'Scheduled',start_now:'Start now',resch:'Change time',resch_save:'Save time',resch_x:'Cancel',resch_ok:(tm,d)=>`Rescheduled: starts at ${tm} ${d}`,
+ tl_h:'Sites',tl_s:'Pick a site to open it in your browser, then copy a video link — Sahab picks it up automatically.',tl_more:'Any other site',
+ k_t:'Keyboard shortcuts',k_open:'Keyboard shortcuts (?)',q_back:'Go back',ask_cancel:'Cancel this download? You can retry it later.',ask_cancel_y:'Cancel download',
+ w_t:'Welcome to Sahab',w_s:'Three quick steps and you are ready to download.',w1:'Language & appearance',w2:'Download folder',w2_s:'Downloads are saved in this folder. You can change it later in Settings.',w3:'Browser extension (optional)',
+ w3_s:'Adds “Download with Sahab” to the right-click menu in Chrome and Edge. Open its folder, then install it from the Extensions page with “Developer mode” on.',w_go:'Start',
+ k_g1:'General',k_g2:'On a focused download card (move between them with Tab)',kb_paste:'Paste the copied link into the link box (outside text fields)',kb_box:'Focus the link box',kb_find:'Search downloads or history',kb_set:'Open Settings',
+ kb_esc:'Close the open dialog or panel',kb_help:'Show this shortcuts list',kb_space:'Pause or resume',kb_del:'Remove a finished download, or cancel an active one (asks first)',kb_enter:'Open the downloaded file',kb_r:'Retry a failed download',kb_arrows:'Move between cards',
+ ext_opened:'Extension folder opened'}};
 let lang='en',sysLang='en';
 const t=(k,...a)=>{const v=(L[lang]&&L[lang][k])??L.en[k]??k;return typeof v==='function'?v(...a):v};
 const S=x=>x==null?'':typeof x==='string'?x:x[lang];
@@ -117,6 +178,20 @@ const siteOf=u=>{let h='';try{h=new URL(u).hostname.toLowerCase()}catch(e){}for(
 const siteTile=(k,cls='')=>{const s=SITES.find(x=>x[0]===k);return `<span class="st ${k} ${cls}">${s?(GLY[s[3]]||s[3]):GLY.web}</span>`};
 const sitePill=(k,n)=>`<span class="site-pill">${siteTile(k,'sm')}${esc(n)}</span>`;
 const isPlUrl=u=>/youtube\.com\/playlist\?/.test(u)||(/[?&]list=/.test(u)&&!/[?&]v=|youtu\.be\//.test(u));
+/* ================= v2.2 additions: helpers ================= */
+const HOME={yt:'https://www.youtube.com',ig:'https://www.instagram.com',fb:'https://www.facebook.com',tt:'https://www.tiktok.com',x:'https://x.com',rd:'https://www.reddit.com',vm:'https://vimeo.com',tw:'https://www.twitch.tv',sc:'https://soundcloud.com',pn:'https://www.pinterest.com',sn:'https://www.snapchat.com'};
+const SUPPORTED='https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md';
+const EC=['private','removed','geo','age','rate','network','unsupported','ffmpeg','disk','login','unknown'];
+const ecOf=x=>EC.includes(x.err_code)?x.err_code:(x.login?'login':'unknown');
+const loc=()=>lang==='ar'?'ar-u-nu-latn':'en-GB';
+const hm=ts=>{const d=new Date(ts*1000);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dayK=ts=>{const d=new Date(ts*1000),n=new Date();return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const dayL=ts=>{const k=dayK(ts);return k===0?t('sch_today_l'):k===1?t('sch_tom_l'):new Date(ts*1000).toLocaleDateString(loc(),{day:'numeric',month:'short'})};
+function errBlock(x,id){const c=ecOf(x);
+ const head=(c==='login'&&x.login?'':`<div class="ef">${ic('alert')}<span>${t('ec_'+c)}</span></div>`)+(x.login?loginBox(id):'');
+ return `<div class="errw">${head}${x.error?`<button class="dtl">${ic('chev')}<span>${t('details')}</span></button><pre class="raw">${esc(x.error)}</pre>`:''}</div>`}
+const schBadge=j=>t('s_scheduled')+' · '+LTR(hm(j.at))+(dayK(j.at)?' '+dayL(j.at):'');
+
 
 /* ================= option definitions ================= */
 const SBN={sponsor:X('الرعاية','Sponsor'),selfpromo:X('الترويج الذاتي','Self-promo'),intro:X('المقدمة','Intro'),outro:X('الخاتمة','Outro'),interaction:X('تذكير بالاشتراك','Subscribe reminder')};
@@ -147,10 +222,11 @@ const D={
  confirm:{t:X('نافذة تأكيد قبل البدء','Confirm window before starting'),type:'tog',h:{true:X('تظهر نافذة تراجع فيها كل شيء (العنوان، الحجم المتوقع، فيديوهات القائمة) قبل التنزيل.','A window lets you review everything (title, estimated size, playlist videos) first.'),false:X('يبدأ التنزيل مباشرة بإعداداتك.','Starts right away with your settings.')}},
  tray:{t:X('التصغير إلى منطقة الإشعارات','Minimize to tray'),type:'tog',h:{true:X('إغلاق النافذة يخفيها وتبقى التنزيلات جارية. تخرج من أيقونة الإشعارات.','Closing the window hides it and downloads continue. Exit from the tray icon.'),false:X('إغلاق النافذة يلغي التنزيلات الجارية.','Closing the window cancels running downloads.')}},
  parallel:{t:X('التنزيلات المتزامنة','Simultaneous downloads'),type:'seg',ch:[['1','1'],['2','2'],['3','3'],['4','4']],h:{1:X('واحد تلو الآخر.','One after another.'),2:X('اثنان معًا.','Two at a time.'),3:X('ثلاثة معًا.','Three at a time.'),4:X('أربعة معًا.','Four at a time.')}},
+ upd_check:{t:X('التحقق من الإصدارات الجديدة','Check for new versions'),type:'tog',h:{true:X('يتصل بـ \u2068GitHub\u2069 مرة يوميًا على الأكثر، بضعة كيلوبايتات، ويُظهر شريطًا أعلى النافذة عند صدور إصدار جديد.','Contacts GitHub at most once a day (a few kilobytes) and shows a bar at the top when a new version is out.'),false:X('لا يتحقق سحاب من تلقاء نفسه؛ استخدم «تحقق الآن» متى شئت.','Sahab never checks by itself; use “Check now” whenever you like.')}},
  theme:{t:X('المظهر','Appearance'),type:'seg',ch:[['system',X('النظام','System')],['light',X('فاتح','Light')],['dark',X('داكن','Dark')]],h:{system:X('يتبع ويندوز.','Follows Windows.'),light:X('مظهر فاتح.','Light theme.'),dark:X('مظهر داكن.','Dark theme.')}},
  lang:{t:X('اللغة','Language'),type:'seg',ch:[['auto',X('تلقائي','Auto')],['ar','العربية'],['en','English']],h:{auto:X('حسب لغة ويندوز.','Follows the Windows language.'),ar:X('واجهة عربية (من اليمين لليسار).','Arabic interface (right-to-left).'),en:X('English interface.','English interface.')}}
 };
-let cfg={lang:'auto',theme:'system',kind:'video',tracks:'aren',quality:'1080',subs:false,plall:false,range:'',rev:false,arch:true,sb:[],clipFrom:'',clipTo:'',tpl:'title',rate:'0',retry:'10',cookies:'none',folder:'',after:['toast'],tray:false,confirm:true,parallel:2};
+let cfg={lang:'auto',theme:'system',kind:'video',tracks:'aren',quality:'1080',subs:false,plall:false,range:'',rev:false,arch:true,sb:[],clipFrom:'',clipTo:'',tpl:'title',rate:'0',retry:'10',cookies:'none',folder:'',after:['toast'],tray:false,confirm:true,parallel:2,first_run:false,upd_check:true,skip_ver:''};
 let draft={};
 function hintOf(k,o){const d=D[k];if(d.type==='clip')return d.hf(o);if(d.hf)return d.hf(o[k],o);if(d.h)return S(d.h[String(o[k])]);return''}
 function ctl(k,o){const d=D[k],v=o[k];
@@ -176,31 +252,35 @@ function dim(){const g=f=>f.dataset.t==='cfg'?cfg:draft;
 
 /* ================= state / api ================= */
 let api=null,filter='all',jobs=new Map(),seenClip='',speeds=Array(22).fill(0);
-const ACTIVE=['queued','fetching','downloading','merging','processing','paused'];
+const ACTIVE=['scheduled','queued','fetching','downloading','merging','processing','paused'];
 const RUN=['fetching','downloading','merging','processing'];
 let saveT=null;
-function saveCfg(){clearTimeout(saveT);saveT=setTimeout(()=>api&&api.save_cfg(cfg),150)}
+function saveCfg(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!api)return;const{last_check,...c}=cfg;api.save_cfg(c)},150)}
 function buildMain(){
  $('#quick').innerHTML=['kind','quality','tracks','subs','folder'].map(k=>fld(k,'cfg')).join('');
  $('#adv').innerHTML=['plall','arch','range','rev','clip','sb'].map(k=>fld(k,'cfg')).join('');dim()}
 function buildPanel(){
  const g=(k,a)=>`<h3>${t(k)}</h3>`+a.map(x=>fld(x,'cfg')).join('');
  $('#pbody').innerHTML=g('g_net',['rate','retry','cookies'])+g('g_files',['tpl','folder'])+g('g_after',['after'])+g('g_win',['confirm','tray','parallel'])+g('g_look',['theme','lang'])
-  +`<button class="btn2" id="upd">${ic('refresh')}<span>${t('update')}</span></button><div class="ver" id="s-ver"></div>`;
- $('#s-ver').textContent=$('#ver').textContent;$('#upd').onclick=updateYt}
+  +g('g_app',['upd_check'])+`<div class="brow"><button class="btn2" id="chkNow">${ic('up')}<span>${t('chk_now')}</span></button><button class="btn2" id="upd">${ic('refresh')}<span>${t('update')}</span></button></div>`
+  +`<h3>${t('g_ext')}</h3><div class="extb">${ic('puzzle')}<p>${t('ext_s')}</p></div><button class="btn2" id="extO">${ic('folder')}<span>${t('ext_btn')}</span></button>`
+  +`<div class="ver" id="s-ver"></div>`;
+ drawVer();$('#upd').onclick=updateYt;$('#chkNow').onclick=checkNow;$('#extO').onclick=extOpen}
+function drawVer(){const v=$('#s-ver');if(v)v.innerHTML=`<b>${t('app')}</b> <bdi>${esc(APPV||'—')}</bdi> · <bdi>${esc($('#ver').textContent)}</bdi>`}
 function applyAll(){
  lang=cfg.lang==='auto'?sysLang:cfg.lang;
  const dark=cfg.theme==='dark'||(cfg.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
  const r=document.documentElement;r.dataset.theme=dark?'dark':'light';r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';
  $$('[data-i]').forEach(e=>{if(!e.matches('input[data-i]'))e.textContent=t(e.dataset.i)});
  $('#url').placeholder=t('ph');$('#sites').innerHTML=SITES.slice(0,6).map(x=>sitePill(x[0],x[1])).join('')+`<span class="site-pill more">${t('more_sites')}</span>`;$('#lq').textContent=lang==='ar'?'EN':'ع';$('#thi').innerHTML=ic(dark?'sun':'moon');
- $('#sdx').textContent=t('sd_x');$('#q2n').textContent=t('q_keep');$('#q2y').textContent=t('q_yes');
+ $('#sdx').textContent=t('sd_x');$('#kq').title=t('k_open');$('#q').placeholder=$('.search').title=t(filter==='history'?'q_hist':'q_dl');$('#q').value=filter==='history'?H.q:Q.raw;qSync();
  buildMain();buildPanel();paint();paintUpd();
- const T={all:'f_t_all',active:'f_t_active',done:'f_t_done',failed:'f_t_failed'};
- $('#h1').textContent=t(T[filter]);$('#lh').textContent=t('lh');renderAll()}
+ const T={all:'f_t_all',active:'f_t_active',done:'f_t_done',failed:'f_t_failed',history:'f_t_hist'};
+ $('#h1').textContent=t(T[filter]);$('#lh').textContent=t('lh');$('.main').classList.toggle('hview',filter==='history');
+ $('#fchips')._s='';drawTiles();drawUpd();drawSheet();renderAll();if(filter==='history')loadHist()}
 
 /* ================= job cards ================= */
-const key=j=>[j.status,j.title,j.thumb,j.idx,j.total,j.error,j.item,j.chapters,Math.round(j.est/MB),lang].join('|');
+const key=j=>[j.status,j.title,j.thumb,j.idx,j.total,j.error,j.err_code,j.login,j.imp,j.at,j.carousel,j.item,j.chapters,Math.round(j.est/MB),lang,RS.has(j.id)?'rs':''].join('|');
 function tagsOf(j){const o=j.o,x=[];x.push(t('k_'+o.kind));if(o.kind!=='audio')x.push(o.quality+'p');if(o.kind!=='mute')x.push(t('tr_'+o.tracks));
  if(o.subs&&o.kind!=='audio')x.push(t('tag_sub'));if(o.sb.length)x.push(t('tag_sb'));if(!j.pl&&clipLen(o))x.push(t('tag_clip')+' '+fmtT(clipLen(o)));if(o.rate!=='0')x.push('≤ '+o.rate+' MB/s');return x}
 const BR=[['firefox','Firefox'],['edge','Edge'],['chrome','Chrome']];
@@ -210,16 +290,18 @@ function cardHTML(j){
  const jk=j.site||siteOf(j.url).k,tile=`<span class="tile0">${siteTile(jk,'lg')}</span>`;
  const thumb=j.thumb?`<img src="${esc(j.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`+tile:tile;
  const dur=!pl&&j.duration?`<span class="dur">${fmtT(clipLen(j.o)||j.duration)}</span>`:'';
- const plb=pl&&j.total?`<div class="pl">${ic('list')}<b>${j.total}</b><small>${t('videos')}</small></div>`:'';
+ const plb=pl&&j.total?`<div class="pl">${ic(j.carousel?'stack':'list')}<b>${j.total}</b><small>${t(j.carousel?'items_l':'videos')}</small></div>`:'';
  const ck=j.status==='done'?`<div class="ck">${ic('check')}</div>`:'';
- let sub=sitePill(jk,j.site_name||siteOf(j.url).n)+`<span class="badge ${j.status}"><i></i>${t('s_'+j.status)}</span>`;
- if(j.channel)sub+=`<span class="dot"></span><span class="ell">${esc(j.channel)}</span>`;
+ let sub=sitePill(jk,j.site_name||siteOf(j.url).n)+`<span class="badge ${j.status}"><i></i>${j.status==='scheduled'&&j.at?schBadge(j):t('s_'+j.status)}</span>`;
+ if(j.channel)sub+=`<span class="dot"></span><bdi class="ell">${esc(j.channel)}</bdi>`;
  if(pl&&j.idx&&run)sub+=`<span class="dot"></span><span class="ell">${t('item')} ${j.idx}/${j.total}${j.item?' · '+esc(j.item):''}</span>`;
- const tg=tagsOf(j).map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(j.chapters?`<span class="tag g">${t('chaps',j.chapters)}</span>`:'');
+ const tg=tagsOf(j).map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(j.chapters?`<span class="tag g">${t('chaps',j.chapters)}</span>`:'')+(j.carousel?`<span class="tag car">${ic('stack')}${t('car_t')}</span>`:'')+(j.imp?`<span class="tag imp" title="${esc(t('imp_h'))}">${t('imp_t')}</span>`:'');
  const barCls=(j.status==='fetching'||j.status==='queued')?'ind':(run?'shim':j.status);
- const meta=j.status==='done'?`<span>${j.size?'<b>'+fmtB(j.size)+'</b>':''}</span>`:(j.status==='error'||j.status==='fetching'||j.status==='queued')?'':`<span data-f="pct"></span><span data-f="size"></span><span data-f="speed"></span><span data-f="eta"></span>`;
- const err=j.status==='error'&&j.error?`<div class="err" title="${esc(j.error)}">${esc(j.error)}</div>`+(j.login?loginBox(j.id):''):'';
+ const meta=j.status==='done'?`<span>${j.size?'<b>'+fmtB(j.size)+'</b>':''}</span>`:j.status==='scheduled'?(j.at?`<span class="schm" dir="${lang==='ar'?'rtl':'ltr'}">${ic('clock')}${t('sch_sum',LTR(hm(j.at)),dayL(j.at))}</span>`:''):(j.status==='error'||j.status==='fetching'||j.status==='queued')?'':`<span data-f="pct"></span><span data-f="size"></span><span data-f="speed"></span><span data-f="eta"></span>`;
+ const err=j.status==='error'&&(j.error||j.err_code||j.login)?errBlock(j,j.id):'';
+ const rs=j.status==='scheduled'&&RS.has(j.id)?rschHTML(j.id):'';
  let a='';
+ if(j.status==='scheduled')a+=`<button class="tbtn" data-a="start_now">${ic('play')}<span>${t('start_now')}</span></button><button class="ibtn ${RS.has(j.id)?'on':''}" data-a="resch" title="${t('resch')}" aria-label="${t('resch')}">${ic('clock')}</button>`;
  if(j.status==='downloading'||j.status==='merging')a+=`<button class="ibtn warn" data-a="pause" title="${t('pause')}">${ic('pause')}</button>`;
  if(j.status==='paused')a+=`<button class="ibtn pri" data-a="resume" title="${t('resume')}">${ic('play')}</button>`;
  if(ACTIVE.includes(j.status))a+=`<button class="ibtn danger" data-a="cancel" title="${t('cancel')}">${ic('stop')}</button>`;
@@ -228,7 +310,7 @@ function cardHTML(j){
  a+=`<button class="ibtn" data-a="log" title="${t('log')}">${ic('term')}</button>`;
  if(!ACTIVE.includes(j.status))a+=`<button class="ibtn danger" data-a="remove" title="${t('remove')}">${ic('trash')}</button>`;
  return `<div class="th">${thumb}${dur}${plb}${ck}</div><div style="min-width:0"><div class="ttl" title="${esc(j.title||j.url)}">${esc(j.title||j.url)}</div><div class="sub">${sub}</div><div class="tags">${tg}</div>
-  <div class="bar ${barCls}"><b></b></div><div class="meta">${meta}</div>${err}</div><div class="acts">${a}</div><pre class="logbox"></pre>`}
+  <div class="bar ${barCls}"><b></b></div><div class="meta">${meta}</div>${err}${rs}</div><div class="acts">${a}</div><pre class="logbox"></pre>`}
 function patch(el,j){
  const b=el.querySelector('.bar>b');if(b&&!el.querySelector('.bar.ind'))b.style.width=(j.status==='done'?100:j.pct||0)+'%';
  const set=(f,h)=>{const n=el.querySelector(`[data-f=${f}]`);if(n&&n.innerHTML!==h)n.innerHTML=h};
@@ -237,10 +319,12 @@ function patch(el,j){
  set('speed',j.status==='downloading'?'↓ <b>'+fmtS(j.speed)+'</b>':'');
  set('eta',j.status==='downloading'&&j.eta?'<b>'+fmtT(j.eta)+'</b> '+t('left'):'');
  el.classList.toggle('act',RUN.includes(j.status))}
-function visible(j){const s=j.status;return filter==='all'||(filter==='active'&&ACTIVE.includes(s))||(filter==='done'&&s==='done')||(filter==='failed'&&(s==='error'||s==='cancelled'))}
+function visible(j){return filter!=='history'&&stOk(j)&&qOk(j)&&(!Q.site||siteK(j)===Q.site)}
+const qOk=j=>!Q.q||[j.title,j.url,j.channel].join(' ').toLowerCase().includes(Q.q);
+function stOk(j){const s=j.status;return filter==='all'||(filter==='active'&&ACTIVE.includes(s))||(filter==='done'&&s==='done')||(filter==='failed'&&(s==='error'||s==='cancelled'))}
 function upsert(j){
  jobs.set(j.id,j);let el=document.getElementById('j-'+j.id);
- if(!el){el=document.createElement('div');el.className='job';el.id='j-'+j.id;el._k='';$('#jobs').prepend(el)}
+ if(!el){el=document.createElement('div');el.className='job';el.tabIndex=0;el.id='j-'+j.id;el._k='';$('#jobs').prepend(el)}
  const k=key(j);if(el._k!==k){const open=el.classList.contains('logopen');el.innerHTML=cardHTML(j);el._k=k;if(open)el.classList.add('logopen')}
  patch(el,j);el.style.display=visible(j)?'':'none';stats()}
 function renderAll(){$$('#jobs .job').forEach(e=>e.remove());[...jobs.values()].sort((a,b)=>a.ts-b.ts).forEach(upsert);stats()}
@@ -250,14 +334,16 @@ function stats(){
  for(const k in c)$('#n-'+k).textContent=c[k];
  const sp=v.filter(j=>j.status==='downloading').reduce((s,j)=>s+(j.speed||0),0);const [n,u]=fmtS(sp).split(' ');
  $('#gs').innerHTML=(sp?n:'0')+' <small>'+(sp?u:'MB/s')+'</small>';
- const vis=v.filter(visible).length;$('#empty').style.display=vis?'none':'block';$('#lc').textContent=vis?`(${vis})`:'';
+ const vis=v.filter(visible).length,tl=filter==='all'&&!v.length,fl=!!(Q.q||Q.site)&&v.length>0,em=$('#empty');
+ em.style.display=vis?'none':'block';em.classList.toggle('tiles',tl);$('#e_t').textContent=t(fl?'no_match':'e_t');$('#e_s').textContent=t(fl?'no_match_s':'e_s');
+ $('#lhrow').style.display=tl?'none':'';$('#lc').textContent=vis?`(${vis})`:'';drawChips();
  $('#clear').style.display=c.done+c.failed?'':'none';
  $$('.nav[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter))}
 setInterval(()=>{const sp=[...jobs.values()].filter(j=>j.status==='downloading').reduce((s,j)=>s+(j.speed||0),0);
  speeds.push(sp);speeds.shift();const mx=Math.max(...speeds,1);$('#spark').innerHTML=speeds.map(x=>`<i style="height:${Math.max(2,x/mx*26)}px"></i>`).join('')},1000);
 
 /* ================= python callbacks ================= */
-window.onJob=j=>upsert(j);
+window.onJob=j=>{const p=jobs.get(j.id),ps=p&&p.status;upsert(j);if(filter==='history'&&(j.status==='done'||j.status==='error')&&ps!==j.status){clearTimeout(hT);hT=setTimeout(loadHist,400)}};
 window.onRemove=id=>{jobs.delete(id);const e=document.getElementById('j-'+id);if(e)e.remove();stats()};
 window.onToast=({msg,kind})=>toast(msg,kind);
 function toast(msg,kind='info'){const d=document.createElement('div');d.className='toast '+kind;
@@ -266,9 +352,10 @@ function toast(msg,kind='info'){const d=document.createElement('div');d.classNam
 let sdTimer=null;
 window.onShutdown=s=>{$('#sd').classList.add('show');const f=()=>$('#sdt').textContent=t('sd_t',s);f();clearInterval(sdTimer);sdTimer=setInterval(()=>{s--;f();if(s<=0)clearInterval(sdTimer)},1000)};
 $('#sdx').onclick=()=>{clearInterval(sdTimer);$('#sd').classList.remove('show');api.shutdown_cancel()};
-window.askClose=n=>{$('#q2t').textContent=t('q_t',n);$('#q2').classList.add('show')};
+function ask(msg,yes,fn,no){$('#q2t').textContent=msg;$('#q2y').textContent=yes;$('#q2n').textContent=no||t('q_back');$('#q2').classList.add('show');
+ $('#q2y').onclick=()=>{$('#q2').classList.remove('show');fn()};setTimeout(()=>$('#q2n').focus(),30)}
+window.askClose=n=>ask(t('q_t',n),t('q_yes'),()=>api.force_close(),t('q_keep'));
 $('#q2n').onclick=()=>$('#q2').classList.remove('show');
-$('#q2y').onclick=()=>api.force_close();
 
 /* ================= adding ================= */
 const URLRE=/https?:\/\/[^\s"'<>]+/g;
@@ -281,7 +368,7 @@ function freshUrls(text){const us=urlsOf(text);
  const f=us.filter(u=>![...jobs.values()].some(j=>j.url===u&&ACTIVE.includes(j.status)));
  if(!f.length){toast(t('dup'),'info');return null}return f}
 const cleanO=o=>({...o,sb:[...o.sb],after:[...o.after]});
-async function quickAdd(urls,o,pid,sel){await api.add(urls,cleanO(o),pid||null,sel||null);toast(t('added')+(urls.length>1?` (${urls.length})`:''),'info');
+async function quickAdd(urls,o,pid,sel,at){await api.add(urls,cleanO(o),pid||null,sel||null,at||null);toast(at?t('sch_added',LTR(hm(at)),dayL(at)):t('added')+(urls.length>1?` (${urls.length})`:''),'info');
  if(filter==='failed'||filter==='done'){filter='all';applyAll()}}
 $('#go').onclick=async()=>{const f=freshUrls($('#url').value);if(!f)return;
  if(cfg.confirm&&f.length===1){openDlg(f[0])}else{await quickAdd(f,cfg);$('#url').value='';autoGrow();$('#plhint').classList.remove('show');$('#detect').classList.remove('show')}};
@@ -296,29 +383,30 @@ const dlgOpen=()=>$('#dlg').classList.contains('show');
 function showScrim(){$('#scrim').classList.add('show')}
 function hideScrim(){if(!$('#panel').classList.contains('show')&&!dlgOpen())$('#scrim').classList.remove('show')}
 async function openDlg(url){
- DL={url,loading:true,sel:new Set(),est:{total:0,items:{}}};draft=cleanO(cfg);if(isPlUrl(url))draft.plall=true;
+ DL={url,loading:true,sel:new Set(),est:{total:0,items:{}}};draft=cleanO(cfg);SCH.on=false;if(isPlUrl(url))draft.plall=true;
  showScrim();const d=$('#dlg');d.classList.add('show');d.innerHTML=`<div class="ld"><div class="sp-ic"></div><div>${t('d_reading')}</div></div>`;
  const r=await api.probe(url,draft);
  if(!dlgOpen())return;
- if(r.error){d.innerHTML=`<div class="ld"><div style="color:var(--err);font-weight:700">${t('d_err')}</div><div style="max-width:560px;text-align:center;user-select:text">${esc(r.error)}</div>${r.login?loginBox('')+'':''}<button class="cancel" id="dc" style="height:42px;padding:0 20px;border-radius:12px;border:1px solid var(--bd);background:var(--s2);font-weight:600">${t('d_cancel')}</button></div>`;$('#dc').onclick=closeDlg;return}
+ if(r.error){d.innerHTML=`<div class="ld"><div class="dl-e">${ic('alert')}<span>${t('d_err')}</span></div><div class="dl-ew">${errBlock(r,'')}</div><div class="dl-b"><button class="dbtn" id="dc">${t('d_cancel')}</button><button class="dbtn" id="dr">${ic('retry')}<span>${t('retry')}</span></button></div></div>`;$('#dc').onclick=closeDlg;$('#dr').onclick=()=>openDlg(url);return}
  DL={url,loading:false,r,sel:new Set(),est:{total:0,items:{}},pid:r.pid};buildDlg()}
 function closeDlg(){$('#dlg').classList.remove('show');hideScrim()}
 function applySel(){if(!DL.r.pl)return;const n=DL.r.items.length;let s=parseRange(draft.range,n);if(draft.arch)DL.r.items.forEach(i=>{if(i.archived)s.delete(i.n)});DL.sel=s}
 function buildDlg(){
  const r=DL.r,pl=r.pl;if(pl){draft.plall=true;applySel()}
  const thumb=r.thumb?`<img src="${esc(r.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:ic('video');
- const chips=pl?`<span class="tag">${r.count} ${t('d_vid')}</span>`:`<span class="tag">${fmtT(r.duration)}</span>${r.chapters?`<span class="tag g">${r.chapters} ${t('d_chap')}</span>`:''}${r.live?`<span class="tag" style="color:var(--warn)">${t('d_live')}</span>`:''}`;
- $('#dlg').innerHTML=`<div class="dh"><div class="th">${thumb}</div><div style="min-width:0"><h3>${esc(r.title)}</h3><div class="sub" style="margin-top:2px">${esc(r.channel)}</div><div class="info">${chips}<span class="tag" id="estTag"></span></div></div><button class="ibtn x" id="dx">${ic('x')}</button></div>
+ const chips=pl?(r.carousel?`<span class="tag car">${ic('stack')}${t('car_b',r.count)}</span>`:`<span class="tag">${r.count} ${t('d_vid')}</span>`):`<span class="tag">${fmtT(r.duration)}</span>${r.chapters?`<span class="tag g">${r.chapters} ${t('d_chap')}</span>`:''}${r.live?`<span class="tag" style="color:var(--warn)">${t('d_live')}</span>`:''}`;
+ $('#dlg').innerHTML=`<div class="dh"><div class="th">${thumb}</div><div style="min-width:0"><h3>${esc(r.title)}</h3><div class="sub" style="margin-top:2px"><bdi>${esc(r.channel)}</bdi></div><div class="info">${chips}<span class="tag" id="estTag"></span></div></div><button class="ibtn x" id="dx">${ic('x')}</button></div>
  <div class="db"><div class="sec"><h4>${t('d_fmt')}</h4><div class="grid">${['kind','quality','tracks','subs'].map(k=>fld(k,'draft')).join('')}</div></div>
- ${pl?`<div class="sec"><h4>${t('d_pl')}</h4><div class="pl-h"><button class="mini" id="sa">${t('d_selall')}</button><button class="mini" id="sn">${t('d_selnone')}</button><button class="mini" id="si">${t('d_inv')}</button><span class="sp"></span><span id="selc" style="font-size:12.5px"></span></div><div class="plist" id="plist"></div>
+ ${pl?`<div class="sec"><h4>${t(r.carousel?'d_items':'d_pl')}</h4><div class="pl-h"><button class="mini" id="sa">${t('d_selall')}</button><button class="mini" id="sn">${t('d_selnone')}</button><button class="mini" id="si">${t('d_inv')}</button><span class="sp"></span><span id="selc" style="font-size:12.5px"></span></div><div class="plist" id="plist"></div>
    <div class="grid" style="margin-top:16px">${['arch','rev','range'].map(k=>fld(k,'draft')).join('')}</div></div><div class="sec"><h4>${t('d_clean')}</h4><div class="grid">${fld('sb','draft')}</div></div>`
   :`<div class="sec"><h4>${t('d_clip')}</h4><div class="grid">${['clip','sb'].map(k=>fld(k,'draft')).join('')}</div></div>`}
  <div class="sec"><h4>${t('d_save')}</h4><div class="grid">${['folder','tpl','rate'].map(k=>fld(k,'draft')).join('')}</div></div></div>
- <div class="df"><div class="sum" id="sum"></div><span class="sp"></span><button class="cancel" id="dc">${t('d_cancel')}</button><button class="go" id="dgo">${ic('down')}<span>${t('d_start')}</span></button></div>`;
- $('#dx').onclick=$('#dc').onclick=closeDlg;dim();if(pl)drawList();drawFoot();reEst();
+ <div class="dsch" id="dsch"></div><div class="df"><div class="sum" id="sum"></div><span class="sp"></span><button class="cancel" id="dc">${t('d_cancel')}</button><button class="go" id="dgo">${ic('down')}<span>${t('d_start')}</span></button></div>`;
+ $('#dx').onclick=$('#dc').onclick=closeDlg;dim();if(pl)drawList();drawFoot();drawSch();reEst();
  $('#dgo').onclick=async()=>{const o=cleanO(draft);let sel=null;
   if(pl){sel=[...DL.sel].sort((a,b)=>a-b);if(!sel.length)return;o.plall=true}
-  const pid=DL.pid,url=DL.url;closeDlg();await quickAdd([url],o,pid,sel);$('#url').value='';autoGrow();$('#plhint').classList.remove('show');$('#detect').classList.remove('show')};
+  const at=SCH.on?schAt():null;if(at&&at<=Date.now()/1000)return;
+  const pid=DL.pid,url=DL.url;closeDlg();await quickAdd([url],o,pid,sel,at);$('#url').value='';autoGrow();$('#plhint').classList.remove('show');$('#detect').classList.remove('show')};
  if(pl){$('#sa').onclick=()=>{DL.sel=new Set(DL.r.items.map(i=>i.n));drawList();drawFoot()};$('#sn').onclick=()=>{DL.sel=new Set();drawList();drawFoot()};
   $('#si').onclick=()=>{DL.sel=new Set(DL.r.items.filter(i=>!DL.sel.has(i.n)).map(i=>i.n));drawList();drawFoot()};
   $('#plist').onclick=e=>{const row=e.target.closest('.pi');if(!row)return;const n=+row.dataset.n;DL.sel.has(n)?DL.sel.delete(n):DL.sel.add(n);drawList();drawFoot()}}}
@@ -331,7 +419,7 @@ function drawFoot(){let n,tot;
  if(DL.r.pl){n=DL.sel.size;tot=[...DL.sel].reduce((s,i)=>s+(DL.est.items[i]||0),0);const sc=$('#selc');if(sc)sc.textContent=`${DL.sel.size} ${t('d_of')} ${DL.r.items.length} ${t('d_selc')}`}
  else{n=1;tot=DL.est.total}
  $('#estTag').textContent=tot?t('d_est')+' '+LTR('≈ '+fmtB(tot)):'';
- $('#sum').innerHTML=`<b>${DL.r.pl?n+' '+t('d_vid'):t('d_one')}</b>${tot?' · '+t('d_est')+' <b>'+LTR('≈ '+fmtB(tot))+'</b>':''}`;
+ $('#sum').innerHTML=`<b>${DL.r.pl?n+' '+t(DL.r.carousel?'d_itm':'d_vid'):t('d_one')}</b>${tot?' · '+t('d_est')+' <b>'+LTR('≈ '+fmtB(tot))+'</b>':''}`;
  $('#dgo').style.opacity=n?1:.4}
 
 /* ================= generic option controls ================= */
@@ -354,11 +442,11 @@ document.addEventListener('change',e=>{const s=e.target.closest('select');if(!s)
 /* ================= panel / shell ================= */
 $('#advT').onclick=()=>{$('#adv').classList.toggle('show');$('#advT').classList.toggle('open')};
 $('#updS').onclick=updateYt;
-$('#openS').onclick=()=>{$('#panel').classList.add('show');showScrim()};
+function openSettings(){$('#panel').classList.add('show');showScrim()}
+$('#openS').onclick=openSettings;
 const closeP=()=>{$('#panel').classList.remove('show');hideScrim()};
 $('#closeS').onclick=closeP;
 $('#scrim').onclick=()=>{closeP();if(dlgOpen()&&!DL.loading)closeDlg()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeP();if(dlgOpen())closeDlg()}});
 $('#thq').onclick=()=>{const dark=document.documentElement.dataset.theme==='dark';cfg.theme=dark?'light':'dark';applyAll();saveCfg()};
 $('#lq').onclick=()=>{cfg.lang=lang==='ar'?'en':'ar';applyAll();saveCfg()};
 $$('.nav[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;applyAll()});
@@ -369,34 +457,201 @@ function paintUpd(){const T=$('#updT'),b=$('#updS');if(!T)return;T.textContent=u
  const old=verAge(curVer)>60;$('#updDot').style.display=old&&!updBusy?'block':'none';b.title=old?t('u_old'):''}
 async function updateYt(){if(updBusy)return;updBusy=true;paintUpd();$$('#upd').forEach(b=>{b.disabled=true;b.querySelector('span').textContent=t('updating')});
  let r;try{r=await api.update_ytdlp()}catch(e){r={ok:false,code:'error',out:String(e),version:curVer}}
- updBusy=false;curVer=r.version||curVer;$('#ver').textContent='yt-dlp '+(curVer||'—');const sv=$('#s-ver');if(sv)sv.textContent=$('#ver').textContent;
+ updBusy=false;curVer=r.version||curVer;$('#ver').textContent='yt-dlp '+(curVer||'—');drawVer();
  $$('#upd').forEach(b=>{b.disabled=false;b.querySelector('span').textContent=t('update')});paintUpd();
  const M={updated:[t('updated')+' — '+curVer,'success'],uptodate:[t('u_ok')+' ('+curVer+')','success'],busy:[t('u_busy'),'error'],readonly:[t('u_ro'),'error'],missing:['yt-dlp missing','error'],error:[t('u_err')+(r.out?' — '+r.out.split('\n').pop():''),'error']};
  const m=M[r.code]||M.error;toast(m[0],m[1])}
 $('#dlg').addEventListener('click',e=>{const lg=e.target.closest('[data-lg]');if(!lg)return;cfg.cookies=lg.dataset.lg;saveCfg();$$('.fld[data-k=cookies]').forEach(refreshFld);openDlg(DL.url)});
 $('#jobs').onclick=async e=>{const lg=e.target.closest('[data-lg]');if(lg){api.retry_with(lg.dataset.id,lg.dataset.lg);return}const b=e.target.closest('[data-a]');if(!b)return;const el=b.closest('.job'),id=el.id.slice(2),a=b.dataset.a;
  if(a==='cancel')api.cancel(id);else if(a==='retry')api.retry(id);else if(a==='remove')api.remove(id);else if(a==='pause')api.pause(id);else if(a==='resume')api.resume(id);
+ else if(a==='start_now'){RS.delete(id);api.start_now(id)}
+ else if(a==='resch'){const j=jobs.get(id);if(!j)return;if(RS.has(id))RS.delete(id);else RS.set(id,rsInit(j.at));upsert(j);const tm=el.querySelector('.rsch input[type=time]');if(tm)tm.focus()}
+ else if(a==='rs_day'){const s=RS.get(id);if(!s)return;s.day=+b.dataset.d;drawRs(el,id)}
+ else if(a==='rs_x'){RS.delete(id);const j=jobs.get(id);if(j)upsert(j)}
+ else if(a==='rs_go'){const s=RS.get(id);if(!s)return;const at=rsAt(s);if(at<=Date.now()/1000)return;const ok=await api.reschedule(id,at);if(ok){RS.delete(id);const j=jobs.get(id);if(j){j.at=at;upsert(j)}toast(t('resch_ok',hm(at),dayL(at)),'success')}}
  else if(a==='open')api.open_path(id,false);else if(a==='reveal')api.open_path(id,true);
  else if(a==='log'){const open=el.classList.toggle('logopen');if(open){const lb=el.querySelector('.logbox');lb.textContent=await api.get_log(id)||'—';lb.scrollTop=1e9}}};
 setInterval(async()=>{for(const el of $$('.job.logopen')){const lb=el.querySelector('.logbox');if(!lb)continue;const txt=await api.get_log(el.id.slice(2));if(txt&&lb.textContent!==txt){const bot=lb.scrollTop+lb.clientHeight>=lb.scrollHeight-8;lb.textContent=txt;if(bot)lb.scrollTop=1e9}}},1200);
-const add=$('#add');
-['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();add.classList.add('drag')}));
-['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'||e.relatedTarget===null)add.classList.remove('drag')}));
-document.addEventListener('drop',e=>{const tx=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text');if(tx){$('#url').value=tx.trim();autoGrow();detectPl();$('#url').focus()}});
 async function checkClip(){if(!api)return;const c=((await api.clipboard())||'').trim();const m=c.match(/https?:\/\/[^\s"'<>]+/);
  if(!m||m[0]===seenClip)return;if([...jobs.values()].some(j=>j.url===m[0]))return;seenClip=m[0];$('#clip-u').textContent=m[0];const sk=siteOf(m[0]);$('#clip-b').innerHTML=siteTile(sk.k,'sm');$('#clip').classList.add('show')}
 $('#clip-x').onclick=()=>$('#clip').classList.remove('show');
 $('#clip-add').onclick=()=>{$('#clip').classList.remove('show');$('#url').value=seenClip;autoGrow();detectPl();$('#go').click()};
 window.addEventListener('focus',checkClip);
 
+/* ================= v2.2: search + site chips (downloads) ================= */
+let APPV='',Q={raw:'',q:'',site:''},H={q:'',site:'',status:'',items:[],sites:[],total:0},hT=null,qT=null;
+const siteK=j=>j.site||siteOf(j.url).k,siteN=j=>j.site_name||siteOf(j.url).n;
+function refilter(){$$('#jobs .job').forEach(el=>{const j=jobs.get(el.id.slice(2));if(j)el.style.display=visible(j)?'':'none'});stats()}
+function chipsHTML(list,cur,total){return `<button class="fchip ${cur?'':'on'}" data-k="">${t('all_sites')}<i>${total}</i></button>`+list.map(s=>`<button class="fchip ${cur===s.k?'on':''}" data-k="${esc(s.k)}">${siteTile(s.k,'sm')}<span>${esc(s.n)}</span><i>${s.c}</i></button>`).join('')}
+function drawChips(){const m=new Map(),ks=new Set();let n=0;
+ for(const j of jobs.values()){const k=siteK(j);ks.add(k);if(!stOk(j)||!qOk(j))continue;const e=m.get(k)||{k,n:siteN(j),c:0};e.c++;n++;m.set(k,e)}
+ if(Q.site&&!m.has(Q.site)){const j=[...jobs.values()].find(x=>siteK(x)===Q.site);m.set(Q.site,{k:Q.site,n:j?siteN(j):Q.site,c:0})}
+ const list=[...m.values()].sort((a,b)=>b.c-a.c),show=filter!=='history'&&(ks.size>1||!!Q.site),sig=[show,Q.site,lang,n,list.map(s=>s.k+s.c).join()].join('|'),el=$('#fchips');
+ if(el._s===sig)return;el._s=sig;el.classList.toggle('show',show);el.innerHTML=show?chipsHTML(list,Q.site,n):''}
+$('#fchips').onclick=e=>{const b=e.target.closest('.fchip');if(!b)return;Q.site=b.dataset.k;refilter()};
+$('#q').addEventListener('input',()=>{const v=$('#q').value;
+ if(filter==='history'){H.q=v.trim();clearTimeout(qT);qT=setTimeout(loadHist,200)}else{Q.raw=v;Q.q=v.trim().toLowerCase();refilter()}});
+$('#q').addEventListener('keydown',e=>{if(e.key!=='Escape')return;const q=$('#q'),had=!!q.value;
+ if(had){e.stopPropagation();q.value='';q.dispatchEvent(new Event('input'))}
+ if(qNarrow()&&$('.top').classList.contains('qopen')){e.stopPropagation();q.blur()}});
+/* narrow window (<=760px): the search box is an icon button that expands over the title (click / Ctrl+F), Esc or blur collapses it */
+const qNarrow=()=>matchMedia('(max-width:760px)').matches;
+function qSync(){const q=$('#q');$('.top').classList.toggle('qopen',document.activeElement===q);$('.search').classList.toggle('has',!!q.value)}
+['focus','blur','input'].forEach(ev=>$('#q').addEventListener(ev,qSync));
+
+/* ================= v2.2: empty-state site tiles ================= */
+function drawTiles(){$('#tiles').innerHTML=SITES.map(s=>`<button class="tile" data-u="${HOME[s[0]]}">${siteTile(s[0],'lg')}<span>${s[1]}</span><small>${HOME[s[0]].replace(/^https:\/\/(www\.)?/,'')} ↗</small></button>`).join('')
+ +`<button class="tile" data-u="${SUPPORTED}"><span class="st lg more">⋯</span><span>${t('tl_more')}</span><small>${t('more_sites')} ↗</small></button>`}
+$('#tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)api.open_url(b.dataset.u)};
+
+/* ================= v2.2: app update ================= */
+let UPD=null,chkBusy=false;
+function drawUpd(){const b=$('#updb'),on=UPD&&UPD.newer&&UPD.latest&&UPD.latest!==cfg.skip_ver;b.classList.toggle('show',!!on);if(!on){b.innerHTML='';return}
+ b.innerHTML=`<span class="ui">${ic('up')}</span><span class="m">${t('up_t',esc(UPD.latest))}</span><span class="sp"></span><button class="a" id="upDl">${ic('down')}<span>${t('up_dl')}</span></button><button class="l" id="upLt">${t('up_later')}</button>`;
+ if(UPD.notes)b.title=UPD.notes;
+ $('#upDl').onclick=()=>api.open_url(UPD.url||'https://github.com/ahmedwagdy-ai/sahab/releases/latest');
+ $('#upLt').onclick=()=>{cfg.skip_ver=UPD.latest;saveCfg();drawUpd()}}
+window.onAppUpdate=r=>{if(r&&r.newer){UPD=r;drawUpd()}};
+async function autoCheck(){if(!cfg.upd_check)return;try{window.onAppUpdate(await api.check_app_update(false))}catch(e){}}
+async function checkNow(){if(chkBusy)return;chkBusy=true;const b=$('#chkNow');if(b){b.disabled=true;b.querySelector('span').textContent=t('checking')}
+ let r;try{r=await api.check_app_update(true)}catch(e){r={error:String(e)}}
+ chkBusy=false;const b2=$('#chkNow');if(b2){b2.disabled=false;b2.querySelector('span').textContent=t('chk_now')}
+ if(!r||r.error){toast(t('up_err'),'error');return}
+ if(r.newer){UPD=r;if(cfg.skip_ver===r.latest){cfg.skip_ver='';saveCfg()}drawUpd();toast(t('up_t',r.latest).replace(/<\/?bdi>/g,''),'info')}
+ else toast(t('up_ok',r.current||APPV),'success')}
+async function extOpen(){const ok=await api.open_extension_dir();toast(t(ok?'ext_opened':'ext_missing'),ok?'success':'error')}
+
+/* ================= v2.2: error details toggle ================= */
+document.addEventListener('click',e=>{const d=e.target.closest('.dtl');if(d){e.stopPropagation();d.closest('.errw').classList.toggle('open')}},true);
+
+/* ================= v2.2: scheduling (confirm dialog) ================= */
+const SCH={on:false,time:'02:00',day:1};
+function schAt(){const[h,m]=SCH.time.split(':').map(Number),d=new Date();d.setHours(h||0,m||0,0,0);if(SCH.day)d.setDate(d.getDate()+1);return Math.floor(d/1000)}
+function drawSch(){const w=$('#dsch');if(!w)return;
+ if(!SCH.on){w.innerHTML=`<button class="schb" id="schT">${ic('clock')}<span>${t('sch')}</span><span class="sw"></span></button>`}
+ else{const at=schAt(),past=at<=Date.now()/1000;
+  w.innerHTML=`<button class="schb on" id="schT">${ic('clock')}<span>${t('sch')}</span><span class="sw"></span></button>
+   <input type="time" id="schTm" value="${SCH.time}"><div class="seg sm" id="schD"><button data-d="0" class="${SCH.day?'':'on'}">${t('sch_today')}</button><button data-d="1" class="${SCH.day?'on':''}">${t('sch_tom')}</button></div>
+   <span class="schs ${past?'bad':''}">${past?t('sch_past'):t('sch_sum',LTR(SCH.time),t(SCH.day?'sch_tom_l':'sch_today_l'))}</span>
+   <div class="schh">${ic('alert')}<span>${t('sch_help')}</span></div>`;
+  $('#schTm').onchange=$('#schTm').oninput=e=>{if(e.target.value){SCH.time=e.target.value;const c=e.target.selectionStart;drawSchSoft()}};
+  $('#schD').onclick=e=>{const b=e.target.closest('button');if(b){SCH.day=+b.dataset.d;drawSch()}}}
+ $('#schT').onclick=()=>{SCH.on=!SCH.on;if(SCH.on){const d=new Date(),[h,m]=SCH.time.split(':').map(Number);SCH.day=(h*60+m)<=(d.getHours()*60+d.getMinutes())?1:SCH.day}drawSch()};
+ const g=$('#dgo');if(g){g.querySelector('span').textContent=t(SCH.on?'sch_go':'d_start');g.querySelector('svg').outerHTML=ic(SCH.on?'clock':'down');g.classList.toggle('dis',SCH.on&&schAt()<=Date.now()/1000)}}
+/* scheduled card: change time (inline picker) */
+const RS=new Map();
+function rsInit(at){const d=at?new Date(at*1000):new Date(Date.now()+36e5);return{time:pad(d.getHours())+':'+pad(d.getMinutes()),day:at?Math.max(0,Math.min(1,dayK(at))):0}}
+function rsAt(s){const[h,m]=s.time.split(':').map(Number),d=new Date();d.setHours(h||0,m||0,0,0);if(s.day)d.setDate(d.getDate()+1);return Math.floor(d/1000)}
+function rsSum(s){const past=rsAt(s)<=Date.now()/1000;return[past,past?t('sch_past'):t('sch_sum',LTR(s.time),t(s.day?'sch_tom_l':'sch_today_l'))]}
+function rschHTML(id){const s=RS.get(id),[past,sum]=rsSum(s);return `<div class="rsch"><input type="time" value="${s.time}" aria-label="${t('resch')}"><div class="seg sm"><button data-a="rs_day" data-d="0" class="${s.day?'':'on'}">${t('sch_today')}</button><button data-a="rs_day" data-d="1" class="${s.day?'on':''}">${t('sch_tom')}</button></div><span class="schs ${past?'bad':''}">${sum}</span><span class="sp"></span><button class="tbtn ${past?'dis':''}" data-a="rs_go">${ic('check')}<span>${t('resch_save')}</span></button><button class="btn2 sm" data-a="rs_x">${t('resch_x')}</button></div>`}
+function drawRs(el,id){const s=RS.get(id),w=el.querySelector('.rsch');if(!s||!w)return;const[past,sum]=rsSum(s);w.querySelectorAll('[data-a=rs_day]').forEach(b=>b.classList.toggle('on',+b.dataset.d===s.day));const x=w.querySelector('.schs');x.textContent=sum;x.classList.toggle('bad',past);w.querySelector('[data-a=rs_go]').classList.toggle('dis',past)}
+$('#jobs').addEventListener('input',e=>{const w=e.target.closest('.rsch');if(!w||e.target.type!=='time'||!e.target.value)return;const el=w.closest('.job'),id=el.id.slice(2),s=RS.get(id);if(s){s.time=e.target.value;drawRs(el,id)}});
+$('#jobs').addEventListener('keydown',e=>{const w=e.target.closest&&e.target.closest('.rsch');if(!w)return;e.stopPropagation();if(e.key==='Enter'){e.preventDefault();w.querySelector('[data-a=rs_go]').click()}else if(e.key==='Escape'){e.preventDefault();w.querySelector('[data-a=rs_x]').click()}});
+function drawSchSoft(){const s=$('#dsch .schs');if(!s)return;const past=schAt()<=Date.now()/1000;s.classList.toggle('bad',past);s.textContent=past?t('sch_past'):t('sch_sum',LTR(SCH.time),t(SCH.day?'sch_tom_l':'sch_today_l'));$('#dgo').classList.toggle('dis',past)}
+
+/* ================= v2.2: history page ================= */
+const fmtDate=ts=>{if(!ts)return'';const d=new Date(ts*1000);return dayK(ts)===0?t('today_at',LTR(hm(ts))):d.toLocaleDateString(loc(),{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})+' · '+LTR(hm(ts))};
+let hSeq=0;
+async function loadHist(){const my=++hSeq;let r;try{r=await api.history(H.q,H.site,H.status)}catch(e){r={items:[],sites:[],total:0}}
+ if(my!==hSeq)return; /* a newer search/filter request was sent meanwhile: drop this stale answer */
+ H.items=(r.items||[]).filter(i=>!H.status||i.status===H.status);H.sites=r.sites||[];H.total=r.total||0;if(!H.q&&!H.status)H.multi=H.sites.length>1;drawHist()}
+function histRow(i){const miss=i.status==='done'&&i.exists===false,err=i.status==='error';
+ const th=i.thumb?`<img src="${esc(i.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
+ const sub=sitePill(i.site||siteOf(i.url).k,i.site_name||siteOf(i.url).n)+`<span class="badge ${err?'error':'done'}"><i></i>${t(err?'s_error':'s_done')}</span>`+(i.channel?`<span class="dot"></span><bdi class="ell">${esc(i.channel)}</bdi>`:'');
+ const meta=[i.size&&!err?`<b>${LTR(fmtB(i.size))}</b>`:'',`<span>${fmtDate(i.ts)}</span>`,miss?`<span class="miss-t">${ic('alert')}${t('h_missing')}</span>`:''].filter(Boolean).join('<span class="dot"></span>');
+ const a=(err?'':`<button class="ibtn pri" data-h="open" title="${t('open')}" ${miss?'disabled':''}>${ic(i.is_dir?'folder':'play')}</button><button class="ibtn" data-h="reveal" title="${t('reveal')}" ${miss?'disabled':''}>${ic('folder')}</button>`)
+  +`<button class="ibtn" data-h="again" title="${t('h_again')}">${ic('retry')}</button><button class="ibtn danger" data-h="del" title="${t('h_del')}">${ic('trash')}</button>`;
+ return `<div class="hrow ${miss?'miss':''} ${err?'herr':''}" data-id="${esc(i.id)}" tabindex="0"><div class="th sm">${th}<span class="tile0">${siteTile(i.site||siteOf(i.url).k)}</span></div>
+  <div class="hm"><div class="ttl" title="${esc(i.title||i.url)}">${esc(i.title||i.url)}</div><div class="sub">${sub}</div><div class="hmeta">${meta}</div>${err?`<div class="hx">${t('ec_'+ecOf(i))}</div>`:''}</div><div class="acts">${a}</div></div>`}
+function drawHist(){$$('#hseg button').forEach(b=>b.classList.toggle('on',b.dataset.s===H.status));
+ const all=H.sites.reduce((s,x)=>s+x.c,0);$('#hchips').classList.toggle('show',H.sites.length>1||!!H.site||!!(H.q||H.status)&&!!H.multi);$('#hchips').innerHTML=chipsHTML(H.sites,H.site,all);
+ $('#hc').textContent=H.items.length?t('h_count',H.items.length):'';$('#hclear').style.display=H.total?'':'none';
+ $('#hlist').innerHTML=H.items.map(histRow).join('');
+ const em=$('#hempty'),none=!H.items.length,fl=!!(H.q||H.site||H.status)&&H.total>0;em.style.display=none?'block':'none';
+ em.querySelector('h3').textContent=t(fl?'no_match':'h_empty_t');em.querySelector('p').textContent=t(fl?'no_match_s':'h_empty_s')}
+$('#hseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;H.status=b.dataset.s;loadHist()};
+$('#hchips').onclick=e=>{const b=e.target.closest('.fchip');if(!b)return;H.site=b.dataset.k;loadHist()};
+$('#hclear').onclick=()=>ask(t('h_clear_q'),t('h_clear'),async()=>{await api.history_clear();H.site='';loadHist()});
+$('#hlist').onclick=async e=>{const b=e.target.closest('[data-h]');if(!b||b.disabled)return;const id=b.closest('.hrow').dataset.id,i=H.items.find(x=>String(x.id)===id),a=b.dataset.h;if(!i)return;
+ if(a==='open'||a==='reveal'){const ok=await api.history_open(i.id,a==='reveal');if(ok===false){i.exists=false;drawHist();toast(t('h_missing'),'error')}}
+ else if(a==='again'){await api.add([i.url],cleanO(cfg),null,null,null);toast(t('added'),'info')}
+ else if(a==='del'){await api.history_remove(i.id);loadHist()}};
+
+/* ================= v2.2: drag & drop ================= */
+const drop=$('#drop');let dragN=0;
+const dropOk=e=>{const ty=[...(e.dataTransfer&&e.dataTransfer.types||[])];return ty.includes('text/uri-list')||ty.includes('text/plain')||ty.includes('text/html')};
+const hideDrop=()=>{dragN=0;drop.classList.remove('show')};
+document.addEventListener('dragenter',e=>{e.preventDefault();if(!dropOk(e))return;dragN++;drop.classList.add('show')});
+document.addEventListener('dragover',e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=dropOk(e)?'copy':'none'});
+document.addEventListener('dragleave',e=>{e.preventDefault();if(--dragN<=0||e.relatedTarget===null)hideDrop()});
+window.addEventListener('blur',hideDrop);
+document.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();hideDrop();const dt=e.dataTransfer;if(!dt)return;
+ const tx=[dt.getData('text/uri-list'),dt.getData('text/plain'),dt.getData('text')].filter(Boolean).join('\n'),us=urlsOf(tx.split('\n').filter(l=>!l.startsWith('#')).join('\n'));
+ if(!us.length){if(tx||dt.files&&dt.files.length)toast(t('bad_url'),'error');return}
+ putUrls(us)});
+function putUrls(us){if(filter==='history'){filter='all';applyAll()}$('#url').value=us.join('\n');autoGrow();detectPl();detectSite();$('#url').focus();$('#scroll').scrollTop=0}
+
+/* ================= v2.2: links from the browser extension / protocol ================= */
+window.onExternal=({urls}={})=>{const us=(urls||[]).filter(u=>/^https?:\/\//i.test(u));if(!us.length)return;
+ if(SH&&SH!=='welcome')closeSheet();closeP();if(dlgOpen())closeDlg();putUrls(us);
+ if(cfg.confirm&&us.length===1)openDlg(us[0]);else $('#go').click()};
+
+/* ================= v2.2: sheets (shortcuts / first-run welcome) ================= */
+let SH='';
+const KB=[['k_g1',[[['Ctrl','V'],'kb_paste'],[['Ctrl','L'],['F6'],'kb_box'],[['Ctrl','F'],'kb_find'],[['Ctrl',','],'kb_set'],[['Esc'],'kb_esc'],[['?'],'kb_help']]],
+ ['k_g2',[[['Space'],'kb_space'],[['Delete'],'kb_del'],[['Enter'],'kb_enter'],[['R'],'kb_r'],[['↑'],['↓'],'kb_arrows']]]];
+const kbd=a=>`<span class="keys">${a.map(k=>`<kbd>${esc(k)}</kbd>`).join('<em>+</em>')}</span>`;
+function drawSheet(){if(!SH)return;const bx=$('#sheet .bx');
+ if(SH==='keys'){bx.className='bx kbs';bx.innerHTML=`<div class="shh"><span class="ui">${ic('kbd')}</span><h2>${t('k_t')}</h2><button class="ibtn" data-close>${ic('x')}</button></div>`
+  +KB.map(([g,rows])=>`<h4>${t(g)}</h4><div class="kl">${rows.map(r=>{const ks=r.slice(0,-1);return `<div class="kr"><span class="kk">${ks.map(kbd).join('<em>/</em>')}</span><span>${t(r[r.length-1])}</span></div>`}).join('')}</div>`).join('')}
+ else{bx.className='bx welcome';bx.innerHTML=`<div class="shh"><div class="logo">${LOGO}</div><div><h2>${t('w_t')}</h2><p>${t('w_s')}</p></div></div>
+  <div class="steps"><div class="step"><span class="num">1</span><div class="sc"><h4>${t('w1')}</h4><div class="grid">${fld('lang','cfg')}${fld('theme','cfg')}</div></div></div>
+  <div class="step"><span class="num">2</span><div class="sc"><h4>${t('w2')}</h4><p>${t('w2_s')}</p>${fld('folder','cfg')}</div></div>
+  <div class="step"><span class="num">3</span><div class="sc"><h4>${t('w3')}</h4><p>${t('w3_s')}</p><button class="btn2" data-ext>${ic('puzzle')}<span>${t('ext_btn')}</span></button></div></div></div>
+  <div class="shf"><button class="go" id="wgo">${ic('check')}<span>${t('w_go')}</span></button></div>`;
+  $('#wgo').onclick=closeSheet}}
+function openSheet(k){SH=k;drawSheet();$('#sheet').classList.add('show');setTimeout(()=>{const f=$('#sheet [data-close],#wgo');if(f&&k==='keys')f.focus()},30)}
+function closeSheet(){if(SH==='welcome'){cfg.first_run=false;saveCfg()}SH='';$('#sheet').classList.remove('show');$('#url').focus()}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&SH==='keys'||e.target.closest('[data-close]'))closeSheet();else if(e.target.closest('[data-ext]'))extOpen()});
+$('#kq').onclick=()=>openSheet('keys');
+
+/* ================= v2.2: keyboard ================= */
+const typing=el=>el&&(el.matches('input,textarea,select,[contenteditable]'));
+async function pasteLink(){const c=((await api.clipboard())||'').trim();const us=urlsOf(c);if(us.length)putUrls(us);else if(c)toast(t('bad_url'),'error')}
+function focusBox(){if(filter==='history'){filter='all';applyAll()}const u=$('#url');u.focus();u.select()}
+document.addEventListener('keydown',e=>{const k=e.key,c=e.code,ctl=e.ctrlKey||e.metaKey,el=document.activeElement,inp=typing(el);
+ if(k==='Escape'){if($('#q2').classList.contains('show')){$('#q2').classList.remove('show');return}
+  if(SH){closeSheet();return}if(drop.classList.contains('show')){hideDrop();return}if(dlgOpen()){closeDlg();return}
+  if($('#panel').classList.contains('show')){closeP();return}return}
+ if($('#q2').classList.contains('show'))return;
+ if(ctl&&!e.shiftKey&&!e.altKey){
+  if(c==='KeyL'){e.preventDefault();focusBox();return}
+  if(c==='KeyF'){e.preventDefault();if(dlgOpen()||SH)return;const q=$('#q');q.focus();q.select();return}
+  if(c==='Comma'){e.preventDefault();if(SH)closeSheet();if(dlgOpen())closeDlg();openSettings();return}
+  if(c==='KeyV'&&!inp&&!dlgOpen()&&!SH){e.preventDefault();pasteLink();return}}
+ if(k==='F6'){e.preventDefault();focusBox();return}
+ if(inp||ctl||e.altKey||dlgOpen()||SH)return;
+ if(k==='?'){e.preventDefault();openSheet('keys');return}
+ const card=el&&el.closest&&el.closest('.job,.hrow');if(!card)return;
+ if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();const list=[...card.parentElement.children].filter(x=>x.offsetParent);const i=list.indexOf(card)+(k==='ArrowDown'?1:-1);if(list[i])list[i].focus();return}
+ if(card.classList.contains('hrow')){const b=n=>card.querySelector(`[data-h=${n}]`);if(k==='Enter'&&b('open'))b('open').click();else if(k==='Delete')b('del').click();else if(c==='KeyR')b('again').click();return}
+ const id=card.id.slice(2),j=jobs.get(id);if(!j)return;
+ if(k===' '||c==='Space'){e.preventDefault();if(j.status==='downloading'||j.status==='merging')api.pause(id);else if(j.status==='paused')api.resume(id)}
+ else if(k==='Delete'){if(ACTIVE.includes(j.status))ask(t('ask_cancel'),t('ask_cancel_y'),()=>api.cancel(id));else{const nx=card.nextElementSibling||card.previousElementSibling;api.remove(id);if(nx)setTimeout(()=>nx.focus(),50)}}
+ else if(k==='Enter'){if(j.status==='done')api.open_path(id,false)}
+ else if(c==='KeyR'){if(j.status==='error'||j.status==='cancelled')api.retry(id)}});
+
 /* ================= boot ================= */
 async function boot(){
- paint();const r=await api.init();cfg={...cfg,...r.cfg};sysLang=r.sysLang;
+ paint();const r=await api.init();cfg={...cfg,...r.cfg};sysLang=r.sysLang;APPV=r.app_version||'';
  (r.jobs||[]).forEach(j=>jobs.set(j.id,j));
  curVer=r.version||'';$('#ver').textContent='yt-dlp '+(r.version||'—');applyAll();
  if(!r.tools){const w=$('#warn');w.textContent=t('no_tools');w.classList.add('show')}
  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>cfg.theme==='system'&&applyAll());
- checkClip();$('#url').focus()}
+ checkClip();$('#url').focus();
+ if(cfg.first_run)openSheet('welcome');
+ if(r.external&&r.external.length)setTimeout(()=>window.onExternal({urls:r.external}),60);
+ setTimeout(autoCheck,600)}
 if(new URLSearchParams(location.search).has('mock')){document.write('<script src="mock.js"><\/script>');window.addEventListener('load',()=>{api=window.MOCK;boot()})}
 else window.addEventListener('pywebviewready',()=>{api=window.pywebview.api;boot()});
 paint();

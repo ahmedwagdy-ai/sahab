@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "سحاب - التنزيل بسحاب",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "يرسل الصفحة الحالية أو الرابط أو المقطع المرئي أو الصوتي إلى برنامج سحاب للتنزيل على هذا الجهاز.",
+    "description": "Extension description"
+  },
+  "menuTitle": {
+    "message": "تنزيل بسحاب",
+    "description": "Context menu item"
+  },
+  "actionTitle": {
+    "message": "تنزيل هذه الصفحة بسحاب",
+    "description": "Toolbar button tooltip"
+  }
+}

@@ -4,9 +4,9 @@ sys.path.insert(0, r"C:/Users/Hassan/Desktop/ytdl-app/_test")
 import e2e
 R = e2e.ROOT
 RUN = R + "/_test/run_sites"; e2e.RUN = RUN
-SRC = os.environ["LOCALAPPDATA"].replace("\\", "/") + "/Temp/sahab_inst"
+SRC = os.environ.get("SAHAB_SRC") or os.environ["LOCALAPPDATA"].replace("\\", "/") + "/Temp/sahab_inst"   # 2.2: app dir override
 shutil.rmtree(RUN, ignore_errors=True)
-shutil.copytree(SRC, RUN, ignore=shutil.ignore_patterns("bin","unins*"))
+shutil.copytree(SRC, RUN, ignore=shutil.ignore_patterns("bin","unins*","settings.json","history.json","ipc.port","archive.txt"))
 os.makedirs(RUN + "/bin")
 for n in ("yt-dlp", "ffmpeg", "ffprobe"):
     shutil.copy(R + f"/_test/fake/{n}.exe", RUN + f"/bin/{n}.exe")
@@ -14,13 +14,16 @@ def kill():
     subprocess.run(["powershell.exe", "-NoProfile", "-Command", "Get-Process Sahab,yt-dlp,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force"])
 kill(); time.sleep(1)
 env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333", WEBVIEW2_USER_DATA_FOLDER=RUN + "/wv",
-           FAKE_LOG=RUN + "/argv.log", FAKE_TITLE="Sample reel", FAKE_CHAN="sample.account")
+           FAKE_LOG=RUN + "/argv.log", FAKE_TITLE="Sample reel", FAKE_CHAN="sample.account",
+           # 2.2: stay offline (no GitHub update check) and never touch the real HKCU sahab:// key
+           SAHAB_UPDATE_URL="file:///" + RUN + "/no_update.json", SAHAB_PROTO_KEY=r"Software\Classes\sahab_e2e_s11", YTDL_DRYRUN="1")
 p = subprocess.Popen([RUN + "/Sahab.exe"], env=env, cwd=RUN)
 res = {}
 def check(name, ok, info=""):
     res[name] = bool(ok); print(("PASS " if ok else "FAIL ") + name, info)
 try:
     pg = e2e.Page(); ev = pg.ev; time.sleep(2.5)
+    ev("if(typeof SH!=='undefined'&&SH)closeSheet()")   # 2.2: fresh settings show the first-run sheet
     def wait_for(expr, t=40):
         t0 = time.time()
         while time.time() - t0 < t:
@@ -85,3 +88,4 @@ try:
     sys.exit(0 if all(res.values()) else 1)
 finally:
     kill()
+    subprocess.run(["reg", "delete", r"HKCU\Software\Classes\sahab_e2e_s11", "/f"], capture_output=True)

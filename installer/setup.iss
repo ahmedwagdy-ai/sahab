@@ -1,9 +1,10 @@
 ; Sahab - installer (Inno Setup 6). Build: ISCC.exe installer\setup.iss
 #define AppName "Sahab"
-#define AppVer "2.1.0"
+#define AppVer "2.2.0"
 #define AppExe "Sahab.exe"
 #define Dist "..\dist_od\Sahab"
 #define Tools "..\dist\bin"
+#define Ext "..\extension"
 
 [Setup]
 AppId={{5A4B7C21-9D3E-4F60-8B12-5A4AB0C10D01}
@@ -59,6 +60,15 @@ Name: "startup"; Description: "{cm:TaskStartup}"; GroupDescription: "{cm:Additio
 [Files]
 Source: "{#Dist}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Tools}\*"; DestDir: "{app}\bin"; Flags: ignoreversion
+; browser extension (Load unpacked from {app}\extension); dev-only scripts stay out
+Source: "{#Ext}\*"; DestDir: "{app}\extension"; Excludes: "make_icons.py,*.zip,__pycache__"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Registry]
+; sahab:// protocol for the browser extension (per-user, no admin). Removed on uninstall.
+Root: HKCU; Subkey: "Software\Classes\sahab"; ValueType: string; ValueName: ""; ValueData: "URL:Sahab Protocol"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\sahab"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\sahab\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"",0"
+Root: HKCU; Subkey: "Software\Classes\sahab\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
@@ -78,6 +88,8 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM yt-dlp.exe /IM ffmpeg.exe /I
 [UninstallDelete]
 ; yt-dlp -U may leave .old/.new files beside the tool
 Type: filesandordirs; Name: "{app}\bin"
+Type: filesandordirs; Name: "{app}\extension"
+Type: files; Name: "{app}\ipc.port"
 
 [Code]
 function WebView2Present(): Boolean;
@@ -104,6 +116,8 @@ begin
     begin
       DeleteFile(ExpandConstant('{app}\settings.json'));
       DeleteFile(ExpandConstant('{app}\archive.txt'));
+      DeleteFile(ExpandConstant('{app}\history.json'));
+      DeleteFile(ExpandConstant('{app}\ipc.port'));
       DelTree(ExpandConstant('{userappdata}\Sahab'), True, True, True);
       RemoveDir(ExpandConstant('{app}'));
     end;

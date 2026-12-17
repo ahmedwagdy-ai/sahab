@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Sahab - Download with Sahab",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Send the current page, link, video or audio to the Sahab downloader on this PC.",
+    "description": "Extension description"
+  },
+  "menuTitle": {
+    "message": "Download with Sahab",
+    "description": "Context menu item"
+  },
+  "actionTitle": {
+    "message": "Download this page with Sahab",
+    "description": "Toolbar button tooltip"
+  }
+}

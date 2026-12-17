@@ -1,5 +1,5 @@
 import re
-pv = open(r'C:/Users/Hassan/Desktop/ytdl-app/app-preview.html', encoding='utf-8').read()
+pv = open(r'C:/Users/Hassan/Desktop/ytdl-app/design/app-preview.html', encoding='utf-8').read()
 css = pv[pv.index('<style>') + 7:pv.index('</style>')]
 
 # preview's fake window -> real window

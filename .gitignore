@@ -28,3 +28,14 @@ _wv/
 dist_one/
 installer/_inst/
 _test/*.bak
+
+# 2.2 build outputs (build.py writes to %LOCALAPPDATA%\Temp\sahab_build; these are local copies)
+build_one/
+sahab_build/
+Sahab-Portable/
+*.zip
+ffmpeg_static_backup/
+ffmpeg_shared/
+history.json
+ipc.port
+extension/__pycache__/
