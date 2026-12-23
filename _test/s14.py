@@ -41,7 +41,7 @@ check("installed-extension", os.path.isfile(DIR + "/extension/manifest.json") an
       sorted(os.listdir(DIR + "/extension")) if os.path.isdir(DIR + "/extension") else "missing")
 check("installed-bin", all(os.path.isfile(DIR + "/bin/" + n) for n in ("yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe", "avcodec-63.dll")),
       sorted(os.listdir(DIR + "/bin")) if os.path.isdir(DIR + "/bin") else "missing")
-check("installed-ui-marker", "أفلت الرابط هنا" in open(DIR + "/_internal/ui/index.html", encoding="utf-8").read())
+check("installed-ui-marker", "محاكاة المتصفح" in open(DIR + "/_internal/ui/index.html", encoding="utf-8").read())
 cmd = s12.reg_get(r"Software\Classes\sahab\shell\open\command")
 want = '"%s\\Sahab.exe" "%%1"' % win
 check("registry-protocol", cmd == want and s12.reg_get(r"Software\Classes\sahab", "URL Protocol") == "", cmd)
@@ -56,13 +56,13 @@ t0 = time.time()
 p = subprocess.Popen([s12.RUN + "/Sahab.exe"], env=s12.env_for(upd), cwd=s12.RUN)
 try:
     pg = s12.CDP(); ev = pg.ev
-    ok = s12.wait_for(ev, "typeof APPV!=='undefined'&&APPV==='2.2.0'&&document.querySelector('#ver').textContent.length>6", 40)
+    ok = s12.wait_for(ev, "typeof APPV!=='undefined'&&APPV==='2.3.0'&&document.querySelector('#ver').textContent.length>6", 40)
     boot = time.time() - t0
     check("installed-boot", ok, "%.1fs" % boot)
     ev("{if(SH)closeSheet();cfg.confirm=false;cfg.folder=%s;saveCfg();applyAll()}" % json.dumps(s12.OUT.replace('/', '\\')))
     ev("{const u=document.querySelector('#url');u.value='https://www.tiktok.com/@a/video/5';u.dispatchEvent(new Event('input'));document.querySelector('#go').click()}")
     ok = s12.wait_for(ev, "[...jobs.values()].some(j=>j.status==='done')", 40)
-    check("installed-fake-download", ok and os.path.exists(s12.OUT + "/Fake Video.mp4"), ev("[...jobs.values()].map(j=>j.status)"))
+    check("installed-fake-download", ok and os.path.exists(s12.OUT + "/Weekly Dance Challenge.mp4"), ev("[...jobs.values()].map(j=>j.status)"))
     check("installed-no-js-errors", not pg.js_errors(), pg.js_errors())
 finally:
     s12.kill(); s12.reg_del_tree(s12.PROTO_KEY)

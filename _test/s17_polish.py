@@ -145,7 +145,7 @@ def main():
 
     # ---- save-path field at narrow width: a long folder must ellipsize inside its card (add card + settings panel)
     longp = s12.OUT.replace("/", "\\") + "\\a\\very\\long\\folder\\name\\for\\the\\narrow\\window\\check"
-    fit = ("(()=>{const o=[];document.querySelectorAll('%s .fbtn').forEach(b=>{if(!b.offsetParent)return;"
+    fit = ("(()=>{const o=[];document.querySelectorAll('%s [data-folder]').forEach(b=>{if(!b.offsetParent)return;"
            "const c=b.closest('.fld').parentElement.getBoundingClientRect(),r=b.getBoundingClientRect();"
            "o.push([Math.round(c.left),Math.round(c.right),Math.round(r.left),Math.round(r.right),innerWidth])});return o})()")
     okf = lambda a: all(x[2] >= x[0] - 1 and x[3] <= x[1] + 1 and x[3] <= x[4] for x in a)
@@ -153,13 +153,13 @@ def main():
         ev("{cfg.lang='%s';cfg.theme='%s';cfg.folder=%s;saveCfg();filter='all';applyAll()}" % (lang, theme, json.dumps(longp)))
         for w in (866, 700):
             emu(w, 700)
-            ev("document.querySelector('#add .fbtn')&&document.querySelector('#add .fbtn').scrollIntoView({block:'center'})"); time.sleep(.3)
+            ev("document.querySelector('#add [data-folder]')&&document.querySelector('#add [data-folder]').scrollIntoView({block:'center'})"); time.sleep(.3)
             a = ev(fit % "#add")
             check(f"{lang}-{w}: save path fits add card", bool(a) and okf(a), a)
             if w == 700:
                 pg.shot(f"polish_savepath_add_{lang}_{theme}_{w}.png")
             ev("openSettings()"); time.sleep(.6)
-            ev("document.querySelector('#panel .fbtn')&&document.querySelector('#panel .fbtn').scrollIntoView({block:'center'})"); time.sleep(.3)
+            ev("document.querySelector('#panel [data-folder]')&&document.querySelector('#panel [data-folder]').scrollIntoView({block:'center'})"); time.sleep(.3)
             b = ev(fit % "#panel")
             check(f"{lang}-{w}: save path fits settings panel", okf(b), b)
             if w == 700:

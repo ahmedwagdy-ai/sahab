@@ -15,7 +15,7 @@ import uuid
 
 import webview
 
-APP_VERSION = "2.2.0"
+APP_VERSION = "2.3.0"
 TITLE = "Sahab - سحاب"
 GH_LATEST = "https://api.github.com/repos/ahmedwagdy-ai/sahab/releases/latest"
 GH_RELEASES = "https://github.com/ahmedwagdy-ai/sahab/releases/latest"
@@ -42,7 +42,9 @@ OPT_DEFAULTS = {"kind": "video", "tracks": "aren", "quality": "1080", "subs": Fa
 DEFAULTS = {**OPT_DEFAULTS, "lang": "auto", "theme": "system", "after": ["toast"],
             "tray": False, "confirm": True, "parallel": 2, "history": [],
             "first_run": True, "upd_check": True, "last_check": 0, "skip_ver": ""}
-JOB_NEW = {"err_code": "", "imp": False, "at": 0, "carousel": False}   # 2.2 job fields (old jobs get them)
+JOB_NEW = {"err_code": "", "imp": False, "at": 0, "carousel": False,   # 2.2 job fields (old jobs get them)
+           "stem": "", "sig": None}      # output path without extension / which version of the video it is
+INFO_TTL = 30 * 60                       # saved media links are reused for at most 30 minutes
 
 TPL = {"title": "%(title,id)s", "chan": "%(channel,uploader|unknown)s - %(title,id)s",
        "date": "%(upload_date|0000)s - %(title,id)s"}
@@ -50,10 +52,10 @@ MB_MIN = {2160: 100, 1440: 55, 1080: 25, 720: 13, 480: 7, 360: 4}   # rough h264
 TRACKS_N = {"aren": 2, "ar": 1, "orig": 1, "all": 4}
 
 TXT = {
-    "ar": {"open": "فتح النافذة", "pause": "إيقاف مؤقت للكل", "exit": "خروج",
+    "ar": {"open": "فتح النافذة", "pause": "إيقاف كل التنزيلات مؤقتًا", "exit": "خروج",
            "done": "اكتمل التنزيل", "all_done": "انتهت كل التنزيلات",
-           "off": "سيُغلق الجهاز خلال دقيقة"},
-    "en": {"open": "Open window", "pause": "Pause all", "exit": "Exit",
+           "off": "سيُوقف تشغيل الجهاز خلال دقيقة واحدة"},
+    "en": {"open": "Open window", "pause": "Pause all downloads", "exit": "Exit",
            "done": "Download finished", "all_done": "All downloads finished",
            "off": "The PC will shut down in one minute"},
 }
@@ -228,20 +230,28 @@ LOGIN_RX = re.compile(r"log ?in|sign ?in|cookies|private|not a bot|registered us
                       r"rate-limit|age.?restrict|members?[- ]only|checkpoint", re.I)
 
 
+# yt-dlp adds this generic advice to "nothing found" errors; it does not mean that a login is required
+HELP_RX = re.compile(r"\s*Check if this post is accessible in your browser without being logged.?in.*", re.I | re.S)
+
+
 def needs_login(err, o):
-    return bool(err) and (o or {}).get("cookies", "none") == "none" and bool(LOGIN_RX.search(err))
+    return bool(err) and (o or {}).get("cookies", "none") == "none" and bool(LOGIN_RX.search(HELP_RX.sub("", err)))
 
 
 ERR_PAT = [  # (code, regex) - first match wins, see SPEC "err_code classification"
-    ("geo", r"not (made this video )?available in your country|geo.?restrict|blocked in your country|not available from your location"),
+    ("geo", r"not (made this video )?available in your country|geo.?restrict|blocked in your country|not available from your location|"
+            r"IP address is blocked"),
     ("age", r"age.?restrict|confirm your age|sign in to confirm your age|inappropriate for some users"),
-    ("rate", r"rate.?limit|too many requests|HTTP Error 429"),
+    ("rate", r"rate.?limit|too many requests|HTTP Error 429|isn.?t available, try again later"),
     ("network", r"getaddrinfo|timed? ?out|connection (reset|refused|aborted)|network is unreachable|"
                 r"Unable to download (webpage|API)|SSL|WinError 100(5|6)\d|11001"),
     ("disk", r"No space left|Errno 28|disk full|Permission denied|Errno 13"),
     ("ffmpeg", r"ffmpeg|ffprobe|Postprocessing"),
-    ("unsupported", r"Unsupported URL|No video formats found|Requested format is not available|no suitable"),
-    ("removed", r"has been removed|no longer available|does not exist|deleted|HTTP Error 404|Video unavailable(?!.*private)"),
+    ("unsupported", r"Unsupported URL|No video formats found|Requested format is not available|no suitable|"
+                    r"No video found|empty media response"),
+    ("removed", r"has been removed|no longer available|does not exist|deleted|HTTP Error 404|Video unavailable(?!.*private)|"
+                r"(video|post|content|page|media) (is (currently )?(unavailable|not available)|isn.?t available)"
+                r"(?!.*(private|log ?in|sign ?in|cookies))"),
     ("private", r"private"),
 ]
 ERR_RX = [(c, re.compile(r, re.I)) for c, r in ERR_PAT]
@@ -251,6 +261,7 @@ def err_code(err, o=None):
     """Classify a yt-dlp error line -> private|removed|geo|age|rate|network|unsupported|ffmpeg|disk|login|unknown."""
     if not err:
         return ""
+    err = HELP_RX.sub("", err)
     for code, rx in ERR_RX:
         if rx.search(err):
             return code
@@ -260,6 +271,10 @@ def err_code(err, o=None):
 IMP_RX = re.compile(r"403|Forbidden|impersonat|blocked|login|cookies|rate", re.I)
 IMP_ARGS = ["--impersonate", "chrome"]
 IMP_NA_RX = re.compile(r"impersonat\w*.{0,40}(not available|unavailable|unsupported|no such)", re.I)
+
+
+DEST_RX = re.compile(r"\[download\] (?:Destination: (.+)|(.+) has already been downloaded.*)$")
+SIDE_RX = re.compile(r"\.(vtt|srt|ass|ssa|ttml|lrc|json3|srv\d|jpe?g|png|webp|image|json|description)$", re.I)
 
 
 def imp_result(first, second):
@@ -325,21 +340,40 @@ def ent_thumb(e, info):
 
 # ---------------------------------------------------------------- formats / args
 def formats(o):
-    """(sort, format) for the chosen kind + audio tracks."""
-    sort = f"vcodec:h264,res:{o.get('quality', '1080')},acodec:m4a,fps"
+    """(sort, format) for the chosen kind + audio tracks. `quality` limits the SMALLER side of the picture
+    (portrait clips). Order: wanted dubs, one audio track, a file that already has sound, and only then
+    formats above the limit - so a file never gets a second copy of the same audio track."""
+    q = int(o.get("quality") or 1080)
+    sort = f"vcodec:h264,res:{q},acodec:m4a,fps"
     kind, tr = o.get("kind", "video"), o.get("tracks", "aren")
+
+    def lim(k):
+        return f"({k}[aspect_ratio>=?1][height<={q}]/{k}[aspect_ratio<1][width<={q}])"
     if kind == "mute":
-        return sort, "bv/bv*"
+        return sort, f"{lim('bv')}/bv/{lim('bv*')}/bv*[height>0]/bv*"
     if kind == "audio":
         return sort, ("ba[language^=ar]/ba/b" if tr in ("ar", "aren") else "ba/b")
     ar, en = "ba[language^=ar]", "ba[language^=en]"
-    if tr == "aren":
-        return sort, f"bv+{ar}+{en}/bv+{ar}/bv+{en}/bv*+ba/b"
-    if tr == "ar":
-        return sort, f"bv+{ar}/bv+ba/bv*+ba/b"
-    if tr == "all":
-        return sort, "bv+mergeall[vcodec=none][format_id~='^140'][format_id!*=drc]/bv+ba/bv*+ba/b"
-    return sort, "bv+ba/bv*+ba/b"
+    dubs = {"aren": [f"{ar}+{en}", ar, en], "ar": [ar],
+            "all": ["mergeall[vcodec=none][format_id~='^140'][format_id!*=drc]"]}.get(tr, [])
+    f = [f"{v}+{d}" for d in dubs for v in (lim("bv"), "bv")] + [f"{lim('bv')}+ba", lim("b")]
+    if q <= 480:
+        f.append("b[format_id=sd][height<=?1]")       # Facebook sd/hd files carry no resolution
+    # b[height>0]: a file of unknown size is TikTok's watermarked "download" one - only when nothing else is there
+    return sort, "/".join(f + ["bv+ba", "b[height>0]", "b", "bv*+ba"])
+
+
+def sub_args(o):
+    return ["--write-subs", "--sub-langs", "ar.*,en.*"] if o.get("subs") and o.get("kind") != "audio" else []
+
+
+def select_args(o):
+    """The arguments that decide WHICH formats/subtitles are taken (the same for reading and downloading)."""
+    sort, fmt = formats(o)
+    a = ["-S", sort, "-f", fmt]
+    if o.get("kind") != "audio":
+        a += ["--merge-output-format", "mp4", "--audio-multistreams"]
+    return a + sub_args(o)
 
 
 def cookie_args(o):
@@ -347,19 +381,63 @@ def cookie_args(o):
     return ["--cookies-from-browser", c] if c in ("edge", "chrome", "firefox") else []
 
 
-def build_args(o, folder, pl, order=None, archive=None):
-    sort, fmt = formats(o)
+# File-name lengths, in UTF-16 units as Windows counts them (an emoji is 2). yt-dlp's own --trim-filenames cuts the
+# whole path, so a long folder or list title used to push the title, the number or the end of the folder out.
+PATH_MAX = 259
+WORK_EXT = 43           # the longest working name: ".fdash-8338913039537558v.webm.part-Frag1234"
+SFX_MAX = " (no audio 12)"
+
+
+def len16(s):
+    return len(s.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def cut_args(field, src, n, whole=False):
+    """yt-dlp arguments: field = src, cut to n UTF-16 units. A text that fits stays as it is, minus one dot at its end
+    (as --trim-filenames did, so earlier files keep their names); a cut one never ends in the middle of an emoji, or
+    in a space or dot (Windows drops those). whole: set the field only when nothing has to be cut."""
+    hi = r"\U00010000-\U0010ffff"
+    u = f"(?:[{hi}]|[^{hi}]{{2}}|[^{hi}](?![^{hi}]))"
+    fit = rf"{u}{{0,{n // 2 - 1}}}[^{hi}]?(?=\.\Z)|{u}{{1,{n // 2}}}(?<!\.)\Z"
+    cut = rf"|{u}{{1,{n // 2}}}(?<![\s.\u200d])"
+    return ["--parse-metadata", src + ":" + f"^(?P<{field}>{fit}{'' if whole else cut})"]
+
+
+def out_args(o, folder, pl=False, sfx=""):
+    """-o with every variable part limited by itself: folder, number, suffix and extension always survive.
+    The one place where names are built, for reading a link (single videos) and for downloading (lists)."""
+    room, lst = PATH_MAX - WORK_EXT - len16(sfx if pl else SFX_MAX) - len16(folder) - 1, 0
+    if pl:
+        room -= len("\\0001 - ")
+        lst = min(110, max(16, room // 2))
+    n = min(120, max(16, room - lst))
+    k = o.get("tpl") if o.get("tpl") in TPL else "title"
+    a = []
+    if k == "chan":                                     # both do not fit: a long channel name leaves room for the title
+        a += cut_args("sahab_chan", "%(channel,uploader|unknown)s", min(60, n * 6 // 10))
+        a += cut_args("sahab_name", TPL[k].replace("%(channel,", "%(sahab_chan,channel,"), n)
+    a += cut_args("sahab_name", TPL[k], n, whole=k == "chan")
+    out = os.path.join(folder.replace("%", "%%"), "")
+    if pl:
+        a += cut_args("sahab_list", "%(playlist_title,playlist_id|playlist)s", lst)
+        out += os.path.join(f"%(sahab_list,playlist_title,playlist_id|playlist).{lst}s", "%(playlist_index)02d - ")
+    return ["-o", f"{out}%(sahab_name,title,id).{n}s{sfx}.%(ext)s"] + a
+
+
+def lit_out(stem):
+    """Known output path (no extension) -> -o template that yt-dlp must not expand again."""
+    return stem.replace("%", "%%") + ".%(ext)s"
+
+
+def build_args(o, folder, pl, order=None, archive=None, stem="", sfx=""):
+    """stem: exact output path without extension (single jobs); sfx: file-name suffix (lists)."""
     kind = o.get("kind", "video")
-    a = ["-S", sort, "-f", fmt, "--no-mtime", "--embed-metadata", "--embed-thumbnail",
-         "--embed-chapters", "--newline", "--no-colors", "--encoding", "utf-8",
-         "--trim-filenames", "120"]
+    a = select_args(o) + ["--no-mtime", "--embed-metadata", "--embed-thumbnail",
+                          "--embed-chapters", "--newline", "--no-colors", "--encoding", "utf-8"]
     if kind == "audio":
         a += ["-x", "--audio-format", "mp3", "--audio-quality", "0"]
-    else:
-        a += ["--merge-output-format", "mp4", "--audio-multistreams"]
-        if o.get("subs"):
-            a += ["--write-subs", "--sub-langs", "ar.*,en.*", "--embed-subs",
-                  "--compat-options", "no-keep-subs"]
+    elif o.get("subs"):
+        a += ["--embed-subs", "--compat-options", "no-keep-subs"]
     if o.get("sb"):
         a += ["--sponsorblock-remove", ",".join(o["sb"])]
     if not pl and clip_len(o):
@@ -369,22 +447,52 @@ def build_args(o, folder, pl, order=None, archive=None):
     r = "infinite" if o.get("retry") == "inf" else str(int(o.get("retry") or 10))
     a += ["--retries", r, "--fragment-retries", r]
     a += cookie_args(o)
-    tpl = TPL.get(o.get("tpl"), TPL["title"])
     if pl:
-        out = os.path.join(folder, "%(playlist_title,playlist_id|playlist)s", "%(playlist_index)02d - " + tpl + ".%(ext)s")
-        a = ["-o", out, "--yes-playlist", "--ignore-errors"] + a
+        a = out_args(o, folder, True, sfx) + ["--yes-playlist", "--ignore-errors"] + a
         if order:
             asc = sorted(order)
-            if asc != list(range(1, len(asc) + 1)):
-                a += ["--playlist-items", items_arg(asc)]
+            a += ["--playlist-items", items_arg(asc)]      # always: "the first 3" must not become the whole list
             if o.get("rev") and len(asc) > 1:
                 a += ["--playlist-reverse"]
         if o.get("arch") and archive:
             a += ["--download-archive", archive]
     else:
-        out = os.path.join(folder, tpl + ".%(ext)s")
-        a = ["-o", out, "--no-playlist"] + a
+        a = (["-o", lit_out(stem)] if stem else out_args(o, folder)) + ["--no-playlist"] + a
     return a
+
+
+# ---------------------------------------------------------------- versions of the same video
+def ver_sig(info, o, fids="", sfx=""):
+    """[video, chosen options, formats really taken, list suffix] - tells two versions of one video apart."""
+    kind = o.get("kind", "video")
+    cut = [f"{parse_t(o.get('clipFrom'))}-{parse_t(o.get('clipTo'))}" if clip_len(o) else "",
+           ",".join(sorted(o.get("sb") or [])), "subs" if sub_args(o) else ""]
+    opts = [kind, "" if kind == "audio" else str(o.get("quality")), "" if kind == "mute" else str(o.get("tracks"))]
+    vid = f"{(info.get('extractor_key') or info.get('ie_key') or '').lower()}:{info.get('id')}"
+    return [vid, "|".join(opts + cut), "|".join([kind, fids] + cut) if fids else "", sfx]
+
+
+def same_ver(a, b):
+    return bool(a and b) and a[0] == b[0] and (a[1] == b[1] or bool(a[2]) and a[2] == b[2])
+
+
+def side(f):
+    """Quality number of a format: the smaller side (yt-dlp's `res`), 0 when unknown."""
+    w, h = int(num(f.get("width"))), int(num(f.get("height")))
+    return min(w, h) if w and h else (h or w)
+
+
+def ver_tag(o, info=None):
+    """Text for the file-name suffix: 'no audio' | 'audio' | 'clip' | '720p' | '' (unknown)."""
+    kind = o.get("kind", "video")
+    if kind != "video":
+        return "no audio" if kind == "mute" else "audio"
+    if clip_len(o):
+        return "clip"
+    if info is None:
+        return f"{o.get('quality')}p"
+    s = max([side(f) for f in info.get("requested_formats") or [info]], default=0)
+    return f"{s}p" if s else ""
 
 
 # ---------------------------------------------------------------- size estimates
@@ -409,46 +517,75 @@ def fsize(f, dur):
     return s
 
 
-def est_single(info, o):
-    """Estimate from the real format list; falls back to a bitrate heuristic."""
+VRANK = [(r"h264|avc", 9), (r"vp0?8", 8), (r"mp4v|h263", 7), (r"theora", 6), (r"h265|hevc|hev1|hvc1|bytevc1", 4),
+         (r"vp0?9", 3), (r"av0?1", 2)]             # yt-dlp's `vcodec:h264` order (unknown codec = 5)
+
+
+def est_formats(info, o):
+    """The formats that formats(o) would take, picked in Python (for the dialog estimate)."""
+    q, kind, tr = int(o.get("quality") or 1080), o.get("kind", "video"), o.get("tracks", "aren")
     dur = num(info.get("duration"))
-    fr = info.get("formats") or []
-    kind, tr = o.get("kind", "video"), o.get("tracks", "aren")
-    q = int(o.get("quality", 1080))
-    vids = [f for f in fr if f.get("vcodec") not in (None, "none") and f.get("acodec") in (None, "none")]
-    auds = [f for f in fr if f.get("acodec") not in (None, "none") and f.get("vcodec") in (None, "none")]
-    if not dur or (kind != "audio" and not vids) or (kind != "mute" and not auds):
-        return est_heur(clip_len(o) or dur, o)
-    total = 0.0
-    if kind != "audio":
-        ok = [f for f in vids if (f.get("height") or 0) <= q] or vids
-        h264 = [f for f in ok if str(f.get("vcodec", "")).startswith("avc")]
-        pool = h264 or ok
-        best = max(pool, key=lambda f: ((f.get("height") or 0), fsize(f, dur)))
-        total += fsize(best, dur)
-    if kind != "mute":
-        def best_of(pred):
-            c = [f for f in auds if pred(str(f.get("language") or ""))]
-            return max(c, key=lambda f: fsize(f, dur)) if c else None
-        if kind == "audio" or tr in ("orig",):
-            b = best_of(lambda l: True)
-            total += fsize(b, dur) if b else 0
-        elif tr == "all":
-            c = [f for f in auds if str(f.get("format_id", "")).startswith("140")]
-            total += sum(fsize(f, dur) for f in c) if c else fsize(best_of(lambda l: True) or {}, dur)
-        elif tr == "ar":
-            b = best_of(lambda l: l.startswith("ar")) or best_of(lambda l: True)
-            total += fsize(b, dur) if b else 0
-        else:  # aren
-            ar, en = best_of(lambda l: l.startswith("ar")), best_of(lambda l: l.startswith("en"))
-            got = [b for b in (ar, en) if b]
-            if not got:
-                got = [best_of(lambda l: True)]
-            total += sum(fsize(b, dur) for b in got if b)
-        if kind == "audio" and total:
-            total = max(total, dur * 220000 / 8)   # re-encoded to MP3 V0 (~220 kbps)
+    fr = info.get("formats") or ([info] if info.get("url") else [])
+
+    def has(f, k):
+        return f.get(k) != "none"                   # missing codec = unknown: yt-dlp counts it as present
+    bv = [f for f in fr if has(f, "vcodec") and not has(f, "acodec")]
+    ba = [f for f in fr if has(f, "acodec") and not has(f, "vcodec")]
+    b = [f for f in fr if has(f, "acodec") and has(f, "vcodec")]
+    if not b and not (bv and ba):
+        b = bv or ba                                # only one sort of formats: yt-dlp's `b` takes it
+    known = [f for f in b if num(f.get("height")) > 0]
+
+    def vkey(f):
+        c, s = str(f.get("vcodec") or ""), side(f)
+        rank = next((r for rx, r in VRANK if re.match(rx, c, re.I)), 5)
+        return (rank, (2, s) if 0 < s <= q else (1, -s) if s else (0, 0),
+                num(f.get("filesize") or f.get("filesize_approx")), num(f.get("tbr")), fr.index(f))
+
+    def akey(f):
+        return (bool(re.match("mp4a|aac", str(f.get("acodec") or ""))), num(f.get("language_preference")),
+                num(f.get("quality")), fsize(f, dur), fr.index(f))      # equal: the later one is better
+
+    def lim(p):
+        return [f for f in p if 0 < side(f) <= q]
+
+    def lang(k):
+        c = [f for f in ba if str(f.get("language") or "").startswith(k)]
+        return [max(c, key=akey)] if c else []
+    if kind == "audio":
+        p = (lang("ar") if tr in ("ar", "aren") else []) or ba
+        return [max(p, key=akey)] if p else [max(b, key=vkey)] if b else []
+    if kind == "mute":
+        p = lim(bv) or bv or [f for f in lim(b) or known or b if has(f, "vcodec")]
+        return [max(p, key=vkey)] if p else []
+    dub = lang("ar") + lang("en") if tr == "aren" else lang("ar") if tr == "ar" else \
+        [f for f in ba if tr == "all" and re.match("140(?!.*drc)", str(f.get("format_id")))]
+    if dub and bv:
+        return [max(lim(bv) or bv, key=vkey)] + dub
+    one = [max(ba, key=akey)] if ba else []
+    if one and lim(bv):
+        return [max(lim(bv), key=vkey)] + one
+    sd = [f for f in b if q <= 480 and f.get("format_id") == "sd" and not side(f)]
+    if lim(b) or sd:
+        return [max(lim(b) or sd, key=vkey)]
+    if one and bv:
+        return [max(bv, key=vkey)] + one
+    return [max(known or b, key=vkey)] if b else []
+
+
+def est_single(info, o):
+    """Size from the real format list, 0 when the site gives nothing to calculate it from."""
+    dur = num(info.get("duration"))
+    got = est_formats(info, o)
+    sizes = [fsize(f, dur) for f in got]
+    if o.get("kind") == "audio" and got and dur:       # re-encoded to MP3 V0 (~220 kbps)
+        total = max(sizes[0] if got[0].get("vcodec") == "none" else 0, dur * 220000 / 8)
+    elif all(sizes) and got and not (o.get("kind") == "audio" and got[0].get("vcodec") != "none"):
+        total = sum(sizes)
+    else:
+        return 0
     if clip_len(o) and dur:
-        total *= clip_len(o) / dur
+        total *= min(clip_len(o) / dur, 1)
     return total * (0.97 if o.get("sb") else 1)
 
 
@@ -721,7 +858,7 @@ class Api:
             self._cfg["first_run"] = False          # upgrader from <= 2.1: no welcome screen
         if not self._cfg.get("folder"):
             self._cfg["folder"] = default_folder()
-        self._jobs, self._rt, self._probes, self._probe_imp = {}, {}, {}, {}
+        self._jobs, self._rt, self._probes, self._probe_meta = {}, {}, {}, {}
         self._cfg["history"] = [h for h in self._cfg.get("history", []) if "o" in h]  # drop pre-v2 entries
         for h in self._cfg.get("history", []):
             for k, v in JOB_NEW.items():
@@ -766,7 +903,7 @@ class Api:
                 "channel": j.get("channel") or "", "path": j.get("path") or "", "is_dir": bool(j.get("is_dir")),
                 "size": j.get("size") or 0, "kind": (j.get("o") or {}).get("kind", "video"),
                 "status": j.get("status"), "error": j.get("error") or "", "err_code": j.get("err_code") or "",
-                "ts": int(ts or time.time()), "thumb": j.get("thumb") or ""}
+                "ts": int(ts or time.time()), "thumb": j.get("thumb") or "", "sig": j.get("sig")}
 
     def _hist_add(self, j):
         if j.get("status") not in ("done", "error"):
@@ -904,13 +1041,15 @@ class Api:
         return r
 
     # ---- reading links
-    def _json_cmd(self, cmd, rt=None):
-        """Run a yt-dlp -J/-j command -> parsed JSON; None when cancelled/paused; RuntimeError(yt-dlp error)."""
+    def _json_cmd(self, cmd, rt=None, info=None):
+        """Run a yt-dlp -J/-j command -> parsed JSON; None when cancelled/paused; RuntimeError(yt-dlp error).
+        info: saved metadata for `--load-info-json -` (through stdin: it may carry cookies, so it never
+        touches the disk)."""
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             stdin=subprocess.DEVNULL, creationflags=NOWIN)
+                             stdin=subprocess.DEVNULL if info is None else subprocess.PIPE, creationflags=NOWIN)
         if rt is not None:
             rt["proc"] = p
-        out, _ = p.communicate(timeout=180)
+        out, _ = p.communicate(None if info is None else json.dumps(info).encode("ascii"), timeout=180)
         text = out.decode("utf-8", "replace")
         if rt is not None and (rt["cancel"] or rt.get("pause")):
             return None
@@ -947,8 +1086,29 @@ class Api:
 
         def mk(im):
             return [y, "--no-warnings", "--encoding", "utf-8", "-J", "--flat-playlist",
-                    "--yes-playlist" if pl else "--no-playlist"] + cookie_args(o) + (IMP_ARGS if im else []) + [url]
+                    "--yes-playlist" if pl else "--no-playlist"] + sub_args(o) + cookie_args(o) \
+                + (IMP_ARGS if im else []) + [url]
         return self._json_imp(mk, url, rt, imp, j)
+
+    @staticmethod
+    def _meta(o):
+        """When and how metadata was read (decides whether its media links may be reused)."""
+        return {"ts": time.time(), "cookies": o.get("cookies", "none"), "subs": bool(sub_args(o))}
+
+    @staticmethod
+    def _info_ok(j, rt):
+        """May this single job use its saved metadata instead of reading the link again?"""
+        i, m, o = rt.get("info"), rt.get("meta") or {}, j["o"]
+        if not i or j["pl"] or i.get("_type", "video") != "video" or not (i.get("formats") or i.get("url")):
+            return False
+        if not 0 <= time.time() - m.get("ts", 0) < INFO_TTL or m.get("cookies") != o.get("cookies", "none"):
+            return False
+        if i.get("is_live") or i.get("live_status") in ("is_live", "is_upcoming", "post_live"):
+            return False                                # live links/fragments change all the time
+        if any(not isinstance(f.get("fragments") or [], list) for f in i.get("formats") or []):
+            return False                                # fragments were a generator: not in the JSON
+        # most sites list subtitles only when asked for them; YouTube always does
+        return bool(not sub_args(o) or m.get("subs") or i.get("subtitles") or i.get("extractor_key") == "Youtube")
 
     def probe(self, url, o):
         """Metadata for the confirm dialog (no download)."""
@@ -959,10 +1119,10 @@ class Api:
             return {"error": str(e), "err_code": err_code(str(e), o), "login": needs_login(str(e), o)}
         pid = uuid.uuid4().hex[:8]
         self._probes[pid] = info
-        self._probe_imp[pid] = imp
+        self._probe_meta[pid] = {**self._meta(o), "imp": imp, "url": url}
         for k in list(self._probes)[:-6]:
             self._probes.pop(k, None)
-            self._probe_imp.pop(k, None)
+            self._probe_meta.pop(k, None)
         arch = self._archived()
         if info.get("_type") == "playlist":
             ents = [e for e in info.get("entries") or [] if e]
@@ -970,10 +1130,14 @@ class Api:
                       "dur": int(num(e.get("duration"))),
                       "archived": f"{(e.get('ie_key') or info.get('extractor_key') or 'youtube').lower()} {e.get('id')}" in arch}
                      for i, e in enumerate(ents)]
+            car = ig_post(url)
+            if car:                                          # tell the items of a post apart in the dialog
+                for it, e in zip(items, ents):
+                    it["thumb"] = ent_thumb(e, {})
             return {"pid": pid, "pl": True, "title": info.get("title") or url,
                     "channel": info.get("uploader") or info.get("channel") or "",
                     "thumb": ent_thumb(ents[0] if ents else None, info),
-                    "items": items, "count": len(items), "carousel": ig_post(url), "imp": imp}
+                    "items": items, "count": len(items), "carousel": car, "imp": imp}
         return {"pid": pid, "pl": False, "title": info.get("title") or url,
                 "channel": info.get("uploader") or info.get("channel") or "",
                 "thumb": info.get("thumbnail") or "", "duration": int(num(info.get("duration"))),
@@ -1007,6 +1171,7 @@ class Api:
         at = int(num(at)) if at else 0
         sched = at > now
         pinfo = self._probes.get(pid) or {}
+        pmeta = self._probe_meta.get(pid) or {}
         with self._lock:
             for u in urls:
                 jid = uuid.uuid4().hex[:10]
@@ -1019,12 +1184,14 @@ class Api:
                      "channel": "", "duration": 0, "pct": 0, "speed": 0, "eta": 0, "idx": 0,
                      "total": 0, "item": "", "path": "", "is_dir": False, "size": 0, "est": 0,
                      "chapters": 0, "error": "", "failed": 0, "ts": int(now),
-                     "err_code": "", "imp": bool(pid and self._probe_imp.get(pid)), "at": at if sched else 0,
-                     "carousel": bool(plp and ig_post(u))}
+                     "err_code": "", "imp": bool(pmeta.get("imp")), "at": at if sched else 0,
+                     "carousel": bool(plp and ig_post(u)), "stem": "", "sig": None}
                 self._jobs[jid] = j
                 self._order.append(jid)
                 self._rt[jid] = {"log": [], "cancel": False, "pause": False, "proc": None,
-                                 "last": 0, "pid": pid}
+                                 "last": 0}
+                if pinfo and u == pmeta.get("url") and (plp or not sched):   # a scheduled video needs fresh links
+                    self._rt[jid].update(info=pinfo, meta=pmeta)
                 ids.append(jid)
                 self._push(j, True)
             if sched:
@@ -1130,6 +1297,8 @@ class Api:
         if not j or j["status"] not in ("error", "cancelled"):
             return
         rt.update(cancel=False, pause=False, log=[], proc=None, started=False)
+        if j["status"] == "error" and not j["pl"]:
+            rt.pop("info", None)                        # read the link again: its links may be the problem
         j.update(status="queued", pct=0, speed=0, eta=0, error="", idx=0, failed=0, login=False, err_code="", at=0)
         self._push(j, True)
         self._pump()
@@ -1492,10 +1661,18 @@ class Api:
             subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], creationflags=NOWIN,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    def _popen(self, rt, cmd):
+    def _popen(self, rt, cmd, info=None):
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             stdin=subprocess.DEVNULL, creationflags=NOWIN)
+                             stdin=subprocess.DEVNULL if info is None else subprocess.PIPE, creationflags=NOWIN)
         rt["proc"] = p
+        if info is not None:
+            def feed():
+                try:
+                    with p.stdin as f:
+                        f.write(json.dumps(info).encode("ascii"))
+                except (OSError, ValueError):
+                    pass                                # killed (pause/cancel) before it read everything
+            threading.Thread(target=feed, daemon=True).start()
         return p
 
     def _log(self, rt, line):
@@ -1528,6 +1705,10 @@ class Api:
         j["speed"] = j["eta"] = 0
         rt["started"] = False
         rt["proc"] = None
+        if j["status"] in FINAL:
+            rt.pop("final", None)
+            if j["status"] == "done":
+                rt.pop("info", None)
         self._push(j, True)
         self._save()
         self._hist_add(j)
@@ -1539,9 +1720,11 @@ class Api:
     def _fetch(self, j, rt):
         o = j["o"]
         if j["pl"]:
-            info = self._probes.get(rt.get("pid"))
+            info = rt.get("info")
             if info is None:
+                meta = self._meta(o)
                 info, j["imp"] = self._info(j["url"], o, rt, j.get("imp", False), j)
+                rt.update(info=info, meta=meta)
             if info is None or rt["cancel"] or rt["pause"]:
                 return
             if info.get("_type") == "playlist":
@@ -1564,29 +1747,45 @@ class Api:
                     j["thumb"] = ent_thumb(ents[0], info)
                 j["est"] = sum(est_heur(num(ents[i - 1].get("duration")), o) for i in order)
                 rt["exp"] = {}
+                self._list_name(j, info, order)
                 self._push(j, True)
                 return
             # queued as a list (IG post) but yt-dlp returned one video -> single-video path
             j["pl"], j["sel"], j["carousel"], j["total"] = False, None, False, 0
             rt.pop("order", None)
             rt.pop("entries", None)
-        sort, fmt = formats(o)
         y = tool("yt-dlp")
         if not y:
             raise RuntimeError("yt-dlp not found")
+        # same -o/-f as the download, so `_filename` and the formats are the ones it will really use
+        base = [y, "--no-warnings", "--encoding", "utf-8", "-j", "--no-playlist"] + out_args(o, j["folder"]) + select_args(o)
+        info = None
+        if self._info_ok(j, rt):
+            try:                                        # choose from the metadata that was already read
+                # without webpage_url yt-dlp cannot go online by itself when the saved data does not fit
+                info = self._json_cmd(base + cookie_args(o) + (IMP_ARGS if j.get("imp") else [])
+                                      + ["--load-info-json", "-"], rt,
+                                      {k: v for k, v in rt["info"].items() if k != "webpage_url"})
+            except RuntimeError as e:
+                self._log(rt, f"[sahab] saved link data not usable ({e}), reading the link again")
+            if rt["cancel"] or rt["pause"]:
+                return
+        if info is None:
+            rt.pop("info", None)
 
-        def mk(im):
-            return [y, "--no-warnings", "--encoding", "utf-8", "-j", "--no-playlist", "-S", sort,
-                    "-f", fmt] + cookie_args(o) + (IMP_ARGS if im else []) + [j["url"]]
-        info, j["imp"] = self._json_imp(mk, j["url"], rt, j.get("imp", False), j)
-        if info is None or rt["cancel"] or rt["pause"]:
-            return
+            def mk(im):
+                return base + cookie_args(o) + (IMP_ARGS if im else []) + [j["url"]]
+            meta = self._meta(o)
+            info, j["imp"] = self._json_imp(mk, j["url"], rt, j.get("imp", False), j)
+            if info is None or rt["cancel"] or rt["pause"]:
+                return
+            rt.update(info=info, meta=meta)
         j["title"] = info.get("title") or j["url"]
         j["channel"] = info.get("uploader") or info.get("channel") or ""
         j["thumb"] = info.get("thumbnail") or ""
         j["duration"] = int(num(info.get("duration")))
         j["chapters"] = len(info.get("chapters") or [])
-        rt["path"] = info.get("_filename") or ""
+        self._pick_name(j, rt, info)
         rf = info.get("requested_formats") or [info]
         dur = num(info.get("duration"))
         sizes = [fsize(f, dur) for f in rf]
@@ -1599,8 +1798,121 @@ class Api:
             j["est"] = est_single(info, o)
         self._push(j, True)
 
+    # ---- output names: another version of a video goes beside the old file, never over/instead of it
+    def _versions(self, j):
+        """(sig, path, url, is_dir, status|'busy') of every known output except this job's own."""
+        for x in list(self._jobs.values()):
+            if x is not j and x.get("sig"):
+                busy = x["status"] not in FINAL
+                p = (self._rt.get(x["id"]) or {}).get("final") if busy else x.get("path")
+                yield x["sig"], p or "", x["url"], x["pl"], "busy" if busy else x["status"]
+        for h in list(self._hist):
+            if h["id"] != j["id"]:
+                yield h.get("sig"), h.get("path") or "", h.get("url"), bool(h.get("is_dir")), h.get("status")
+
+    def _list_name(self, j, info, order):
+        """Lists: the new files get a suffix when files of another version of the same list are in their way."""
+        with self._lock:
+            if j.get("sig"):
+                return                                  # resumed / retried: keep the names
+            sig, o, key = ver_sig(info, j["o"]), j["o"], os.path.normcase
+            audio, ents = o.get("kind") == "audio", [e for e in info.get("entries") or [] if e]
+            done = self._archived() if o.get("arch") else set()
+            nums = {f"{i:02d}" for i in order if f"{(ents[i - 1].get('ie_key') or info.get('extractor_key') or '').lower()}"
+                    f" {ents[i - 1].get('id')}" not in done}    # archived items are skipped by yt-dlp anyway
+
+            def in_way(s, d, st):
+                # mp3 beside mp4 is no clash, except where the mp3 may be made from (and replace) the video file
+                if (s[1].split("|")[0] == "audio") != audio and not (audio and not sig[0].startswith("youtube")):
+                    return False
+                if st == "busy":
+                    return True
+                try:
+                    return any(f.split(" - ")[0] in nums and not SIDE_RX.search(f) for f in os.listdir(d))
+                except OSError:
+                    return False
+            old = [(v[0], v[1], v[4]) for v in self._versions(j) if v[0] and v[0][0] == sig[0] and v[3]
+                   and (v[4] == "busy" or v[1] and
+                        key(os.path.dirname(v[1])) == key(os.path.normpath(j["folder"])))]
+            mine = next((v[0] for v in old if same_ver(v[0], sig)), None)
+            if mine:
+                sig[3] = mine[3]
+            elif any(in_way(*v) for v in old):
+                tag, used, n = ver_tag(o), {v[0][3] for v in old}, 1
+                sig[3] = f" ({tag})"
+                while sig[3] in used:
+                    n += 1
+                    sig[3] = f" ({tag} {n})"
+            j["sig"] = sig
+
+    def _pick_name(self, j, rt, info):
+        """Single videos: fix the output path (j['stem'], no extension) once, so pause/resume and retries keep it."""
+        name = info.get("_filename") or info.get("filename") or ""
+        if not name:
+            return
+        base, ext = os.path.splitext(name)
+        # yt-dlp expands $VARS inside -o; a title that contains a real one must stay text
+        base = re.sub(r"\$(?=\{?(\w+))", lambda m: "\uff04" if m.group(1) in os.environ else "$", base)
+        fin = ".mp3" if j["o"].get("kind") == "audio" else ext
+        fids = "+".join(str(f.get("format_id")) for f in info.get("requested_formats") or [info])
+        sig, key = ver_sig(info, j["o"], fids), os.path.normcase
+        with self._lock:
+            known, busy, parts = {}, set(), set()
+            for s, p, u, is_dir, st in self._versions(j):
+                if is_dir:
+                    continue
+                if st == "busy":
+                    busy.add(key(p))
+                elif p and (st == "done" or s):
+                    known.setdefault(key(p), (s, u))
+            for x in list(self._jobs.values()):         # unfinished files that belong to this very version
+                if x.get("stem") and same_ver(x.get("sig"), sig):
+                    parts.add(key(x["stem"]))
+
+            def mine(p):
+                return same_ver((known.get(key(p)) or (None,))[0], sig)
+
+            def free(stem):
+                p = stem + fin
+                if key(p) in busy:
+                    return False
+                if os.path.isfile(p):
+                    return mine(p)
+                if fin != ext and os.path.isfile(stem + ext):
+                    return False                        # yt-dlp would turn that older file into the mp3 and delete it
+                return key(stem) in parts or not os.path.isfile(stem + ext + ".part")
+            old = j.get("stem")
+            if old and key(old + fin) not in busy and (key(old + fin) not in known or mine(old + fin)):
+                stem = old                              # resume / retry
+            else:
+                stem = next((os.path.splitext(p)[0] for p in known
+                             if p.startswith(key(base)) and p.endswith(key(fin)) and os.sep not in p[len(base):]
+                             and mine(p) and p not in busy and os.path.isfile(p)), "")
+                if stem:                                # downloaded before in this version: same file again
+                    stem = base + stem[len(base):]
+                elif free(base):
+                    stem = base
+                else:
+                    s, u = known.get(key(base + fin)) or (None, j["url"])
+                    other = s[0] != sig[0] if s else u != j["url"]      # another video that has the same title
+                    tag = "" if other else ver_tag(j["o"], info)
+                    names = [f" ({tag})"] if tag else []
+                    names += [f" ({tag} {n})" if tag else f" ({n})" for n in range(2, 1000)]
+                    stem = next((base + x for x in names if free(base + x)), base)
+            j["stem"], j["sig"] = stem, sig
+            rt["final"] = rt["path"] = stem + fin
+
     def _download(self, j, rt):
-        err = self._dl_once(j, rt)
+        saved = self._info_ok(j, rt)
+        err = self._dl_once(j, rt, rt["info"] if saved else None)
+        if err and saved:
+            rt.pop("info", None)
+        # yt-dlp may already have gone back to the link by itself (rt["reread"]): once is enough
+        if err and saved and not rt["reread"] and not rt["cancel"] and not rt["pause"] \
+                and err_code(err) not in ("disk", "ffmpeg"):
+            self._log(rt, "[sahab] saved media links failed, reading the link again")
+            j["pct"] = 0
+            err = self._dl_once(j, rt)
         if err is None or rt["cancel"] or rt["pause"]:
             return
         if not j.get("imp") and want_imp(err, j.get("site") or site_of(j["url"])[0]):
@@ -1614,19 +1926,30 @@ class Api:
         j["status"], j["error"] = "error", err
         j["login"] = needs_login(err, j["o"])
 
-    def _dl_once(self, j, rt):
-        """One yt-dlp download run -> None when it worked (job marked done), else the error text."""
+    def _dl_once(self, j, rt, info=None):
+        """One yt-dlp download run -> None when it worked (job marked done), else the error text.
+        info: saved metadata to download from (instead of reading the link again)."""
         y, ff = tool("yt-dlp"), os.path.dirname(tool("ffmpeg") or "")
         os.makedirs(j["folder"], exist_ok=True)
         cmd = [y, "--ffmpeg-location", ff] + build_args(
-            j["o"], j["folder"], j["pl"], rt.get("order"), self._archive) \
+            j["o"], j["folder"], j["pl"], rt.get("order"), self._archive,
+            "" if j["pl"] else j.get("stem"), (j.get("sig") or [""] * 4)[3] if j["pl"] else "") \
             + (IMP_ARGS if j.get("imp") else []) \
-            + ["--progress", "--progress-template", PROG, "--progress-delta", "0.3", j["url"]]
-        j["status"] = "downloading"
+            + ["--progress", "--progress-template", PROG, "--progress-delta", "0.3",
+               "--no-quiet", "--print", "after_move:@@F|%(filepath)s"] \
+            + ([j["url"]] if info is None else ["--load-info-json", "-"])
+        j["status"], rt["reread"] = "downloading", False
         self._push(j, True)
-        p = self._popen(rt, cmd)
+        p = self._popen(rt, cmd, info)
         streams, exp, items_done, last_err = {}, rt.get("exp") or {}, 0, ""
         order = rt.get("order") or []
+        files, fids = rt.setdefault("files", {}), []        # every output file (kept over pause/resume)
+
+        def note(f):
+            """A path from the log; per-format parts, subtitles and pictures are not the result."""
+            if not SIDE_RX.search(f) and not any(re.search(rf"\.f{re.escape(i)}\.\w+$", f) for i in fids):
+                rt["path"] = f
+                files[f] = 1
         for raw in p.stdout:
             line = raw.decode("utf-8", "replace").rstrip()
             if not line:
@@ -1651,7 +1974,19 @@ class Api:
                 j["status"] = "downloading"
                 self._push(j)
                 continue
+            if line.startswith("@@F|"):                 # yt-dlp's own final path: the authority
+                rt["path"] = line[4:]
+                files[rt["path"]] = 1
+                continue
             self._log(rt, line)
+            if "The info failed to download" in line:
+                rt["reread"] = True
+            m = re.search(r"Downloading \d+ format\(s\): (.+)$", line)
+            if m:
+                fids = re.split(r"[+,]\s*", m.group(1).strip())
+                if exp and set(fids) != set(exp):        # the link was read again and gave other formats
+                    exp = {i: 1 / len(fids) for i in fids}
+                continue
             m = re.search(r"Downloading item (\d+) of (\d+)", line)
             if m:
                 j["idx"], j["total"] = int(m.group(1)), int(m.group(2))
@@ -1665,7 +2000,7 @@ class Api:
                 j["status"], j["speed"], j["eta"] = "merging", 0, 0
                 mm = re.search(r'Merging formats into "(.+)"', line)
                 if mm:
-                    rt["path"] = mm.group(1)
+                    note(mm.group(1))
                 self._push(j, True)
             elif re.match(r"\[(EmbedSubtitle|Metadata|EmbedThumbnail|ThumbnailsConvertor|FixupM3u8|"
                           r"VideoConvertor|ExtractAudio|SponsorBlock|ModifyChapters|"
@@ -1675,10 +2010,10 @@ class Api:
                     items_done += 1
                 mm = re.search(r'Destination: (.+\.mp3)$', line)
                 if mm:
-                    rt["path"] = mm.group(1)
+                    note(mm.group(1))
                 self._push(j)
-            elif line.startswith("[download] Destination:") and not rt.get("path"):
-                rt["path"] = line.split("Destination:", 1)[1].strip()
+            elif DEST_RX.match(line):
+                note(next(g for g in DEST_RX.match(line).groups() if g).strip())
             elif line.startswith("ERROR"):
                 last_err = re.sub(r"^ERROR:\s*(\[[^\]]+\]\s*)?", "", line)
                 j["failed"] += 1 if j["pl"] else 0
@@ -1690,7 +2025,11 @@ class Api:
             j["is_dir"] = True
             j["path"] = os.path.dirname(path) if path else j["folder"]
             ok = items_done > 0 or rc == 0
+            if ok:
+                j["size"] = sum(os.path.getsize(f) for f in files if os.path.isfile(f))
         else:
+            if not os.path.isfile(path) and os.path.isfile(rt.get("final") or ""):
+                path = rt["final"]
             j["path"] = path
             ok = rc == 0
             if ok and os.path.isfile(path):

@@ -25,18 +25,27 @@ RUN = TMP + "/sahab_v22/run12"
 DATA = RUN + "/data"
 OUT = RUN + "/out"
 PORT = 9333
+# a covered window stops painting and Page.captureScreenshot then hangs: keep the test window rendering
+NO_OCCLUDE = " --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"
 PROTO_KEY = r"Software\Classes\sahab_e2e_s12"
 os.makedirs(SHOTS, exist_ok=True)
 
 
 def kill():
+    """Stop only processes of the test runs (exe path or WebView2 profile inside these folders), never the user's own Sahab."""
     subprocess.run(["powershell.exe", "-NoProfile", "-Command",
-                    "Get-Process Sahab,yt-dlp,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force"])
+                    "$d=@('%s','%s'); Get-CimInstance Win32_Process -Filter \"Name='Sahab.exe' or Name='yt-dlp.exe' or Name='msedgewebview2.exe'\" | "
+                    "Where-Object { $p=($_.ExecutablePath+' '+$_.CommandLine).Replace('/','\\').ToLower(); $k=$false; "
+                    "foreach($x in $d){ if($p.Contains($x.ToLower())){$k=$true} }; $k } | "
+                    "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+                    % ((TMP + "/sahab_v22").replace("/", "\\"), (ROOT + "/_test/run_").replace("/", "\\"))])
 
 
 def prep():
-    kill(); time.sleep(1)
-    shutil.rmtree(RUN, ignore_errors=True)
+    for _ in range(10):                      # WebView2 can hold its profile for a moment after the kill
+        kill(); time.sleep(1)
+        shutil.rmtree(RUN, ignore_errors=True)
+        if not os.path.exists(RUN): break
     shutil.copytree(APP, RUN, ignore=shutil.ignore_patterns("bin", "unins*", "settings.json", "history.json", "ipc.port", "archive.txt"))
     os.makedirs(RUN + "/bin"); os.makedirs(DATA); os.makedirs(OUT)
     for n in ("yt-dlp", "ffmpeg", "ffprobe"):
@@ -48,7 +57,7 @@ def prep():
 
 
 def env_for(upd_url, fast=True):
-    e = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=f"--remote-debugging-port={PORT}",
+    e = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=f"--remote-debugging-port={PORT}" + NO_OCCLUDE,
              WEBVIEW2_USER_DATA_FOLDER=RUN + "/wv", FAKE_LOG=RUN + "/argv.log", YTDL_DRYRUN="1",
              SAHAB_DATA_DIR=DATA.replace("/", "\\"), SAHAB_UPDATE_URL=upd_url, SAHAB_PROTO_KEY=PROTO_KEY)
     if fast: e["FAKE_FAST"] = "1"

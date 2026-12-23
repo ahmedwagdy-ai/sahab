@@ -16,7 +16,7 @@ check("portable-clean", not any(os.path.exists(RUN + "/" + f) for f in ("setting
       not any(os.path.exists(SRC + "/" + f) for f in ("settings.json", "history.json", "ipc.port")))
 for n in ("yt-dlp", "ffmpeg", "ffprobe"):
     shutil.copy(s12.ROOT + f"/_test/fake/{n}.exe", RUN + f"/bin/{n}.exe")
-json.dump({"tag_name": "v2.2.0"}, open(RUN + "/upd.json", "w"))
+json.dump({"tag_name": "v2.3.0"}, open(RUN + "/upd.json", "w"))
 env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333", WEBVIEW2_USER_DATA_FOLDER=RUN + "/wv",
            YTDL_DRYRUN="1", FAKE_FAST="1", SAHAB_UPDATE_URL="file:///" + RUN + "/upd.json", SAHAB_PROTO_KEY=s12.PROTO_KEY)
 boots = []
@@ -25,7 +25,7 @@ try:
         t0 = time.time()
         p = subprocess.Popen([RUN + "/Sahab.exe"], env=env, cwd=RUN)
         pg = s12.CDP(); ev = pg.ev
-        ok = s12.wait_for(ev, "typeof APPV!=='undefined'&&APPV==='2.2.0'&&document.querySelector('#ver').textContent.length>6", 40, 0.1)
+        ok = s12.wait_for(ev, "typeof APPV!=='undefined'&&APPV==='2.3.0'&&document.querySelector('#ver').textContent.length>6", 40, 0.1)
         boots.append(round(time.time() - t0, 1))
         if i < 2:
             s12.kill(); time.sleep(1.5); continue
@@ -34,7 +34,7 @@ try:
         ev("{cfg.folder=%s;saveCfg()}" % json.dumps(out.replace('/', '\\')))
         ev("{const u=document.querySelector('#url');u.value='https://www.facebook.com/watch?v=9';u.dispatchEvent(new Event('input'));document.querySelector('#go').click()}")
         ok = s12.wait_for(ev, "[...jobs.values()].some(j=>j.status==='done')", 40)
-        check("portable-fake-download", ok and os.path.exists(out + "/Fake Video.mp4"))
+        check("portable-fake-download", ok and os.path.exists(out + "/Mango Kunafa Recipe.mp4"))
         time.sleep(1.5)
         beside = sorted(f for f in os.listdir(RUN) if f not in ("wv",))
         check("portable-settings-beside-exe", "settings.json" in beside and "history.json" in beside, beside)

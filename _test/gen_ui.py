@@ -45,7 +45,7 @@ css += '''
 .clip.show{display:flex}.clip svg{color:var(--ac)}
 .clip .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start;font-size:13px}
 .clip button.a{padding:6px 14px;border-radius:8px;background:var(--ac);color:#fff;font-weight:600;font-size:13px}.clip button.x{color:var(--mu);padding:4px}
-.warn{display:none;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(225,29,72,.12);color:var(--err);font-size:13px}.warn.show{display:block}
+#warn{display:none;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(225,29,72,.12);color:var(--err);font-size:13px}#warn.show{display:block}
 .empty{display:none;text-align:center;padding:50px 20px;color:var(--mu)}
 .empty .art{width:84px;height:84px;margin:0 auto 18px;border-radius:26px;background:var(--acs);display:grid;place-items:center;color:var(--ac)}
 .empty .art svg{width:38px;height:38px}.empty h3{color:var(--tx);font-size:17px;margin-bottom:6px}

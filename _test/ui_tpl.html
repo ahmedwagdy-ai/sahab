@@ -40,7 +40,6 @@
         <div class="hint2"><span data-ic="link"></span><span data-i="hint_sites"></span></div>
         <div class="sites" id="sites"></div>
         <div class="quick" id="quick"></div>
-        <div class="adv-t" id="advT"><span data-ic="sliders"></span><span class="grow" data-i="adv"></span><span data-ic="chev" class="cv"></span></div>
         <div class="adv" id="adv"></div>
       </div>
       <div class="lh" id="lhrow"><h2 id="lh"></h2><span class="c" id="lc"></span><button class="txt" id="clear" data-i="clear"></button></div>
@@ -67,7 +66,7 @@
 
 <script>
 /* ================= icons ================= */
-const P={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/>',kbd:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>',puzzle:'<path d="M10 5.5V5a2 2 0 1 1 4 0v.5h3.5a1 1 0 0 1 1 1V10h.5a2 2 0 1 1 0 4h-.5v3.5a1 1 0 0 1-1 1H14V18a2 2 0 1 0-4 0v.5H6.5a1 1 0 0 1-1-1V14H5a2 2 0 1 1 0-4h.5V6.5a1 1 0 0 1 1-1Z"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 16.5v-9M8 11l4-4 4 4"/>',stack:'<rect x="7.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M4 16.5V6a2.5 2.5 0 0 1 2.5-2.5H17"/>',out:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',down:'<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',alert:'<path d="M12 8v5m0 3.5h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',clip:'<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 6.5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-4v4h4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',term:'<path d="m5 8 4 4-4 4m7 0h7"/>',play:'<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',pause:'<path d="M8 5v14M16 5v14"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',chev:'<path d="m6 9 6 6 6-6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'};
+const P={snd:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',vid2:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.2v5.6l4.6-2.8-4.6-2.8Z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/>',kbd:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>',puzzle:'<path d="M10 5.5V5a2 2 0 1 1 4 0v.5h3.5a1 1 0 0 1 1 1V10h.5a2 2 0 1 1 0 4h-.5v3.5a1 1 0 0 1-1 1H14V18a2 2 0 1 0-4 0v.5H6.5a1 1 0 0 1-1-1V14H5a2 2 0 1 1 0-4h.5V6.5a1 1 0 0 1 1-1Z"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 16.5v-9M8 11l4-4 4 4"/>',stack:'<rect x="7.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M4 16.5V6a2.5 2.5 0 0 1 2.5-2.5H17"/>',out:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',down:'<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',alert:'<path d="M12 8v5m0 3.5h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',paste:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',clip:'<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 6.5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-4v4h4"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',term:'<path d="m5 8 4 4-4 4m7 0h7"/>',play:'<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',pause:'<path d="M8 5v14M16 5v14"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',chev:'<path d="m6 9 6 6 6-6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'};
 const LOGO='<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><circle cx="32" cy="32" r="19" opacity=".3"/><circle cx="32" cy="32" r="19" stroke-dasharray="84 120" transform="rotate(-90 32 32)"/><path d="M32 23v15M26 32.5l6 6 6-6" stroke-width="4.5"/></svg>';
 const ic=n=>n==='logo'?LOGO:`<svg viewBox="0 0 24 24">${P[n]||''}</svg>`;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -76,80 +75,87 @@ function paint(r=document){r.querySelectorAll('[data-ic]').forEach(e=>{e.innerHT
 
 /* ================= i18n ================= */
 const X=(ar,en)=>({ar,en});
+/* Arabic number agreement: 1 / 2 (no digits), 3-10 plural, 11-99 accusative singular, 0 and round hundreds singular */
+const arN=(n,one,two,few,many,sg)=>{const r=n%100;return n===1?one:n===2?two:`${n} ${r>=3&&r<=10?few:r>=11?many:sg}`};
+const enN=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const L={
-ar:{app:'سحاب',f_all:'كل التنزيلات',f_active:'جارية',f_done:'مكتملة',f_failed:'فاشلة',speed:'السرعة الإجمالية',settings:'الإعدادات',paste:'لصق',download:'تنزيل',
- ph:'الصق أي رابط — يوتيوب أو إنستغرام أو فيسبوك أو تيك توك…',adv:'خيارات متقدمة — القوائم، المقاطع، تخطي المنزّل',hint_pl:'تم اكتشاف رابط قائمة تشغيل — ستُنزَّل القائمة كاملة.',
- hint_sites:'يتعرّف سحاب إلى الموقع من الرابط تلقائيًا، ولا يعرض الصوت والترجمات إلا حيث يدعمها الموقع.',more_sites:'أكثر من 1700 موقع',lg_t:'يطلب هذا الموقع تسجيل الدخول لعرض هذا المحتوى.',lg_s:'سجّل الدخول إلى حسابك في المتصفح، ثم اختر المتصفح أدناه ليقرأ سحاب الجلسة المحفوظة فقط دون الاطلاع على كلمة المرور. وقد يتعذّر ذلك أحيانًا مع <bdi>Chrome</bdi> و<bdi>Edge</bdi>، والأوثق استخدام <bdi>Firefox</bdi>.',lg_use:b=>`استخدم <bdi>${b}</bdi>`,site_web:'موقع آخر',add_it:'إضافة',clear:'مسح المكتملة',lh:'التنزيلات',e_t:'لا توجد تنزيلات هنا',e_s:'الصق رابطًا في الأعلى لبدء التنزيل.',update:'تحديث yt-dlp',updating:'جارٍ التحديث…',updated:'تم تحديث yt-dlp',u_ok:'أنت على آخر إصدار بالفعل',u_busy:'أوقف التنزيلات أو انتظر انتهاءها قبل التحديث',u_ro:'لا توجد صلاحية للكتابة في مجلد البرنامج',u_err:'تعذّر التحديث — تأكد من اتصال الإنترنت',u_old:'نسخة قديمة — يُنصح بالتحديث',
- s_queued:'في الانتظار',s_fetching:'قراءة الرابط',s_downloading:'جارٍ التنزيل',s_merging:'جارٍ الدمج',s_processing:'جارٍ الإنهاء',s_paused:'متوقف مؤقتًا',s_done:'اكتمل',s_error:'فشل',s_cancelled:'أُلغي',
- item:'العنصر',left:'متبقٍّ',cancel:'إلغاء',retry:'إعادة المحاولة',remove:'إزالة',open:'فتح',reveal:'إظهار في المجلد',log:'السجل',pause:'إيقاف مؤقت',resume:'استئناف من حيث توقف',
- bad_url:'لم يُعثر على رابط صالح.',added:'أُضيف إلى الطابور',dup:'موجود بالفعل في القائمة',no_tools:'لم يُعثر على yt-dlp أو ffmpeg. ضعهما في مجلد bin بجانب البرنامج.',videos:'فيديو',
- on:'مفعّل',off:'متوقف',f_t_all:'كل التنزيلات',f_t_active:'التنزيلات الجارية',f_t_done:'التنزيلات المكتملة',f_t_failed:'الفاشلة والملغاة',
+ar:{app:'سحاب',f_all:'كل التنزيلات',f_active:'قيد التنزيل',f_done:'المكتملة',f_failed:'الفاشلة',speed:'السرعة الإجمالية',settings:'الإعدادات',paste:'لصق',download:'تنزيل',
+ ph:'الصق أي رابط من يوتيوب أو إنستغرام أو فيسبوك أو تيك توك…',adv:'خيارات متقدمة',hint_pl:'هذا رابط قائمة تشغيل، وستُنزَّل القائمة كاملة.',
+ hint_sites:'يتعرّف سحاب إلى الموقع من الرابط تلقائيًا. تعتمد لغات الصوت والترجمة على ما يوفّره الموقع.',more_sites:'أكثر من 1700 موقع',lg_t:'يتطلب هذا الموقع تسجيل الدخول لعرض المحتوى.',lg_s:'سجّل الدخول إلى حسابك في المتصفح، ثم اختر المتصفح أدناه. يقرأ سحاب الجلسة المحفوظة فقط ولا يطّلع على كلمة المرور. قد يتعذّر ذلك مع <bdi>Chrome</bdi> و<bdi>Edge</bdi>، ويُعد <bdi>Firefox</bdi> الخيار الأكثر موثوقية.',lg_use:b=>`استخدام <bdi>${b}</bdi>`,site_web:'موقع آخر',add_it:'إضافة',clear:'مسح المنتهية',lh:'التنزيلات',e_t:'لا توجد تنزيلات',e_s:'الصق رابطًا في الأعلى لبدء التنزيل.',update:'تحديث yt-dlp',updating:'جارٍ التحديث…',updated:'اكتمل تحديث yt-dlp',u_ok:'الإصدار الحالي هو الأحدث',u_busy:'أوقف التنزيلات أو انتظر اكتمالها قبل التحديث',u_ro:'لا توجد صلاحية للكتابة في مجلد البرنامج',u_err:'تعذّر التحديث. تحقّق من الاتصال بالإنترنت',u_old:'إصدار قديم، ويُنصح بتحديثه',
+ s_queued:'في قائمة الانتظار',s_fetching:'جارٍ تحليل الرابط',s_downloading:'قيد التنزيل',s_merging:'جارٍ دمج الملفات',s_processing:'المعالجة النهائية',s_paused:'متوقف مؤقتًا',s_done:'مكتمل',s_error:'فشل التنزيل',s_cancelled:'ملغى',
+ item_n:i=>`العنصر ${i}`,item_of:(i,n)=>`العنصر ${i} من ${n}`,left:x=>`المتبقي ${x}`,cancel:'إلغاء',retry:'إعادة المحاولة',remove:'إزالة من القائمة',open:'فتح',reveal:'إظهار في المجلد',log:'سجل العمليات',pause:'إيقاف مؤقت',resume:'استئناف',
+ bad_url:'لم يُعثر على رابط صالح.',added:'أُضيف إلى قائمة الانتظار',dup:'هذا الرابط موجود في القائمة بالفعل',no_tools:'لم يُعثر على yt-dlp أو ffmpeg. يجب وضعهما في مجلد bin بجوار البرنامج.',
+ n_item:n=>arN(n,'عنصر واحد','عنصران','عناصر','عنصرًا','عنصر'),n_vid:n=>arN(n,'فيديو واحد','فيديوهان','فيديوهات','فيديو','فيديو'),
+ f_t_all:'كل التنزيلات',f_t_active:'قيد التنزيل',f_t_done:'التنزيلات المكتملة',f_t_failed:'التنزيلات الفاشلة والملغاة',
  g_net:'الشبكة والحساب',g_files:'الملفات',g_after:'بعد انتهاء التنزيل',g_win:'النافذة والتأكيد',g_look:'المظهر واللغة',
- d_fmt:'الصيغة',d_pl:'فيديوهات القائمة',d_clip:'القص والتنظيف',d_clean:'التنظيف',d_save:'الحفظ والشبكة',d_reading:'جارٍ قراءة الرابط…',d_selall:'تحديد الكل',d_selnone:'إلغاء التحديد',d_inv:'عكس',
- d_selc:'محدد',d_of:'من',d_prev:'نُزّلت سابقًا',d_start:'ابدأ التنزيل',d_cancel:'إلغاء',d_one:'فيديو واحد',d_vid:'فيديو',d_chap:'فصول ستُضمَّن تلقائيًا',d_est:'الحجم المتوقع',d_err:'تعذّرت قراءة الرابط',d_live:'بث مباشر — قد لا يكتمل',
- q_keep:'إبقاء التطبيق',q_yes:'إغلاق وإلغاء',q_t:n=>`إغلاق النافذة سيُلغي ${n} تنزيل غير مكتمل. (فعّل «التصغير إلى منطقة الإشعارات» من الإعدادات ليستمر التنزيل في الخلفية.)`,
- sd_t:s=>`سيُغلق الجهاز خلال ${s} ثانية`,sd_x:'إلغاء الإغلاق',chaps:n=>`${n} فصول مضمَّنة`,chip_pl:n=>`${n} فيديو مختار`,tag_sub:'ترجمات',tag_sb:'SponsorBlock',tag_clip:'مقطع',
- k_video:'فيديو',k_audio:'صوت MP3',k_mute:'بلا صوت',tr_aren:'عربي+إنجليزي',tr_ar:'عربي',tr_orig:'أصلي',tr_all:'كل اللغات',
+ d_fmt:'الصيغة',d_pl:'فيديوهات القائمة',d_clip:'تحديد الجزء وإزالة المقاطع',d_clean:'إزالة المقاطع',d_save:'الحفظ والشبكة',d_reading:'جارٍ تحليل الرابط…',d_selall:'تحديد الكل',d_selnone:'إلغاء التحديد',d_inv:'عكس التحديد',
+ d_sel:(a,b)=>`المحدد: ${a} من ${b}`,d_prev:'سبق تنزيله',d_start:'بدء التنزيل',d_cancel:'إلغاء',d_chap:n=>arN(n,'فصل واحد يُضمَّن تلقائيًا','فصلان يُضمَّنان تلقائيًا','فصول تُضمَّن تلقائيًا','فصلًا تُضمَّن تلقائيًا','فصل تُضمَّن تلقائيًا'),d_est:'الحجم المتوقع',d_err:'تعذّر تحليل الرابط',d_live:'بث مباشر، وقد لا يكتمل تنزيله',
+ clip_from:'وقت البداية',clip_to:'وقت النهاية',
+ q_keep:'متابعة التنزيل',q_yes:'إغلاق وإلغاء',q_t:n=>`يؤدي إغلاق النافذة إلى إلغاء ${arN(n,'تنزيل واحد غير مكتمل','تنزيلين غير مكتملين','تنزيلات غير مكتملة','تنزيلًا غير مكتمل','تنزيل غير مكتمل')}. لمتابعة التنزيل في الخلفية، فعّل «التصغير إلى منطقة الإشعارات» من الإعدادات.`,
+ sd_t:s=>`سيُوقف تشغيل الجهاز خلال ${arN(s,'ثانية واحدة','ثانيتين','ثوانٍ','ثانية','ثانية')}`,sd_x:'إلغاء إيقاف التشغيل',chaps:n=>arN(n,'فصل واحد مضمّن','فصلان مضمّنان','فصول مضمّنة','فصلًا مضمّنًا','فصل مضمّن'),tag_sub:'الترجمة',tag_sb:'SponsorBlock',tag_clip:'جزء',
+ k_video:'فيديو',k_audio:'صوت MP3',
  f_hist:'السجل',f_t_hist:'سجل التنزيلات',details:'التفاصيل',
- ec_private:'هذا المحتوى خاص، ولا يمكن تنزيله إلا بحساب يملك صلاحية مشاهدته.',ec_removed:'حُذف هذا المحتوى أو لم يعد متاحًا على الموقع.',ec_geo:'هذا المحتوى غير متاح في بلدك.',
- ec_age:'هذا المحتوى مقيّد بالعمر؛ سجّل الدخول في المتصفح بحساب موثَّق، ثم اختر ذلك المتصفح من «الدخول بحساب المتصفح» في الإعدادات.',ec_rate:'رفض الموقع الطلبات مؤقتًا لكثرتها. انتظر بضع دقائق ثم أعد المحاولة.',
- ec_network:'تعذّر الاتصال بالموقع. تحقّق من اتصال الإنترنت ثم أعد المحاولة.',ec_unsupported:'لا يدعم سحاب هذا الرابط، أو لا يحتوي على فيديو قابل للتنزيل.',
- ec_ffmpeg:'اكتمل التنزيل لكن تعذّرت معالجة الملف (الدمج أو التحويل). تأكّد من وجود <bdi>ffmpeg</bdi> في مجلد <bdi>bin</bdi>.',ec_disk:'تعذّرت الكتابة في مجلد الحفظ: المساحة ممتلئة أو لا توجد صلاحية. اختر مجلدًا آخر من الإعدادات.',
- ec_login:'يطلب الموقع تسجيل الدخول، ولم تنجح الجلسة المحفوظة في المتصفح المختار. سجّل الدخول من جديد ثم أعد المحاولة.',ec_unknown:'تعذّر التنزيل لسبب غير معروف. اطّلع على التفاصيل أو السجل لمعرفة السبب.',
- imp_t:'وضع المتصفح',imp_h:'أُعيدت المحاولة بهوية متصفح \u2068Chrome\u2069 بعد أن رفض الموقع الطلب الأول.',
- up_t:v=>`يتوفر إصدار جديد من سحاب: <bdi>${v}</bdi>`,up_dl:'تنزيل',up_later:'لاحقًا',up_ok:v=>`تستخدم أحدث إصدار من سحاب (${v})`,up_err:'تعذّر التحقق من التحديثات — تأكّد من اتصال الإنترنت',
- g_app:'التحديثات',chk_now:'تحقق الآن',checking:'جارٍ التحقق…',
- g_ext:'إضافة المتصفح',ext_s:'تضيف إلى <bdi>Chrome</bdi> و<bdi>Edge</bdi> أمر «تنزيل بسحاب» في قائمة الزر الأيمن وزرًّا في شريط الأدوات، فيصل الرابط إلى سحاب مباشرة. للتثبيت: افتح صفحة الإضافات في المتصفح، وفعّل «وضع المطوّر»، ثم اختر «تحميل إضافة غير مضغوطة» وحدّد هذا المجلد.',ext_btn:'فتح مجلد الإضافة',ext_missing:'لم يُعثر على مجلد الإضافة بجانب البرنامج.',
- car_b:n=>`منشور متعدد الوسائط · ${n}`,car_t:'منشور متعدد',d_items:'عناصر المنشور',d_itm:'عنصر',items_l:'عنصر',
- h_all:'الكل',h_done:'المكتملة',h_failed:'الفاشلة',h_clear:'مسح السجل',h_clear_q:'سيُمسح سجل التنزيلات كله، أما الملفات المنزّلة فتبقى في مكانها. هل تريد المتابعة؟',h_missing:'الملف غير موجود',h_again:'إعادة التنزيل',h_del:'حذف من السجل',
- h_empty_t:'السجل فارغ',h_empty_s:'تظهر هنا التنزيلات المكتملة والفاشلة، حتى بعد إزالتها من القائمة.',h_count:n=>n===1?'عنصر واحد':n===2?'عنصران':n%100>=3&&n%100<=10?`${n} عناصر`:`${n} عنصرًا`,today_at:x=>`اليوم ${x}`,
- q_dl:'ابحث في التنزيلات…',q_hist:'ابحث في السجل…',all_sites:'كل المواقع',no_match:'لا توجد نتائج مطابقة',no_match_s:'جرّب كلمة أخرى أو ألغِ تصفية الموقع.',
+ ec_private:'هذا المحتوى خاص، ولا يمكن تنزيله إلا بحساب مصرّح له بمشاهدته.',ec_removed:'حُذف هذا المحتوى أو لم يعد متاحًا على الموقع.',ec_geo:'هذا المحتوى غير متاح في بلدك أو من شبكتك الحالية.',
+ ec_age:'هذا المحتوى مقيّد بالعمر. سجّل الدخول في المتصفح بحساب موثَّق، ثم اختر المتصفح من «تسجيل الدخول عبر المتصفح» في الإعدادات.',ec_rate:'رفض الموقع الطلبات مؤقتًا بسبب كثرتها. انتظر بضع دقائق، ثم أعد المحاولة.',
+ ec_network:'تعذّر الاتصال بالموقع. تحقّق من الاتصال بالإنترنت، ثم أعد المحاولة.',ec_unsupported:'هذا الرابط غير مدعوم، أو لا يحتوي على فيديو قابل للتنزيل.',
+ ec_ffmpeg:'اكتمل التنزيل، ولكن تعذّرت معالجة الملف (الدمج أو التحويل). تأكّد من وجود <bdi>ffmpeg</bdi> في مجلد <bdi>bin</bdi>.',ec_disk:'تعذّرت الكتابة في مجلد الحفظ بسبب امتلاء القرص أو عدم توفر الصلاحية. اختر مجلدًا آخر من الإعدادات.',
+ ec_login:'يتطلب الموقع تسجيل الدخول، ولم تنجح الجلسة المحفوظة في المتصفح المختار. سجّل الدخول من جديد، ثم أعد المحاولة.',ec_unknown:'تعذّر التنزيل لسبب غير معروف. راجع التفاصيل أو سجل العمليات.',
+ imp_t:'محاكاة المتصفح',imp_h:'أُعيدت المحاولة بمحاكاة متصفح \u2068Chrome\u2069 بعد أن رفض الموقع الطلب الأول.',
+ up_t:v=>`يتوفر إصدار جديد من سحاب: <bdi>${v}</bdi>`,up_dl:'تنزيل',up_later:'لاحقًا',up_ok:v=>`إصدار سحاب الحالي هو الأحدث (${v})`,up_err:'تعذّر التحقق من التحديثات. تحقّق من الاتصال بالإنترنت',
+ g_app:'التحديثات',chk_now:'التحقق الآن',checking:'جارٍ التحقق…',
+ g_ext:'إضافة المتصفح',ext_s:'تضيف إلى <bdi>Chrome</bdi> و<bdi>Edge</bdi> أمر «التنزيل عبر سحاب» في قائمة زر الفأرة الأيمن وزرًّا في شريط الأدوات، لإرسال الرابط إلى سحاب مباشرةً. للتثبيت: افتح صفحة الإضافات في المتصفح، وفعّل «وضع المطوّر»، ثم اختر «تحميل إضافة غير مضغوطة» (<bdi>Load unpacked</bdi>) وحدّد هذا المجلد.',ext_btn:'فتح مجلد الإضافة',ext_missing:'لم يُعثر على مجلد الإضافة بجوار البرنامج.',
+ car_b:c=>`منشور متعدد العناصر · ${c}`,car_t:'منشور متعدد العناصر',d_items:'عناصر المنشور',
+ h_all:'الكل',h_done:'المكتملة',h_failed:'الفاشلة',h_clear:'مسح السجل',h_clear_q:'سيُمسح سجل التنزيلات بالكامل، وستبقى الملفات المنزّلة في مكانها. هل تريد المتابعة؟',h_missing:'الملف غير موجود',h_again:'إعادة التنزيل',h_del:'حذف من السجل',
+ h_empty_t:'السجل فارغ',h_empty_s:'تظهر هنا التنزيلات المكتملة والفاشلة، حتى بعد إزالتها من القائمة.',today_at:x=>`اليوم ${x}`,
+ q_dl:'البحث في التنزيلات…',q_hist:'البحث في السجل…',all_sites:'كل المواقع',no_match:'لا توجد نتائج مطابقة',no_match_s:'جرّب كلمة أخرى أو ألغِ تصفية الموقع.',
  drop_t:'أفلت الرابط هنا',drop_s:'تُقبل الروابط والنصوص التي تحتوي على روابط.',
- sch:'جدولة',sch_today:'اليوم',sch_tom:'غدًا',sch_today_l:'اليوم',sch_tom_l:'غدًا',sch_sum:(tm,d)=>`سيبدأ في ${tm} ${d}`,sch_past:'هذا الوقت مضى اليوم — اختر «غدًا» أو وقتًا لاحقًا.',sch_go:'جدولة',sch_added:(tm,d)=>`جُدول التنزيل: يبدأ في ${tm} ${d}`,
- sch_help:'يجب أن يبقى الجهاز مستيقظًا وسحاب مفتوحًا (أو في شريط المهام) في الموعد.',s_scheduled:'مجدول',start_now:'ابدأ الآن',resch:'تغيير الموعد',resch_save:'حفظ الموعد',resch_x:'إلغاء',resch_ok:(tm,d)=>`تغيّر الموعد: يبدأ في ${tm} ${d}`,
- tl_h:'المواقع',tl_s:'اختر موقعًا لفتحه في المتصفح، ثم انسخ رابط الفيديو وسيلتقطه سحاب تلقائيًا.',tl_more:'أي موقع آخر',
+ sch:'جدولة',sch_today:'اليوم',sch_tom:'غدًا',sch_today_l:'اليوم',sch_tom_l:'غدًا',sch_sum:(tm,d)=>`يبدأ ${d} الساعة ${tm}`,sch_past:'انقضى هذا الوقت اليوم. اختر «غدًا» أو وقتًا لاحقًا.',sch_go:'جدولة',sch_added:(tm,d)=>`جُدول التنزيل: يبدأ ${d} الساعة ${tm}`,
+ sch_help:'يجب أن يكون الجهاز قيد التشغيل، وأن يكون سحاب مفتوحًا أو مصغّرًا في منطقة الإشعارات عند حلول الموعد.',s_scheduled:'مجدول',start_now:'البدء الآن',resch:'تغيير الموعد',resch_save:'حفظ الموعد',resch_x:'إلغاء',resch_ok:(tm,d)=>`تغيّر الموعد: يبدأ ${d} الساعة ${tm}`,
+ tl_h:'المواقع',tl_s:'اختر موقعًا لفتحه في المتصفح، ثم انسخ رابط الفيديو، وسيتعرّف إليه سحاب تلقائيًا.',tl_more:'موقع آخر',
  k_t:'اختصارات لوحة المفاتيح',k_open:'اختصارات لوحة المفاتيح (?)',q_back:'تراجع',ask_cancel:'هل تريد إلغاء هذا التنزيل؟ يمكنك إعادة المحاولة لاحقًا.',ask_cancel_y:'إلغاء التنزيل',
- w_t:'مرحبًا بك في سحاب',w_s:'ثلاث خطوات سريعة، ثم تبدأ التنزيل.',w1:'اللغة والمظهر',w2:'مجلد الحفظ',w2_s:'تُحفظ التنزيلات في هذا المجلد، ويمكنك تغييره لاحقًا من الإعدادات.',w3:'إضافة المتصفح (اختيارية)',
- w3_s:'تضيف أمر «تنزيل بسحاب» إلى قائمة الزر الأيمن في <bdi>Chrome</bdi> و<bdi>Edge</bdi>. افتح مجلدها، ثم ثبّتها من صفحة الإضافات بعد تفعيل «وضع المطوّر».',w_go:'ابدأ',
- k_g1:'عام',k_g2:'على بطاقة تنزيل محددة (تنقّل بينها بـ <bdi>Tab</bdi>)',kb_paste:'لصق الرابط المنسوخ في مربع الروابط (خارج حقول الكتابة)',kb_box:'الانتقال إلى مربع الروابط',kb_find:'البحث في التنزيلات أو في السجل',kb_set:'فتح الإعدادات',
- kb_esc:'إغلاق النافذة أو اللوحة المفتوحة',kb_help:'عرض قائمة الاختصارات هذه',kb_space:'إيقاف مؤقت أو استئناف',kb_del:'إزالة التنزيل المنتهي، أو إلغاء الجاري بعد التأكيد',kb_enter:'فتح الملف المنزّل',kb_r:'إعادة محاولة التنزيل الفاشل',kb_arrows:'الانتقال بين البطاقات',
+ w_t:'مرحبًا بك في سحاب',w_s:'أكمل ثلاث خطوات سريعة لبدء الاستخدام.',w1:'اللغة والمظهر',w2:'مجلد الحفظ',w2_s:'تُحفظ التنزيلات في هذا المجلد، ويمكن تغييره لاحقًا من الإعدادات.',w3:'إضافة المتصفح (اختيارية)',
+ w3_s:'تضيف أمر «التنزيل عبر سحاب» إلى قائمة زر الفأرة الأيمن في <bdi>Chrome</bdi> و<bdi>Edge</bdi>. افتح مجلد الإضافة، ثم ثبّتها من صفحة الإضافات بعد تفعيل «وضع المطوّر».',w_go:'بدء الاستخدام',
+ k_g1:'عام',k_g2:'على بطاقة التنزيل المحددة (استخدم <bdi>Tab</bdi> للتنقل بين البطاقات)',kb_paste:'لصق الرابط المنسوخ في مربع الروابط (خارج حقول الكتابة)',kb_box:'الانتقال إلى مربع الروابط',kb_find:'البحث في التنزيلات أو في السجل',kb_set:'فتح الإعدادات',
+ kb_esc:'إغلاق النافذة أو اللوحة المفتوحة',kb_help:'عرض قائمة الاختصارات',kb_space:'إيقاف مؤقت أو استئناف',kb_del:'إزالة التنزيل المنتهي، أو إلغاء التنزيل غير المكتمل بعد التأكيد',kb_enter:'فتح الملف المنزّل',kb_r:'إعادة محاولة التنزيل الفاشل',kb_arrows:'الانتقال بين البطاقات',
  ext_opened:'فُتح مجلد الإضافة'},
-en:{app:'Sahab',f_all:'All downloads',f_active:'Active',f_done:'Completed',f_failed:'Failed',speed:'Total speed',settings:'Settings',paste:'Paste',download:'Download',
- ph:'Paste any link — YouTube, Instagram, Facebook, TikTok…',adv:'Advanced — playlists, clips, skip downloaded',hint_pl:'Playlist link detected — the whole playlist will be downloaded.',
- hint_sites:'Sahab recognises the site from the link and only shows audio tracks and subtitles where the site supports them.',more_sites:'1,700+ sites',lg_t:'This site asks you to sign in to view this content.',lg_s:'Sign in to your account in the browser, then pick that browser below so Sahab reads the saved session only — it never sees your password. Chrome and Edge may fail; Firefox is more reliable.',lg_use:b=>`Use ${b}`,site_web:'Other site',add_it:'Add',clear:'Clear finished',lh:'Downloads',e_t:'Nothing here yet',e_s:'Paste a link above to start downloading.',update:'Update yt-dlp',updating:'Updating…',updated:'yt-dlp updated',u_ok:'Already on the latest version',u_busy:'Stop or finish your downloads before updating',u_ro:'No write permission to the app folder',u_err:'Update failed - check your internet connection',u_old:'Old version - updating is recommended',
- s_queued:'Queued',s_fetching:'Reading link',s_downloading:'Downloading',s_merging:'Merging',s_processing:'Finalizing',s_paused:'Paused',s_done:'Completed',s_error:'Failed',s_cancelled:'Cancelled',
- item:'Item',left:'left',cancel:'Cancel',retry:'Retry',remove:'Remove',open:'Open',reveal:'Show in folder',log:'Log',pause:'Pause',resume:'Resume where it stopped',
- bad_url:'No valid link found.',added:'Added to queue',dup:'Already in the list',no_tools:'yt-dlp or ffmpeg was not found. Put them in the "bin" folder next to the app.',videos:'videos',
- on:'On',off:'Off',f_t_all:'All downloads',f_t_active:'Active downloads',f_t_done:'Completed downloads',f_t_failed:'Failed & cancelled',
+en:{app:'Sahab',f_all:'All downloads',f_active:'Downloading',f_done:'Completed',f_failed:'Failed',speed:'Total speed',settings:'Settings',paste:'Paste',download:'Download',
+ ph:'Paste any link from YouTube, Instagram, Facebook, TikTok…',adv:'Advanced',hint_pl:'This is a playlist link. The whole playlist will be downloaded.',
+ hint_sites:'Sahab recognises the site from the link. Audio languages and subtitles depend on what the site provides.',more_sites:'1,700+ sites',lg_t:'This site requires you to sign in to view the content.',lg_s:'Sign in to your account in the browser, then choose that browser below. Sahab reads the saved session only and never sees your password. This may fail with Chrome and Edge; Firefox is the most reliable choice.',lg_use:b=>`Use ${b}`,site_web:'Other site',add_it:'Add',clear:'Clear finished',lh:'Downloads',e_t:'No downloads',e_s:'Paste a link above to start downloading.',update:'Update yt-dlp',updating:'Updating…',updated:'yt-dlp updated',u_ok:'You have the latest version',u_busy:'Stop your downloads or wait for them to finish before updating',u_ro:'No write permission to the app folder',u_err:'Update failed. Check your internet connection',u_old:'Old version, updating is recommended',
+ s_queued:'Queued',s_fetching:'Analyzing link',s_downloading:'Downloading',s_merging:'Merging files',s_processing:'Final processing',s_paused:'Paused',s_done:'Completed',s_error:'Failed',s_cancelled:'Cancelled',
+ item_n:i=>`Item ${i}`,item_of:(i,n)=>`Item ${i} of ${n}`,left:x=>`${x} left`,cancel:'Cancel',retry:'Retry',remove:'Remove from list',open:'Open',reveal:'Show in folder',log:'Activity log',pause:'Pause',resume:'Resume',
+ bad_url:'No valid link found.',added:'Added to queue',dup:'This link is already in the list',no_tools:'yt-dlp or ffmpeg was not found. They must be in the "bin" folder next to the app.',
+ n_item:n=>enN(n,'item'),n_vid:n=>enN(n,'video'),
+ f_t_all:'All downloads',f_t_active:'Downloading',f_t_done:'Completed downloads',f_t_failed:'Failed & cancelled downloads',
  g_net:'Network & account',g_files:'Files',g_after:'When downloads finish',g_win:'Window & confirmation',g_look:'Appearance & language',
- d_fmt:'Format',d_pl:'Playlist videos',d_clip:'Clip & clean',d_clean:'Clean-up',d_save:'Saving & network',d_reading:'Reading the link…',d_selall:'Select all',d_selnone:'Select none',d_inv:'Invert',
- d_selc:'selected',d_of:'of',d_prev:'Downloaded before',d_start:'Start download',d_cancel:'Cancel',d_one:'1 video',d_vid:'videos',d_chap:'chapters will be embedded automatically',d_est:'Estimated size',d_err:'Could not read the link',d_live:'Live stream — may not finish',
- q_keep:'Keep app open',q_yes:'Close & cancel',q_t:n=>`Closing the window will cancel ${n} unfinished download(s). (Turn on "Minimize to tray" in Settings to keep downloading in the background.)`,
- sd_t:s=>`The PC will shut down in ${s} s`,sd_x:'Cancel shutdown',chaps:n=>`${n} chapters embedded`,chip_pl:n=>`${n} videos selected`,tag_sub:'Subtitles',tag_sb:'SponsorBlock',tag_clip:'Clip',
- k_video:'Video',k_audio:'Audio MP3',k_mute:'No audio',tr_aren:'Arabic+English',tr_ar:'Arabic',tr_orig:'Original',tr_all:'All languages',
+ d_fmt:'Format',d_pl:'Playlist videos',d_clip:'Part & segment removal',d_clean:'Segment removal',d_save:'Saving & network',d_reading:'Analyzing the link…',d_selall:'Select all',d_selnone:'Select none',d_inv:'Invert selection',
+ d_sel:(a,b)=>`${a} of ${b} selected`,d_prev:'Downloaded before',d_start:'Start download',d_cancel:'Cancel',d_chap:n=>`${enN(n,'chapter')} embedded automatically`,d_est:'Estimated size',d_err:'Could not analyze the link',d_live:'Live stream, may not finish',
+ clip_from:'Start time',clip_to:'End time',
+ q_keep:'Continue downloading',q_yes:'Close & cancel',q_t:n=>`Closing the window will cancel ${enN(n,'unfinished download')}. To keep downloading in the background, turn on “Minimize to tray” in Settings.`,
+ sd_t:s=>`The PC will shut down in ${enN(s,'second')}`,sd_x:'Cancel shutdown',chaps:n=>`${enN(n,'chapter')} embedded`,tag_sub:'Subtitles',tag_sb:'SponsorBlock',tag_clip:'Part',
+ k_video:'Video',k_audio:'Audio MP3',
  f_hist:'History',f_t_hist:'Download history',details:'Details',
- ec_private:'This content is private — only an account allowed to view it can download it.',ec_removed:'This content was removed or is no longer available on the site.',ec_geo:'This content is not available in your country.',
- ec_age:'This content is age-restricted. Sign in with a verified account in your browser, then pick that browser under “Sign in with a browser” in Settings.',ec_rate:'The site is temporarily refusing requests (too many). Wait a few minutes, then retry.',
+ ec_private:'This content is private. Only an account allowed to view it can download it.',ec_removed:'This content was removed or is no longer available on the site.',ec_geo:'This content is not available in your country or from your current network.',
+ ec_age:'This content is age-restricted. Sign in with a verified account in your browser, then choose that browser under “Sign in with a browser” in Settings.',ec_rate:'The site is temporarily refusing requests because there were too many. Wait a few minutes, then retry.',
  ec_network:'Could not reach the site. Check your internet connection, then retry.',ec_unsupported:'This link is not supported, or it has no downloadable video.',
- ec_ffmpeg:'The download finished but processing failed (merge or convert). Make sure ffmpeg is in the bin folder.',ec_disk:'Could not write to the save folder: the disk is full or access is denied. Pick another folder in Settings.',
- ec_login:'The site asks you to sign in, and the saved browser session did not work. Sign in again, then retry.',ec_unknown:'The download failed for an unknown reason. Check the details or the log.',
- imp_t:'Browser mode',imp_h:'Retried as a Chrome browser after the site refused the first request.',
- up_t:v=>`A new version of Sahab is available: ${v}`,up_dl:'Download',up_later:'Later',up_ok:v=>`You have the latest Sahab (${v})`,up_err:'Could not check for updates — check your internet connection',
+ ec_ffmpeg:'The download finished, but the file could not be processed (merge or convert). Make sure ffmpeg is in the bin folder.',ec_disk:'Could not write to the save folder: the disk is full or access is denied. Choose another folder in Settings.',
+ ec_login:'The site requires you to sign in, and the saved session of the chosen browser did not work. Sign in again, then retry.',ec_unknown:'The download failed for an unknown reason. Check the details or the activity log.',
+ imp_t:'Browser emulation',imp_h:'Retried while emulating Chrome after the site refused the first request.',
+ up_t:v=>`A new version of Sahab is available: ${v}`,up_dl:'Download',up_later:'Later',up_ok:v=>`You have the latest version of Sahab (${v})`,up_err:'Could not check for updates. Check your internet connection',
  g_app:'Updates',chk_now:'Check now',checking:'Checking…',
  g_ext:'Browser extension',ext_s:'Adds “Download with Sahab” to the right-click menu and a toolbar button in Chrome and Edge, sending the link straight to Sahab. To install: open the browser’s Extensions page, turn on “Developer mode”, choose “Load unpacked” and select this folder.',ext_btn:'Open extension folder',ext_missing:'The extension folder was not found next to the app.',
- car_b:n=>`Multi-item post · ${n}`,car_t:'Multi-item post',d_items:'Post items',d_itm:'items',items_l:'items',
+ car_b:c=>`Multi-item post · ${c}`,car_t:'Multi-item post',d_items:'Post items',
  h_all:'All',h_done:'Completed',h_failed:'Failed',h_clear:'Clear history',h_clear_q:'The whole download history will be cleared. Downloaded files stay where they are. Continue?',h_missing:'File not found',h_again:'Download again',h_del:'Remove from history',
- h_empty_t:'History is empty',h_empty_s:'Finished and failed downloads appear here, even after you remove them from the list.',h_count:n=>`${n} items`,today_at:x=>`Today ${x}`,
+ h_empty_t:'History is empty',h_empty_s:'Completed and failed downloads appear here, even after you remove them from the list.',today_at:x=>`Today ${x}`,
  q_dl:'Search downloads…',q_hist:'Search history…',all_sites:'All sites',no_match:'No matching results',no_match_s:'Try another word or clear the site filter.',
  drop_t:'Drop the link here',drop_s:'Links, or any text that contains links.',
- sch:'Schedule',sch_today:'Today',sch_tom:'Tomorrow',sch_today_l:'today',sch_tom_l:'tomorrow',sch_sum:(tm,d)=>`Starts at ${tm} ${d}`,sch_past:'That time has already passed today — pick “Tomorrow” or a later time.',sch_go:'Schedule',sch_added:(tm,d)=>`Scheduled: starts at ${tm} ${d}`,
- sch_help:'The PC must stay awake and Sahab open (or in the tray) at that time.',s_scheduled:'Scheduled',start_now:'Start now',resch:'Change time',resch_save:'Save time',resch_x:'Cancel',resch_ok:(tm,d)=>`Rescheduled: starts at ${tm} ${d}`,
- tl_h:'Sites',tl_s:'Pick a site to open it in your browser, then copy a video link — Sahab picks it up automatically.',tl_more:'Any other site',
+ sch:'Schedule',sch_today:'Today',sch_tom:'Tomorrow',sch_today_l:'today',sch_tom_l:'tomorrow',sch_sum:(tm,d)=>`Starts at ${tm} ${d}`,sch_past:'That time has already passed today. Choose “Tomorrow” or a later time.',sch_go:'Schedule',sch_added:(tm,d)=>`Scheduled: starts at ${tm} ${d}`,
+ sch_help:'The PC must be on, and Sahab open or in the tray, at that time.',s_scheduled:'Scheduled',start_now:'Start now',resch:'Change time',resch_save:'Save time',resch_x:'Cancel',resch_ok:(tm,d)=>`Rescheduled: starts at ${tm} ${d}`,
+ tl_h:'Sites',tl_s:'Choose a site to open it in your browser, then copy a video link. Sahab recognises it automatically.',tl_more:'Other site',
  k_t:'Keyboard shortcuts',k_open:'Keyboard shortcuts (?)',q_back:'Go back',ask_cancel:'Cancel this download? You can retry it later.',ask_cancel_y:'Cancel download',
- w_t:'Welcome to Sahab',w_s:'Three quick steps and you are ready to download.',w1:'Language & appearance',w2:'Download folder',w2_s:'Downloads are saved in this folder. You can change it later in Settings.',w3:'Browser extension (optional)',
- w3_s:'Adds “Download with Sahab” to the right-click menu in Chrome and Edge. Open its folder, then install it from the Extensions page with “Developer mode” on.',w_go:'Start',
- k_g1:'General',k_g2:'On a focused download card (move between them with Tab)',kb_paste:'Paste the copied link into the link box (outside text fields)',kb_box:'Focus the link box',kb_find:'Search downloads or history',kb_set:'Open Settings',
- kb_esc:'Close the open dialog or panel',kb_help:'Show this shortcuts list',kb_space:'Pause or resume',kb_del:'Remove a finished download, or cancel an active one (asks first)',kb_enter:'Open the downloaded file',kb_r:'Retry a failed download',kb_arrows:'Move between cards',
+ w_t:'Welcome to Sahab',w_s:'Complete three quick steps to get started.',w1:'Language & appearance',w2:'Save folder',w2_s:'Downloads are saved in this folder. You can change it later in Settings.',w3:'Browser extension (optional)',
+ w3_s:'Adds “Download with Sahab” to the right-click menu in Chrome and Edge. Open its folder, then install it from the Extensions page with “Developer mode” on.',w_go:'Get started',
+ k_g1:'General',k_g2:'On the selected download card (use Tab to move between cards)',kb_paste:'Paste the copied link into the link box (outside text fields)',kb_box:'Go to the link box',kb_find:'Search downloads or history',kb_set:'Open Settings',
+ kb_esc:'Close the open dialog or panel',kb_help:'Show the shortcuts list',kb_space:'Pause or resume',kb_del:'Remove a finished download, or cancel an unfinished one after confirming',kb_enter:'Open the downloaded file',kb_r:'Retry a failed download',kb_arrows:'Move between cards',
  ext_opened:'Extension folder opened'}};
 let lang='en',sysLang='en';
 const t=(k,...a)=>{const v=(L[lang]&&L[lang][k])??L.en[k]??k;return typeof v==='function'?v(...a):v};
@@ -194,61 +200,118 @@ const schBadge=j=>t('s_scheduled')+' · '+LTR(hm(j.at))+(dayK(j.at)?' '+dayL(j.a
 
 
 /* ================= option definitions ================= */
-const SBN={sponsor:X('الرعاية','Sponsor'),selfpromo:X('الترويج الذاتي','Self-promo'),intro:X('المقدمة','Intro'),outro:X('الخاتمة','Outro'),interaction:X('تذكير بالاشتراك','Subscribe reminder')};
-const QH={2160:X('4K — أعلى جودة وأكبر حجم.','4K — highest quality, biggest file.'),1440:X('2K — أوضح من Full HD بحجم أكبر.','2K — sharper than Full HD, larger file.'),1080:X('Full HD — التوازن الأنسب لمعظم الشاشات.','Full HD — the best balance for most screens.'),720:X('HD — حجم أقل، مناسب للهاتف.','HD — smaller, good for phones.'),480:X('جودة متوسطة بحجم صغير.','Medium quality, small file.'),360:X('أقل حجم — واضح على شاشة صغيرة فقط.','Smallest — only clear on small screens.')};
-const TPLS={title:X('العنوان','Title'),chan:X('القناة - العنوان','Channel - Title'),date:X('التاريخ - العنوان','Date - Title')};
+const SBN={sponsor:X('الرعاية','Sponsor'),selfpromo:X('الترويج الذاتي','Self-promotion'),intro:X('المقدمة','Intro'),outro:X('الخاتمة','Outro'),interaction:X('التذكير بالاشتراك','Subscribe reminder')};
 const SAMPLE={title:'Hermes Agent - Full Tutorial.mp4',chan:'Metics Media - Hermes Agent - Full Tutorial.mp4',date:'20261120 - Hermes Agent - Full Tutorial.mp4'};
+const smp=k=>`<bdi>${SAMPLE[k]}</bdi>`;
+/* type: kd = two-segment type switch, dd = dropdown (ch: value, label, description, badge; h: note on top of the menu; row: description on the same line) */
 const D={
- kind:{t:X('نوع التنزيل','Download type'),type:'seg',ch:[['video',X('فيديو + صوت','Video + audio')],['audio',X('صوت فقط','Audio only')],['mute',X('فيديو بلا صوت','Video, no audio')]],
-  h:{video:X('الملف الكامل بالصورة والصوت.','The full file with picture and sound.'),audio:X('يستخرج الصوت وحده (MP3) — أصغر حجمًا بكثير.','Extracts audio only (MP3) — much smaller.'),mute:X('الصورة فقط بلا صوت.','Picture only, no sound.')}},
- tracks:{t:X('مسارات الصوت','Audio tracks'),type:'seg',span:1,ch:[['aren',X('عربي + إنجليزي','Arabic + English')],['ar',X('عربي فقط','Arabic only')],['orig',X('الأصلي فقط','Original only')],['all',X('كل اللغات','All languages')]],
-  h:{aren:X('مساران في الملف: عربي وإنجليزي. إن وُجد أحدهما فقط يأخذه دون تكرار.','Two tracks in the file: Arabic and English. If only one exists it is used, no duplicates.'),ar:X('مسار عربي واحد، وإن لم يوجد فالصوت الأصلي.','One Arabic track; if none, the original audio.'),orig:X('الصوت الأصلي للفيديو فقط — الأصغر حجمًا.','The video’s original audio only — smallest.'),all:X('كل لغات الدبلجة المتاحة — يزيد الحجم مع كل لغة.','Every dubbed language available — size grows with each one.')}},
- quality:{t:X('أعلى جودة','Max quality'),type:'sel',ch:['2160','1440','1080','720','480','360'].map(q=>[q,q+'p']),hf:v=>S(QH[v])},
- subs:{t:X('الترجمات','Subtitles'),type:'tog',h:{true:X('تُنزَّل الترجمات العربية والإنجليزية وتُدمج في الملف.','Arabic and English subtitles are downloaded and embedded.'),false:X('بدون ترجمات.','No subtitles.')}},
- plall:{t:X('تنزيل القائمة كاملة','Download whole playlist'),type:'tog',h:{true:X('رابط القائمة ينزّل كل فيديوهاتها (يُفعَّل تلقائيًا عند لصق رابط قائمة).','A playlist link downloads all its videos (turns on automatically for playlist links).'),false:X('ينزّل الفيديو المذكور في الرابط فقط.','Downloads only the video in the link.')}},
- range:{t:X('نطاق الفيديوهات','Video range'),type:'inp',ph:'1-5, 8, 10-12',hf:(v)=>v.trim()?S(X('سيُنزَّل المحدد فقط: ','Only these: '))+v:S(X('فارغ = كل القائمة. مثال: 1-5, 8, 10-12','Empty = whole list. Example: 1-5, 8, 10-12'))},
- rev:{t:X('البدء من الأحدث','Start from newest'),type:'tog',h:{true:X('يبدأ من آخر فيديو في القائمة.','Starts from the last video in the list.'),false:X('يبدأ من الفيديو الأول.','Starts from the first video.')}},
- arch:{t:X('تخطي ما نُزّل سابقًا','Skip already downloaded'),type:'tog',h:{true:X('يحفظ سجلًا بما نُزّل ويتخطاه مستقبلًا — لا استهلاك إنترنت مكرر.','Keeps a record and skips it next time — no repeated data use.'),false:X('يعيد تنزيل كل شيء.','Downloads everything again.')}},
- sb:{t:X('إزالة المقاطع المزعجة (SponsorBlock)','Remove annoying segments (SponsorBlock)'),type:'multi',span:1,ch:Object.entries(SBN),
-  hf:v=>v.length?S(X('تُقصّ نهائيًا: ','Permanently cut: '))+v.map(x=>S(SBN[x])).join(lang==='ar'?'، ':', ')+S(X('. بحسب علامات المجتمع؛ قد لا توجد في الفيديوهات الجديدة.','. Based on community marks; new videos may have none.')):S(X('متوقف — الفيديو كما هو.','Off — the video is untouched.'))},
- clip:{t:X('تنزيل مقطع فقط','Download a clip only'),type:'clip',hf:o=>{const c=clipLen(o);return c?S(X('سيُنزَّل مقطع مدته ','Only a clip of '))+fmtT(c)+S(X(' فقط — يوفّر إنترنتًا.',' will be downloaded — saves data.')):S(X('من وقت إلى وقت. فارغ = الفيديو كاملًا.','From time to time. Empty = the whole video.'))}},
- tpl:{t:X('قالب اسم الملف','File name template'),type:'sel',ch:Object.entries(TPLS),hf:v=>S(X('مثال: ','Example: '))+SAMPLE[v]},
- rate:{t:X('حد السرعة','Speed limit'),type:'seg',ch:[['0',X('بلا حد','No limit')],['1','1 MB/s'],['3','3 MB/s'],['10','10 MB/s']],h:{0:X('أقصى سرعة متاحة.','Full available speed.'),1:X('بطيء — يترك الإنترنت لغيره تقريبًا.','Slow — leaves the connection to others.'),3:X('متوسط — يسمح بالتصفح والمكالمات بجانبه.','Medium — browsing and calls still work.'),10:X('سريع مع هامش بسيط.','Fast with a little headroom.')}},
- retry:{t:X('إعادة المحاولة عند الانقطاع','Retry on disconnect'),type:'seg',ch:[['3',X('3 مرات','3 times')],['10',X('10 مرات','10 times')],['inf',X('بلا نهاية','Forever')]],h:{3:X('يستسلم سريعًا.','Gives up quickly.'),10:X('يكفي غالبًا (الافتراضي).','Enough most of the time (default).'),inf:X('يحاول حتى يعود الاتصال — للشبكات غير المستقرة.','Keeps trying until the connection returns — for unstable networks.')}},
- cookies:{t:X('الدخول بحساب المتصفح','Sign in with a browser'),type:'seg',ch:[['none',X('بدون','None')],['edge','Edge'],['chrome','Chrome'],['firefox','Firefox']],h:{none:X('بدون ربط بحساب.','No account link.'),edge:X('يقرأ كوكيز Edge محليًا للفيديوهات المقيّدة أو لأعضاء القناة.','Reads Edge cookies locally for restricted or members-only videos.'),chrome:X('نفس الفكرة بكوكيز Chrome (قد يفشل والمتصفح مفتوح).','Same idea with Chrome cookies (may fail while Chrome is open).'),firefox:X('نفس الفكرة بكوكيز Firefox — الأكثر ثباتًا.','Same idea with Firefox cookies — the most reliable.')}},
- folder:{t:X('مكان الحفظ','Save to'),type:'folder'},
- after:{t:X('بعد انتهاء التنزيل','After downloading'),type:'multi',ch:[['toast',X('إشعار ويندوز','Windows notification')],['sound',X('صوت تنبيه','Alert sound')],['open',X('فتح المجلد','Open folder')],['off',X('إغلاق الجهاز','Shut down PC')]],
-  hf:v=>{const p=[];if(v.includes('toast'))p.push(S(X('إشعار على سطح المكتب','Desktop notification')));if(v.includes('sound'))p.push(S(X('نغمة قصيرة','Short beep')));if(v.includes('open'))p.push(S(X('يفتح المجلد على الملف','Opens the folder at the file')));if(v.includes('off'))p.push(S(X('⚠ يغلق الحاسوب بعد آخر تنزيل بمهلة 60 ثانية للإلغاء','⚠ Shuts the PC down after the last download, 60 s to cancel')));return p.length?p.join(' · '):S(X('لا إجراء.','No action.'))}},
- confirm:{t:X('نافذة تأكيد قبل البدء','Confirm window before starting'),type:'tog',h:{true:X('تظهر نافذة تراجع فيها كل شيء (العنوان، الحجم المتوقع، فيديوهات القائمة) قبل التنزيل.','A window lets you review everything (title, estimated size, playlist videos) first.'),false:X('يبدأ التنزيل مباشرة بإعداداتك.','Starts right away with your settings.')}},
- tray:{t:X('التصغير إلى منطقة الإشعارات','Minimize to tray'),type:'tog',h:{true:X('إغلاق النافذة يخفيها وتبقى التنزيلات جارية. تخرج من أيقونة الإشعارات.','Closing the window hides it and downloads continue. Exit from the tray icon.'),false:X('إغلاق النافذة يلغي التنزيلات الجارية.','Closing the window cancels running downloads.')}},
- parallel:{t:X('التنزيلات المتزامنة','Simultaneous downloads'),type:'seg',ch:[['1','1'],['2','2'],['3','3'],['4','4']],h:{1:X('واحد تلو الآخر.','One after another.'),2:X('اثنان معًا.','Two at a time.'),3:X('ثلاثة معًا.','Three at a time.'),4:X('أربعة معًا.','Four at a time.')}},
- upd_check:{t:X('التحقق من الإصدارات الجديدة','Check for new versions'),type:'tog',h:{true:X('يتصل بـ \u2068GitHub\u2069 مرة يوميًا على الأكثر، بضعة كيلوبايتات، ويُظهر شريطًا أعلى النافذة عند صدور إصدار جديد.','Contacts GitHub at most once a day (a few kilobytes) and shows a bar at the top when a new version is out.'),false:X('لا يتحقق سحاب من تلقاء نفسه؛ استخدم «تحقق الآن» متى شئت.','Sahab never checks by itself; use “Check now” whenever you like.')}},
- theme:{t:X('المظهر','Appearance'),type:'seg',ch:[['system',X('النظام','System')],['light',X('فاتح','Light')],['dark',X('داكن','Dark')]],h:{system:X('يتبع ويندوز.','Follows Windows.'),light:X('مظهر فاتح.','Light theme.'),dark:X('مظهر داكن.','Dark theme.')}},
- lang:{t:X('اللغة','Language'),type:'seg',ch:[['auto',X('تلقائي','Auto')],['ar','العربية'],['en','English']],h:{auto:X('حسب لغة ويندوز.','Follows the Windows language.'),ar:X('واجهة عربية (من اليمين لليسار).','Arabic interface (right-to-left).'),en:X('English interface.','English interface.')}}
+ kind:{t:X('نوع التنزيل','Type'),type:'kd',ch:[['video',X('فيديو','Video'),X('صورة وصوت في ملف MP4','Picture and sound in an MP4 file'),'MP4','vid2'],['audio',X('صوت','Audio'),X('الصوت وحده في ملف MP3','Sound only, in an MP3 file'),'MP3','snd']]},
+ quality:{t:X('الجودة','Quality'),type:'dd',row:1,h:X('حتى الدقة المختارة، حسب المتاح في الفيديو','Up to the selected resolution, if the video has it'),
+  ch:[['2160','2160p',X('أكبر حجم','Largest file'),'4K'],['1440','1440p','','2K'],['1080','1080p',X('لمعظم الشاشات','Most screens'),'Full HD'],['720','720p',X('للهاتف','Phones'),'HD'],['480','480p','',''],['360','360p',X('أصغر حجم','Smallest file'),'']]},
+ tracks:{t:X('لغة الصوت','Audio language'),type:'dd',
+  ch:[['aren',X('العربية والإنجليزية','Arabic and English'),X('مساران في ملف واحد، أو المتاح منهما','Two tracks in one file, or whichever exists')],['ar',X('العربية','Arabic'),X('عند عدم توفرها يُستخدم الصوت الأصلي','Falls back to the original audio')],['orig',X('اللغة الأصلية','Original language'),X('الصوت كما نُشر مع الفيديو','The audio as published')],['all',X('جميع اللغات المتاحة','All available languages'),X('يزداد حجم الملف مع كل لغة','Each language adds to the file size')],'-',
+   ['mute',X('بدون صوت','No audio'),X('الصورة وحدها. قد يبقى الصوت في المواقع التي لا تتيح إلا ملفًا يجمع الصورة والصوت.','Picture only. Sites that offer only combined files may still include sound.')]]},
+ subs:{t:X('الترجمة','Subtitles'),type:'dd',ch:[['0',X('بدون','None')],['1',X('العربية والإنجليزية','Arabic and English'),X('تُضمَّن في ملف الفيديو عند توفرها','Embedded in the video when available')]]},
+ plall:{t:X('تنزيل قائمة التشغيل كاملة','Download the whole playlist'),type:'tog',h:{true:X('تُنزَّل جميع فيديوهات القائمة. يُفعَّل الخيار تلقائيًا عند لصق رابط قائمة تشغيل.','Downloads every video in the playlist. Turns on automatically for playlist links.'),false:X('يُنزَّل الفيديو المحدد في الرابط فقط.','Downloads only the video in the link.')}},
+ range:{t:X('نطاق الفيديوهات','Video range'),type:'inp',ph:'1-5, 8, 10-12',hf:v=>v.trim()?S(X('تُنزَّل الفيديوهات المحددة فقط: ','Downloads only: '))+LTR(v):S(X('اتركه فارغًا لتنزيل القائمة كاملة. مثال: ','Leave empty for the whole playlist. Example: '))+LTR('1-5, 8, 10-12')},
+ rev:{t:X('عكس ترتيب القائمة','Reverse playlist order'),type:'tog',h:{true:X('يبدأ التنزيل من آخر فيديو في القائمة.','Starts from the last video in the playlist.'),false:X('يبدأ التنزيل من أول فيديو في القائمة.','Starts from the first video in the playlist.')}},
+ arch:{t:X('تخطي التنزيلات السابقة','Skip previous downloads'),type:'tog',h:{true:X('يُحفظ سجل بما نُزّل لتخطيه لاحقًا وتجنّب تكرار استهلاك البيانات.','Keeps a record of what was downloaded and skips it next time, so no data is used twice.'),false:X('تُنزَّل جميع الفيديوهات من جديد.','Downloads everything again.')}},
+ sb:{t:X('إزالة المقاطع غير الأساسية (SponsorBlock)','Remove non-essential segments (SponsorBlock)'),type:'multi',span:1,ch:Object.entries(SBN),
+  hf:v=>v.length?S(X('تُحذف نهائيًا من الملف: ','Permanently removed from the file: '))+v.map(x=>S(SBN[x])).join(lang==='ar'?'، ':', ')+S(X('. يعتمد ذلك على مساهمات المستخدمين، وقد لا يتوفر للفيديوهات الجديدة.','. Based on community data, which new videos may not have yet.')):S(X('لا يُحذف أي جزء من الفيديو.','Nothing is removed from the video.'))},
+ clip:{t:X('تنزيل جزء من الفيديو','Download part of the video'),type:'clip',hf:o=>{const c=clipLen(o);return c?S(X('يُنزَّل جزء مدته ','Downloads a part of '))+LTR(fmtT(c))+S(X(' فقط، مما يقلّل استهلاك البيانات.',' only, which uses less data.')):S(X('حدّد وقتي البداية والنهاية، أو اتركهما فارغين لتنزيل الفيديو كاملًا.','Set a start and an end time, or leave both empty for the whole video.'))}},
+ tpl:{t:X('تنسيق اسم الملف','File name format'),type:'dd',ch:[['title',X('العنوان','Title'),smp('title')],['chan',X('القناة - العنوان','Channel - Title'),smp('chan')],['date',X('التاريخ - العنوان','Date - Title'),smp('date')]]},
+ rate:{t:X('الحد الأقصى للسرعة','Speed limit'),type:'dd',ch:[['0',X('غير محدود','Unlimited'),X('أقصى سرعة متاحة','Full available speed')],['1','1 MB/s',X('يترك معظم سعة الاتصال للاستخدامات الأخرى','Leaves most of the connection for other uses')],['3','3 MB/s',X('يتيح التصفح والمكالمات أثناء التنزيل','Browsing and calls still work')],['10','10 MB/s',X('سرعة عالية مع هامش بسيط للاستخدامات الأخرى','Fast, with a little headroom')]]},
+ retry:{t:X('إعادة المحاولة عند الانقطاع','Retry on disconnect'),type:'dd',ch:[['3',X('3 مرات','3 times'),X('يتوقف بعد ثلاث محاولات','Stops after three attempts')],['10',X('10 مرات','10 times'),X('الخيار الافتراضي، ويكفي في معظم الحالات','Default, enough in most cases')],['inf',X('غير محدود','Unlimited'),X('تستمر المحاولة حتى يعود الاتصال، للشبكات غير المستقرة','Keeps trying until the connection returns, for unstable networks')]]},
+ cookies:{t:X('تسجيل الدخول عبر المتصفح','Sign in with a browser'),type:'dd',h:X('يقرأ سحاب ملفات تعريف الارتباط من المتصفح المختار على هذا الجهاز، للوصول إلى المحتوى المقيّد أو المخصص للأعضاء.','Sahab reads the cookies of the chosen browser on this PC to reach restricted or members-only content.'),
+  ch:[['none',X('بدون','None'),X('التنزيل دون استخدام حساب','Download without an account')],['edge','Edge',X('قد يتعذّر ذلك أثناء تشغيل المتصفح','May fail while the browser is open')],['chrome','Chrome',X('قد يتعذّر ذلك أثناء تشغيل المتصفح','May fail while the browser is open')],['firefox','Firefox',X('الخيار الأكثر موثوقية','The most reliable choice')]]},
+ folder:{t:X('مجلد الحفظ','Save folder'),type:'folder'},
+ after:{t:X('الإجراءات','Actions'),type:'multi',ch:[['toast',X('إشعار ويندوز','Windows notification')],['sound',X('صوت تنبيه','Alert sound')],['open',X('فتح المجلد','Open folder')],['off',X('إيقاف تشغيل الجهاز','Shut down PC')]],
+  hf:v=>{const p=[];if(v.includes('toast'))p.push(S(X('يظهر إشعار على سطح المكتب','Shows a desktop notification')));if(v.includes('sound'))p.push(S(X('يصدر صوت تنبيه قصير','Plays a short sound')));if(v.includes('open'))p.push(S(X('يُفتح المجلد مع تحديد الملف','Opens the folder at the file')));if(v.includes('off'))p.push(S(X('يُوقف تشغيل الجهاز بعد آخر تنزيل، مع مهلة 60 ثانية للإلغاء','Shuts the PC down after the last download, with 60 seconds to cancel')));return p.length?p.join(' · '):S(X('لا يُتخذ أي إجراء.','No action.'))}},
+ confirm:{t:X('التأكيد قبل بدء التنزيل','Confirm before downloading'),type:'tog',h:{true:X('تُعرض نافذة لمراجعة العنوان والحجم المتوقع وفيديوهات القائمة قبل التنزيل.','Shows a window to review the title, estimated size and playlist videos first.'),false:X('يبدأ التنزيل مباشرةً وفق الإعدادات الحالية.','Starts right away with the current settings.')}},
+ tray:{t:X('التصغير إلى منطقة الإشعارات','Minimize to tray'),type:'tog',h:{true:X('يؤدي إغلاق النافذة إلى إخفائها مع استمرار التنزيلات. للخروج، استخدم أيقونة سحاب في منطقة الإشعارات.','Closing the window hides it and downloads continue. Exit from the tray icon.'),false:X('يؤدي إغلاق النافذة إلى إلغاء التنزيلات غير المكتملة.','Closing the window cancels unfinished downloads.')}},
+ parallel:{t:X('التنزيلات المتزامنة','Simultaneous downloads'),type:'dd',ch:[['1','1',X('تنزيل واحد في كل مرة','One at a time')],['2','2',X('تنزيلان في الوقت نفسه','Two at a time')],['3','3',X('ثلاثة تنزيلات في الوقت نفسه','Three at a time')],['4','4',X('أربعة تنزيلات في الوقت نفسه','Four at a time')]]},
+ upd_check:{t:X('التحقق من الإصدارات الجديدة','Check for new versions'),type:'tog',h:{true:X('يتصل سحاب بـ \u2068GitHub\u2069 مرة واحدة يوميًا على الأكثر (بضعة كيلوبايتات)، ويعرض إشعارًا أعلى النافذة عند صدور إصدار جديد.','Contacts GitHub at most once a day (a few kilobytes) and shows a bar at the top when a new version is out.'),false:X('لا يجري التحقق تلقائيًا. استخدم «التحقق الآن» عند الحاجة.','Sahab never checks by itself. Use “Check now” when needed.')}},
+ theme:{t:X('المظهر','Appearance'),type:'dd',ch:[['system',X('حسب النظام','System'),X('يتبع إعداد ويندوز','Follows Windows')],['light',X('فاتح','Light')],['dark',X('داكن','Dark')]]},
+ lang:{t:X('اللغة','Language'),type:'dd',ch:[['auto',X('تلقائي','Automatic'),X('حسب لغة ويندوز','Follows the Windows language')],['ar','العربية'],['en','English']]}
 };
 let cfg={lang:'auto',theme:'system',kind:'video',tracks:'aren',quality:'1080',subs:false,plall:false,range:'',rev:false,arch:true,sb:[],clipFrom:'',clipTo:'',tpl:'title',rate:'0',retry:'10',cookies:'none',folder:'',after:['toast'],tray:false,confirm:true,parallel:2,first_run:false,upd_check:true,skip_ver:''};
 let draft={};
-function hintOf(k,o){const d=D[k];if(d.type==='clip')return d.hf(o);if(d.hf)return d.hf(o[k],o);if(d.h)return S(d.h[String(o[k])]);return''}
-function ctl(k,o){const d=D[k],v=o[k];
- if(d.type==='seg')return `<div class="seg">${d.ch.map(([x,l])=>`<button data-v="${x}" class="${v==x?'on':''}">${esc(S(l))}</button>`).join('')}</div>`;
- if(d.type==='multi')return `<div class="chips">${d.ch.map(([x,l])=>`<button class="chip ${v.includes(x)?'on':''}" data-v="${x}">${esc(S(l))}</button>`).join('')}</div>`;
- if(d.type==='sel')return `<select>${d.ch.map(([x,l])=>`<option value="${x}" ${v==x?'selected':''}>${esc(S(l))}</option>`).join('')}</select>`;
- if(d.type==='tog')return `<div class="tog ${v?'on':''}"><span class="s">${t(v?'on':'off')}</span><span class="sw"></span></div>`;
- if(d.type==='inp')return `<input data-i="${k}" class="wide" placeholder="${d.ph}" value="${esc(v)}">`;
- if(d.type==='clip')return `<div class="two"><input data-i="clipFrom" placeholder="0:01:00" value="${esc(o.clipFrom)}"><span>→</span><input data-i="clipTo" placeholder="0:02:30" value="${esc(o.clipTo)}"></div>`;
- if(d.type==='folder')return `<button class="fbtn" data-folder>${ic('folder')}<span class="p">${esc(v)}</span></button>`}
-function fld(k,tp){const o=tp==='cfg'?cfg:draft;return `<div class="fld ${D[k].span?'span2':''}" data-k="${k}" data-t="${tp}"><label>${esc(S(D[k].t))}</label>${ctl(k,o)}<div class="hint">${esc(hintOf(k,o))}</div></div>`}
-function refreshFld(el){const k=el.dataset.k,o=el.dataset.t==='cfg'?cfg:draft,d=D[k];
- if(d.type==='seg')el.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v==o[k]));
- else if(d.type==='multi')el.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',o[k].includes(b.dataset.v)));
- else if(d.type==='tog'){const tg=el.querySelector('.tog');tg.classList.toggle('on',!!o[k]);tg.querySelector('.s').textContent=t(o[k]?'on':'off')}
- else if(d.type==='folder')el.querySelector('.p').textContent=o[k];
- else if(d.type==='sel')el.querySelector('select').value=o[k];
- el.querySelector('.hint').textContent=hintOf(k,o)}
-function dim(){const g=f=>f.dataset.t==='cfg'?cfg:draft;
- $$('.fld[data-k=tracks]').forEach(f=>f.classList.toggle('dim',g(f).kind==='mute'));
- $$('.fld[data-k=quality],.fld[data-k=subs]').forEach(f=>f.classList.toggle('dim',g(f).kind==='audio'));
- $$('.fld[data-k=range],.fld[data-k=rev]').forEach(f=>f.classList.toggle('dim',!g(f).plall))}
+/* ---- current value / choices of a single-value option. `kind` and `tracks` share one stored pair:
+   kind=mute is the "no audio" entry of the language menu and never overwrites `tracks`, so leaving it restores the language */
+const isA=o=>o.kind==='audio';
+const curV=(k,o)=>k==='kind'?(isA(o)?'audio':'video'):k==='tracks'?(o.kind==='mute'?'mute':isA(o)?(/^ar/.test(o.tracks)?'ar':'orig'):o.tracks):k==='subs'?(o.subs?'1':'0'):String(o[k]);
+/* audio files: the backend knows only two results (ar/aren -> Arabic first, orig/all -> original) */
+const optsOf=(k,o)=>k==='tracks'&&isA(o)?D.tracks.ch.filter(x=>x[0]==='ar'||x[0]==='orig'):D[k].ch;
+const optL=(k,v)=>{const x=D[k].ch.find(c=>c[0]===v);return x?S(x[1]):v};
+const leaf=p=>String(p||'').replace(/[\\/]+$/,'').split(/[\\/]/).pop()||p||'';
+const fO=el=>el.dataset.t==='cfg'?cfg:draft;
+function hintOf(k,o){const d=D[k];if(d.type==='clip')return d.hf(o);if(d.hf)return d.hf(o[k],o);if(d.h&&d.type==='tog')return S(d.h[String(o[k])]);return''}
+function ctl(k,o){const d=D[k],v=o[k],l=esc(S(d.t));
+ if(d.type==='kd')return `<div class="seg sw2" role="radiogroup" aria-label="${l}">${d.ch.map(([x,n,ds,fm,i])=>{const on=curV(k,o)===x;return `<button role="radio" aria-checked="${on}" tabindex="${on?0:-1}" class="${on?'on':''}" data-kd="${x}" title="${esc(S(ds))}">${ic(i)}<span>${esc(S(n))}</span><bdi class="fm">${fm}</bdi></button>`}).join('')}</div>`;
+ if(d.type==='dd'){const c=curV(k,o),x=esc(optL(k,c));return `<button class="dd" data-dd aria-haspopup="listbox" aria-expanded="false" aria-label="${l}: ${x}"><span class="v"><bdi>${x}</bdi></span><span class="cv">${ic('chev')}</span></button>`}
+ if(d.type==='multi')return `<div class="chips">${d.ch.map(([x,n])=>`<button class="chip ${v.includes(x)?'on':''}" aria-pressed="${v.includes(x)}" data-v="${x}">${esc(S(n))}</button>`).join('')}</div>`;
+ if(d.type==='tog')return `<button class="tog ${v?'on':''}" role="switch" aria-checked="${!!v}" aria-label="${l}"><span class="sw"></span></button>`;
+ if(d.type==='inp')return `<input data-i="${k}" class="wide" placeholder="${d.ph}" aria-label="${l}" value="${esc(v)}">`;
+ if(d.type==='clip')return `<div class="two"><input data-i="clipFrom" placeholder="0:01:00" aria-label="${t('clip_from')}" value="${esc(o.clipFrom)}"><span>–</span><input data-i="clipTo" placeholder="0:02:30" aria-label="${t('clip_to')}" value="${esc(o.clipTo)}"></div>`;
+ if(d.type==='folder')return `<button class="fbtn" data-folder aria-label="${l}: ${esc(v)}" title="${esc(LTR(v))}">${ic('folder')}<span class="p">${esc(v)}</span></button>`}
+/* compact folder button (toolbar): icon + last folder name, full path in the tooltip */
+const folderDd=o=>`<button class="dd" data-folder aria-label="${esc(S(D.folder.t))}: ${esc(o.folder)}" title="${esc(LTR(o.folder))}"><span class="lead">${ic('folder')}</span><span class="v"><bdi>${esc(leaf(o.folder))}</bdi></span></button>`;
+function fld(k,tp,bar){const o=tp==='cfg'?cfg:draft,d=D[k],h=hintOf(k,o),hint=d.hf||d.type==='tog'?`<div class="hint">${esc(h)}</div>`:'',lab=`<label>${esc(S(d.t))}</label>`,at=`data-k="${k}" data-t="${tp}"`;
+ if(d.type==='tog')return `<div class="fld c-tog" ${at}><div class="tx">${lab}${hint}</div>${ctl(k,o)}</div>`;
+ return `<div class="fld c-${d.type} ${d.span?'span2':''}" ${at}>${lab}${bar&&k==='folder'?folderDd(o):ctl(k,o)}${hint}</div>`}
+/* one-row toolbar: name above each control, every control only as wide as its value */
+const toolbar=(ks,tp,end='')=>`<div class="tbw"><div class="obar">${ks.map(k=>fld(k,tp,1)).join('')}${end}</div></div>`;
+const advBtn=()=>`<button class="advb" id="advT" aria-expanded="${$('#adv').classList.contains('show')}" aria-controls="adv"><span>${t('adv')}</span>${ic('chev')}</button>`;
+function refreshFld(el){const k=el.dataset.k,o=fO(el),d=D[k],q=s=>el.querySelector(s);
+ if(d.type==='kd')swap(q('.sw2'),ctl(k,o),'.on');
+ else if(d.type==='dd')swap(q('.dd'),ctl(k,o));
+ else if(d.type==='tog'){const b=q('.tog');b.classList.toggle('on',!!o[k]);b.setAttribute('aria-checked',!!o[k])}
+ else if(d.type==='folder'){const b=q('.dd');swap(b||q('.fbtn'),b?folderDd(o):ctl(k,o))}
+ else if(d.type==='multi')el.querySelectorAll('.chip').forEach(b=>{const on=o[k].includes(b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ const h=q('.hint');if(h)h.textContent=hintOf(k,o)}
+/* re-render one control and keep the keyboard focus on it */
+function swap(e,html,inner){const had=e.contains(document.activeElement),p=e.parentElement,w=document.createElement('div');w.innerHTML=html;const n=w.firstElementChild;p.replaceChild(n,e);if(had)(inner?n.querySelector(inner):n).focus({preventScroll:true})}
+function dim(){
+ $$('.fld[data-k=quality],.fld[data-k=subs]').forEach(f=>f.hidden=isA(fO(f)));
+ $$('.fld[data-k=range],.fld[data-k=rev]').forEach(f=>{const off=!fO(f).plall;f.classList.toggle('dim',off);f.inert=off})}
+/* video <-> audio keeps the "no audio" choice of the video side */
+const lastVid={cfg:'video',draft:'video'};
+function setOpt(k,v,tp){const o=tp==='cfg'?cfg:draft;if(v===curV(k,o))return;
+ if(k==='kind'){if(v==='audio'){lastVid[tp]=o.kind;o.kind=v}else o.kind=lastVid[tp]}
+ else if(k==='tracks'){if(v==='mute')o.kind='mute';else{o.tracks=v;if(!isA(o))o.kind='video'}}
+ else if(k==='subs')o.subs=v==='1';else o[k]=k==='parallel'?+v:v;
+ changed(k,tp)}
+
+/* ---- popover menu of a dropdown (one at a time, on <body> so no card or dialog clips it) */
+let popEl=null,popBtn=null,popK='',popT='';
+function closePop(back){if(!popEl)return;popEl.remove();popEl=null;const b=popBtn;popBtn=null;if(b){b.setAttribute('aria-expanded','false');if(back)b.focus({preventScroll:true})}}
+function openPop(b){closePop();const f=b.closest('.fld'),k=popK=f.dataset.k,o=fO(f),d=D[k],c=curV(k,o);popT=f.dataset.t;popBtn=b;b.setAttribute('aria-expanded','true');
+ const p=popEl=document.createElement('div');p.className='pop';p.setAttribute('role','listbox');p.setAttribute('aria-label',S(d.t));
+ p.innerHTML=(d.h?`<div class="ph" role="presentation">${S(d.h)}</div>`:'')+optsOf(k,o).map(a=>{if(a==='-')return'<hr>';const[v,n,ds,bg]=a,on=v===c,m=`<span class="m"><bdi>${esc(S(n))}</bdi>${bg?`<bdi class="bg">${bg}</bdi>`:''}</span>`,x=ds?`<span class="d">${S(ds)}</span>`:'';
+  return `<button class="it" role="option" tabindex="-1" data-v="${v}" aria-selected="${on}"><span class="ck">${on?ic('check'):''}</span><span class="${d.row?'row1':''}">${m}${x}</span></button>`}).join('');
+ document.body.append(p);
+ const r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,g=6,m=8;p.style.minWidth=Math.max(180,r.width)+'px';
+ const w=p.offsetWidth,h=p.scrollHeight+2,dn=H-r.bottom-g-m,up=r.top-g-m,below=h<=dn||dn>=up,mh=below?dn:up,hh=Math.min(h,mh);
+ p.style.maxHeight=mh+'px';p.style.top=(below?r.bottom+g:r.top-g-hh)+'px';
+ const rtl=document.documentElement.dir==='rtl',lf=r.left,rt=r.right-w,st=rtl?rt:lf,en=rtl?lf:rt;
+ p.style.left=Math.max(m,Math.min(W-w-m,st>=m&&st+w<=W-m?st:en))+'px';
+ (p.querySelector('[aria-selected=true]')||p.querySelector('.it')).focus({preventScroll:false})}
+document.addEventListener('keydown',e=>{
+ if(!popEl){const b=e.target.closest&&e.target.closest('[data-dd]'),kd=e.target.closest&&e.target.closest('[data-kd]');
+  if(b&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();e.stopPropagation();openPop(b)}
+  else if(kd&&/^Arrow/.test(e.key)){e.preventDefault();e.stopPropagation();setOpt('kind',kd.dataset.kd==='video'?'audio':'video',kd.closest('.fld').dataset.t)}
+  return}
+ const L=[...popEl.querySelectorAll('.it')],i=L.indexOf(document.activeElement),go=n=>L[(n+L.length)%L.length].focus(),k=e.key;
+ if(k==='Tab'){closePop(true);return}
+ if(k==='ArrowDown')go(i+1);else if(k==='ArrowUp')go(i<0?-1:i-1);else if(k==='Home')go(0);else if(k==='End')go(-1);
+ else if(k==='Escape')closePop(true);else if((k==='Enter'||k===' ')&&i>=0)L[i].click();
+ else{if(e.ctrlKey||e.metaKey||e.altKey||/^F\d/.test(k))closePop(true);return}
+ e.preventDefault();e.stopPropagation()},true);
+/* a press outside closes the menu; on the backdrop it closes ONLY the menu, not the dialog under it */
+document.addEventListener('mousedown',e=>{if(!popEl||popEl.contains(e.target)||popBtn&&popBtn.contains(e.target))return;closePop();
+ if(e.target.id==='scrim'||e.target.id==='sheet'){const eat=x=>{x.stopPropagation();x.preventDefault()};document.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',eat,true),400)}},true);
+document.addEventListener('scroll',e=>{if(popEl&&!popEl.contains(e.target))closePop()},true);
+window.addEventListener('blur',()=>closePop());window.addEventListener('resize',()=>closePop());
 
 /* ================= state / api ================= */
 let api=null,filter='all',jobs=new Map(),seenClip='',speeds=Array(22).fill(0);
@@ -257,7 +320,7 @@ const RUN=['fetching','downloading','merging','processing'];
 let saveT=null;
 function saveCfg(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!api)return;const{last_check,...c}=cfg;api.save_cfg(c)},150)}
 function buildMain(){
- $('#quick').innerHTML=['kind','quality','tracks','subs','folder'].map(k=>fld(k,'cfg')).join('');
+ $('#quick').innerHTML=toolbar(['kind','quality','tracks','subs','folder'],'cfg',advBtn());
  $('#adv').innerHTML=['plall','arch','range','rev','clip','sb'].map(k=>fld(k,'cfg')).join('');dim()}
 function buildPanel(){
  const g=(k,a)=>`<h3>${t(k)}</h3>`+a.map(x=>fld(x,'cfg')).join('');
@@ -268,6 +331,7 @@ function buildPanel(){
  drawVer();$('#upd').onclick=updateYt;$('#chkNow').onclick=checkNow;$('#extO').onclick=extOpen}
 function drawVer(){const v=$('#s-ver');if(v)v.innerHTML=`<b>${t('app')}</b> <bdi>${esc(APPV||'—')}</bdi> · <bdi>${esc($('#ver').textContent)}</bdi>`}
 function applyAll(){
+ closePop();
  lang=cfg.lang==='auto'?sysLang:cfg.lang;
  const dark=cfg.theme==='dark'||(cfg.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
  const r=document.documentElement;r.dataset.theme=dark?'dark':'light';r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';
@@ -281,8 +345,10 @@ function applyAll(){
 
 /* ================= job cards ================= */
 const key=j=>[j.status,j.title,j.thumb,j.idx,j.total,j.error,j.err_code,j.login,j.imp,j.at,j.carousel,j.item,j.chapters,Math.round(j.est/MB),lang,RS.has(j.id)?'rs':''].join('|');
-function tagsOf(j){const o=j.o,x=[];x.push(t('k_'+o.kind));if(o.kind!=='audio')x.push(o.quality+'p');if(o.kind!=='mute')x.push(t('tr_'+o.tracks));
- if(o.subs&&o.kind!=='audio')x.push(t('tag_sub'));if(o.sb.length)x.push(t('tag_sb'));if(!j.pl&&clipLen(o))x.push(t('tag_clip')+' '+fmtT(clipLen(o)));if(o.rate!=='0')x.push('≤ '+o.rate+' MB/s');return x}
+function tagsOf(j){const o=j.o,x=[t(isA(o)?'k_audio':'k_video')];if(!isA(o))x.push(o.quality+'p');x.push(optL('tracks',curV('tracks',o)));
+ if(o.subs&&!isA(o))x.push(t('tag_sub'));if(o.sb.length)x.push(t('tag_sb'));if(!j.pl&&clipLen(o))x.push(t('tag_clip')+' '+fmtT(clipLen(o)));if(o.rate!=='0')x.push('≤ '+o.rate+' MB/s');return x}
+/* "6 فيديوهات" -> big number + small noun; "فيديو واحد" / "عنصران" have no digits and stay one line */
+const plCount=(k,n)=>{const m=/^(\d+) (.+)$/.exec(t(k,n));return m?`<b>${m[1]}</b><small>${m[2]}</small>`:`<small>${t(k,n)}</small>`};
 const BR=[['firefox','Firefox'],['edge','Edge'],['chrome','Chrome']];
 const loginBox=id=>`<div class="login">${ic('lock')}<div><b>${t('lg_t')}</b><br>${t('lg_s')}<div class="row">${BR.map(b=>`<button data-lg="${b[0]}" data-id="${id}">${t('lg_use',b[1])}</button>`).join('')}</div></div></div>`;
 function cardHTML(j){
@@ -290,11 +356,11 @@ function cardHTML(j){
  const jk=j.site||siteOf(j.url).k,tile=`<span class="tile0">${siteTile(jk,'lg')}</span>`;
  const thumb=j.thumb?`<img src="${esc(j.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`+tile:tile;
  const dur=!pl&&j.duration?`<span class="dur">${fmtT(clipLen(j.o)||j.duration)}</span>`:'';
- const plb=pl&&j.total?`<div class="pl">${ic(j.carousel?'stack':'list')}<b>${j.total}</b><small>${t(j.carousel?'items_l':'videos')}</small></div>`:'';
+ const plb=pl&&j.total?`<div class="pl">${ic(j.carousel?'stack':'list')}${plCount(j.carousel?'n_item':'n_vid',j.total)}</div>`:'';
  const ck=j.status==='done'?`<div class="ck">${ic('check')}</div>`:'';
  let sub=sitePill(jk,j.site_name||siteOf(j.url).n)+`<span class="badge ${j.status}"><i></i>${j.status==='scheduled'&&j.at?schBadge(j):t('s_'+j.status)}</span>`;
  if(j.channel)sub+=`<span class="dot"></span><bdi class="ell">${esc(j.channel)}</bdi>`;
- if(pl&&j.idx&&run)sub+=`<span class="dot"></span><span class="ell">${t('item')} ${j.idx}/${j.total}${j.item?' · '+esc(j.item):''}</span>`;
+ if(pl&&j.idx&&run)sub+=`<span class="dot"></span><span class="ell">${t('item_of',j.idx,j.total)}${j.item?' · '+esc(j.item):''}</span>`;
  const tg=tagsOf(j).map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(j.chapters?`<span class="tag g">${t('chaps',j.chapters)}</span>`:'')+(j.carousel?`<span class="tag car">${ic('stack')}${t('car_t')}</span>`:'')+(j.imp?`<span class="tag imp" title="${esc(t('imp_h'))}">${t('imp_t')}</span>`:'');
  const barCls=(j.status==='fetching'||j.status==='queued')?'ind':(run?'shim':j.status);
  const meta=j.status==='done'?`<span>${j.size?'<b>'+fmtB(j.size)+'</b>':''}</span>`:j.status==='scheduled'?(j.at?`<span class="schm" dir="${lang==='ar'?'rtl':'ltr'}">${ic('clock')}${t('sch_sum',LTR(hm(j.at)),dayL(j.at))}</span>`:''):(j.status==='error'||j.status==='fetching'||j.status==='queued')?'':`<span data-f="pct"></span><span data-f="size"></span><span data-f="speed"></span><span data-f="eta"></span>`;
@@ -317,7 +383,7 @@ function patch(el,j){
  set('pct',`<b>${(j.pct||0).toFixed(j.pct>=100?0:1)}%</b>`);
  set('size',j.est?`${fmtB(j.est*(j.pct||0)/100)} / ≈${fmtB(j.est)}`:'');
  set('speed',j.status==='downloading'?'↓ <b>'+fmtS(j.speed)+'</b>':'');
- set('eta',j.status==='downloading'&&j.eta?'<b>'+fmtT(j.eta)+'</b> '+t('left'):'');
+ set('eta',j.status==='downloading'&&j.eta?t('left','<b>'+fmtT(j.eta)+'</b>'):'');
  el.classList.toggle('act',RUN.includes(j.status))}
 function visible(j){return filter!=='history'&&stOk(j)&&qOk(j)&&(!Q.site||siteK(j)===Q.site)}
 const qOk=j=>!Q.q||[j.title,j.url,j.channel].join(' ').toLowerCase().includes(Q.q);
@@ -383,24 +449,24 @@ const dlgOpen=()=>$('#dlg').classList.contains('show');
 function showScrim(){$('#scrim').classList.add('show')}
 function hideScrim(){if(!$('#panel').classList.contains('show')&&!dlgOpen())$('#scrim').classList.remove('show')}
 async function openDlg(url){
- DL={url,loading:true,sel:new Set(),est:{total:0,items:{}}};draft=cleanO(cfg);SCH.on=false;if(isPlUrl(url))draft.plall=true;
+ DL={url,loading:true,sel:new Set(),est:{total:0,items:{}}};draft=cleanO(cfg);lastVid.draft=lastVid.cfg;SCH.on=false;if(isPlUrl(url))draft.plall=true;
  showScrim();const d=$('#dlg');d.classList.add('show');d.innerHTML=`<div class="ld"><div class="sp-ic"></div><div>${t('d_reading')}</div></div>`;
  const r=await api.probe(url,draft);
  if(!dlgOpen())return;
  if(r.error){d.innerHTML=`<div class="ld"><div class="dl-e">${ic('alert')}<span>${t('d_err')}</span></div><div class="dl-ew">${errBlock(r,'')}</div><div class="dl-b"><button class="dbtn" id="dc">${t('d_cancel')}</button><button class="dbtn" id="dr">${ic('retry')}<span>${t('retry')}</span></button></div></div>`;$('#dc').onclick=closeDlg;$('#dr').onclick=()=>openDlg(url);return}
  DL={url,loading:false,r,sel:new Set(),est:{total:0,items:{}},pid:r.pid};buildDlg()}
-function closeDlg(){$('#dlg').classList.remove('show');hideScrim()}
+function closeDlg(){closePop();$('#dlg').classList.remove('show');hideScrim()}
 function applySel(){if(!DL.r.pl)return;const n=DL.r.items.length;let s=parseRange(draft.range,n);if(draft.arch)DL.r.items.forEach(i=>{if(i.archived)s.delete(i.n)});DL.sel=s}
 function buildDlg(){
  const r=DL.r,pl=r.pl;if(pl){draft.plall=true;applySel()}
  const thumb=r.thumb?`<img src="${esc(r.thumb)}" referrerpolicy="no-referrer" onerror="this.remove()">`:ic('video');
- const chips=pl?(r.carousel?`<span class="tag car">${ic('stack')}${t('car_b',r.count)}</span>`:`<span class="tag">${r.count} ${t('d_vid')}</span>`):`<span class="tag">${fmtT(r.duration)}</span>${r.chapters?`<span class="tag g">${r.chapters} ${t('d_chap')}</span>`:''}${r.live?`<span class="tag" style="color:var(--warn)">${t('d_live')}</span>`:''}`;
- $('#dlg').innerHTML=`<div class="dh"><div class="th">${thumb}</div><div style="min-width:0"><h3>${esc(r.title)}</h3><div class="sub" style="margin-top:2px"><bdi>${esc(r.channel)}</bdi></div><div class="info">${chips}<span class="tag" id="estTag"></span></div></div><button class="ibtn x" id="dx">${ic('x')}</button></div>
- <div class="db"><div class="sec"><h4>${t('d_fmt')}</h4><div class="grid">${['kind','quality','tracks','subs'].map(k=>fld(k,'draft')).join('')}</div></div>
+ const chips=pl?(r.carousel?`<span class="tag car">${ic('stack')}${t('car_b',t('n_item',r.count))}</span>`:`<span class="tag">${t('n_vid',r.count)}</span>`):`${r.duration?`<span class="tag">${fmtT(r.duration)}</span>`:''}${r.chapters?`<span class="tag g">${t('d_chap',r.chapters)}</span>`:''}${r.live?`<span class="tag" style="color:var(--warn)">${t('d_live')}</span>`:''}`;
+ $('#dlg').innerHTML=`<div class="dh"><div class="th">${thumb}</div><div style="min-width:0"><h3>${esc(r.title)}</h3><div class="sub" style="margin-top:2px"><bdi>${esc(r.channel)}</bdi></div><div class="info">${chips}<span class="tag" id="estTag" hidden></span></div></div><button class="ibtn x" id="dx">${ic('x')}</button></div>
+ <div class="db"><div class="sec"><h4>${t('d_fmt')}</h4>${toolbar(['kind','quality','tracks','subs'],'draft')}</div>
  ${pl?`<div class="sec"><h4>${t(r.carousel?'d_items':'d_pl')}</h4><div class="pl-h"><button class="mini" id="sa">${t('d_selall')}</button><button class="mini" id="sn">${t('d_selnone')}</button><button class="mini" id="si">${t('d_inv')}</button><span class="sp"></span><span id="selc" style="font-size:12.5px"></span></div><div class="plist" id="plist"></div>
    <div class="grid" style="margin-top:16px">${['arch','rev','range'].map(k=>fld(k,'draft')).join('')}</div></div><div class="sec"><h4>${t('d_clean')}</h4><div class="grid">${fld('sb','draft')}</div></div>`
   :`<div class="sec"><h4>${t('d_clip')}</h4><div class="grid">${['clip','sb'].map(k=>fld(k,'draft')).join('')}</div></div>`}
- <div class="sec"><h4>${t('d_save')}</h4><div class="grid">${['folder','tpl','rate'].map(k=>fld(k,'draft')).join('')}</div></div></div>
+ <div class="sec"><h4>${t('d_save')}</h4>${toolbar(['folder','tpl','rate'],'draft')}</div></div>
  <div class="dsch" id="dsch"></div><div class="df"><div class="sum" id="sum"></div><span class="sp"></span><button class="cancel" id="dc">${t('d_cancel')}</button><button class="go" id="dgo">${ic('down')}<span>${t('d_start')}</span></button></div>`;
  $('#dx').onclick=$('#dc').onclick=closeDlg;dim();if(pl)drawList();drawFoot();drawSch();reEst();
  $('#dgo').onclick=async()=>{const o=cleanO(draft);let sel=null;
@@ -413,34 +479,38 @@ function buildDlg(){
 let estT=null;
 function reEst(){clearTimeout(estT);estT=setTimeout(async()=>{if(!dlgOpen()||!DL.pid)return;DL.est=await api.estimate(DL.pid,cleanO(draft),null);if(DL.r.pl)drawList();drawFoot()},180)}
 function drawList(){const r=DL.r,it=draft.rev?r.items.slice().reverse():r.items;
- $('#plist').innerHTML=it.map(i=>{const z=DL.est.items[i.n];return `<div class="pi ${DL.sel.has(i.n)?'on':'off'}" data-n="${i.n}"><span class="cb"></span><span class="n">${i.n}</span><span class="t">${esc(i.title)}${i.archived?`<span class="arch-t">${t('d_prev')}</span>`:''}</span><span class="d">${fmtT(i.dur)}</span><span class="z">${z?'≈'+fmtB(z):''}</span></div>`}).join('');
- $('#selc').textContent=`${DL.sel.size} ${t('d_of')} ${r.items.length} ${t('d_selc')}`}
+ const car=r.carousel,same=new Set(r.items.map(i=>i.title)).size<2;
+ $('#plist').innerHTML=it.map(i=>{const z=DL.est.items[i.n],nm=car?`<b>${t('item_n',i.n)}</b>${i.title&&!same&&i.title!==r.title?' · <bdi>'+esc(i.title)+'</bdi>':''}`:esc(i.title);return `<div class="pi ${car?'car':''} ${DL.sel.has(i.n)?'on':'off'}" data-n="${i.n}"><span class="cb"></span><span class="n">${i.n}</span>${car?`<span class="pt">${ic('video')}${i.thumb?`<img src="${esc(i.thumb)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`:''}<span class="t">${nm}${i.archived?`<span class="arch-t">${t('d_prev')}</span>`:''}</span><span class="d">${i.dur?fmtT(i.dur):''}</span><span class="z">${z?'≈'+fmtB(z):''}</span></div>`}).join('');
+ $('#selc').textContent=t('d_sel',DL.sel.size,r.items.length)}
 function drawFoot(){let n,tot;
- if(DL.r.pl){n=DL.sel.size;tot=[...DL.sel].reduce((s,i)=>s+(DL.est.items[i]||0),0);const sc=$('#selc');if(sc)sc.textContent=`${DL.sel.size} ${t('d_of')} ${DL.r.items.length} ${t('d_selc')}`}
+ if(DL.r.pl){n=DL.sel.size;tot=[...DL.sel].reduce((s,i)=>s+(DL.est.items[i]||0),0);const sc=$('#selc');if(sc)sc.textContent=t('d_sel',DL.sel.size,DL.r.items.length)}
  else{n=1;tot=DL.est.total}
- $('#estTag').textContent=tot?t('d_est')+' '+LTR('≈ '+fmtB(tot)):'';
- $('#sum').innerHTML=`<b>${DL.r.pl?n+' '+t(DL.r.carousel?'d_itm':'d_vid'):t('d_one')}</b>${tot?' · '+t('d_est')+' <b>'+LTR('≈ '+fmtB(tot))+'</b>':''}`;
+ $('#estTag').textContent=tot?t('d_est')+' '+LTR('≈ '+fmtB(tot)):'';$('#estTag').hidden=!tot;
+ $('#sum').innerHTML=`<b>${t(DL.r.carousel?'n_item':'n_vid',n)}</b>${tot?' · '+t('d_est')+' <b>'+LTR('≈ '+fmtB(tot))+'</b>':''}`;
  $('#dgo').style.opacity=n?1:.4}
 
 /* ================= generic option controls ================= */
 function changed(k,tp,typing){
- $$(`.fld[data-k=${k}]`).forEach(el=>{if(typing&&el.contains(document.activeElement))el.querySelector('.hint').textContent=hintOf(k,el.dataset.t==='cfg'?cfg:draft);else refreshFld(el)});
- if(['theme','lang'].includes(k)){const keep=$('#panel').classList.contains('show');applyAll();if(keep)$('#panel').classList.add('show')}
+ for(const x of k==='kind'||k==='tracks'?['kind','tracks']:[k])
+  $$(`.fld[data-k=${x}]`).forEach(el=>{if(typing&&el.contains(document.activeElement)){const h=el.querySelector('.hint');if(h)h.textContent=hintOf(x,fO(el))}else refreshFld(el)});
+ if(['theme','lang'].includes(k)){const keep=$('#panel').classList.contains('show'),box=SH?'#sheet':'#pbody',foc=document.activeElement.closest&&document.activeElement.closest('.fld');applyAll();if(keep)$('#panel').classList.add('show');
+  if(foc){const b=$(`${box} .fld[data-k=${k}] .dd`);if(b)b.focus({preventScroll:true})}}
  dim();
  if(tp==='cfg')saveCfg();
  if(tp==='draft'){if(['range','arch','rev'].includes(k)){applySel();drawList();drawFoot()}else drawFoot();reEst()}}
 document.addEventListener('click',async e=>{
- const f=e.target.closest('.fld');if(!f)return;const k=f.dataset.k,tp=f.dataset.t,o=tp==='cfg'?cfg:draft;let ch=false;
- const sb=e.target.closest('.seg button');if(sb){o[k]=k==='parallel'?+sb.dataset.v:sb.dataset.v;ch=true}
+ const it=popEl&&e.target.closest('.pop .it');if(it){const k=popK,tp=popT,v=it.dataset.v;closePop(true);setOpt(k,v,tp);return}
+ const f=e.target.closest('.fld');if(!f)return;const k=f.dataset.k,tp=f.dataset.t,o=fO(f);let ch=false;
+ const kd=e.target.closest('[data-kd]');if(kd){kd.focus({preventScroll:true});setOpt('kind',kd.dataset.kd,tp);return}
+ const dd=e.target.closest('[data-dd]');if(dd){if(popBtn===dd)closePop(true);else openPop(dd);return}
  const cp=e.target.closest('.chip');if(cp){const v=cp.dataset.v,i=o[k].indexOf(v);i>=0?o[k].splice(i,1):o[k].push(v);ch=true}
- if(e.target.closest('.tog')){o[k]=!o[k];ch=true}
+ if(e.target.closest('.c-tog')){o[k]=!o[k];ch=true}
  if(e.target.closest('[data-folder]')){const p=await api.pick_folder(o[k]);if(p){o[k]=p;ch=true}}
  if(ch)changed(k,tp)});
-document.addEventListener('input',e=>{const i=e.target.closest('input[data-i]');if(!i)return;const f=i.closest('.fld'),o=f.dataset.t==='cfg'?cfg:draft;o[i.dataset.i]=i.value;changed(f.dataset.k,f.dataset.t,true)});
-document.addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const f=s.closest('.fld');(f.dataset.t==='cfg'?cfg:draft)[f.dataset.k]=s.value;changed(f.dataset.k,f.dataset.t)});
+document.addEventListener('input',e=>{const i=e.target.closest('input[data-i]');if(!i)return;const f=i.closest('.fld'),o=fO(f);o[i.dataset.i]=i.value;changed(f.dataset.k,f.dataset.t,true)});
 
 /* ================= panel / shell ================= */
-$('#advT').onclick=()=>{$('#adv').classList.toggle('show');$('#advT').classList.toggle('open')};
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('#advT');if(b)b.setAttribute('aria-expanded',$('#adv').classList.toggle('show'))});
 $('#updS').onclick=updateYt;
 function openSettings(){$('#panel').classList.add('show');showScrim()}
 $('#openS').onclick=openSettings;
@@ -459,7 +529,7 @@ async function updateYt(){if(updBusy)return;updBusy=true;paintUpd();$$('#upd').f
  let r;try{r=await api.update_ytdlp()}catch(e){r={ok:false,code:'error',out:String(e),version:curVer}}
  updBusy=false;curVer=r.version||curVer;$('#ver').textContent='yt-dlp '+(curVer||'—');drawVer();
  $$('#upd').forEach(b=>{b.disabled=false;b.querySelector('span').textContent=t('update')});paintUpd();
- const M={updated:[t('updated')+' — '+curVer,'success'],uptodate:[t('u_ok')+' ('+curVer+')','success'],busy:[t('u_busy'),'error'],readonly:[t('u_ro'),'error'],missing:['yt-dlp missing','error'],error:[t('u_err')+(r.out?' — '+r.out.split('\n').pop():''),'error']};
+ const M={updated:[t('updated')+' — '+curVer,'success'],uptodate:[t('u_ok')+' ('+curVer+')','success'],busy:[t('u_busy'),'error'],readonly:[t('u_ro'),'error'],missing:[t('no_tools'),'error'],error:[t('u_err')+(r.out?' — '+r.out.split('\n').pop():''),'error']};
  const m=M[r.code]||M.error;toast(m[0],m[1])}
 $('#dlg').addEventListener('click',e=>{const lg=e.target.closest('[data-lg]');if(!lg)return;cfg.cookies=lg.dataset.lg;saveCfg();$$('.fld[data-k=cookies]').forEach(refreshFld);openDlg(DL.url)});
 $('#jobs').onclick=async e=>{const lg=e.target.closest('[data-lg]');if(lg){api.retry_with(lg.dataset.id,lg.dataset.lg);return}const b=e.target.closest('[data-a]');if(!b)return;const el=b.closest('.job'),id=el.id.slice(2),a=b.dataset.a;
@@ -565,7 +635,7 @@ function histRow(i){const miss=i.status==='done'&&i.exists===false,err=i.status=
   <div class="hm"><div class="ttl" title="${esc(i.title||i.url)}">${esc(i.title||i.url)}</div><div class="sub">${sub}</div><div class="hmeta">${meta}</div>${err?`<div class="hx">${t('ec_'+ecOf(i))}</div>`:''}</div><div class="acts">${a}</div></div>`}
 function drawHist(){$$('#hseg button').forEach(b=>b.classList.toggle('on',b.dataset.s===H.status));
  const all=H.sites.reduce((s,x)=>s+x.c,0);$('#hchips').classList.toggle('show',H.sites.length>1||!!H.site||!!(H.q||H.status)&&!!H.multi);$('#hchips').innerHTML=chipsHTML(H.sites,H.site,all);
- $('#hc').textContent=H.items.length?t('h_count',H.items.length):'';$('#hclear').style.display=H.total?'':'none';
+ $('#hc').textContent=H.items.length?t('n_item',H.items.length):'';$('#hclear').style.display=H.total?'':'none';
  $('#hlist').innerHTML=H.items.map(histRow).join('');
  const em=$('#hempty'),none=!H.items.length,fl=!!(H.q||H.site||H.status)&&H.total>0;em.style.display=none?'block':'none';
  em.querySelector('h3').textContent=t(fl?'no_match':'h_empty_t');em.querySelector('p').textContent=t(fl?'no_match_s':'h_empty_s')}

@@ -1,6 +1,6 @@
 ; Sahab - installer (Inno Setup 6). Build: ISCC.exe installer\setup.iss
 #define AppName "Sahab"
-#define AppVer "2.2.0"
+#define AppVer "2.3.0"
 #define AppExe "Sahab.exe"
 #define Dist "..\dist_od\Sahab"
 #define Tools "..\dist\bin"
@@ -43,15 +43,15 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
 arabic.TaskDesktop=إنشاء اختصار على سطح المكتب
-arabic.TaskStartup=تشغيل البرنامج مع بدء ويندوز
+arabic.TaskStartup=تشغيل سحاب تلقائيًا عند بدء تشغيل ويندوز
 arabic.RunNow=تشغيل {#AppName} الآن
-arabic.NoWebView=لم يُعثر على Microsoft Edge WebView2 Runtime الذي يحتاجه البرنامج لعرض واجهته.%nهو موجود تلقائيًا في ويندوز 11 ومعظم أجهزة ويندوز 10. يمكنك المتابعة، ولو لم يفتح البرنامج ثبّته من موقع مايكروسوفت.
-arabic.KeepData=هل تريد الإبقاء على إعداداتك وسجل التنزيلات؟%n(ملفات الفيديو التي نزّلتها لا تُحذف في الحالتين.)
+arabic.NoWebView=لم يُعثر على Microsoft Edge WebView2 Runtime، وهو مكوّن مطلوب لعرض واجهة البرنامج.%nيتوفر هذا المكوّن افتراضيًا في ويندوز 11 ومعظم أجهزة ويندوز 10. يمكنك متابعة التثبيت، وإذا لم يفتح البرنامج فثبّت المكوّن من موقع مايكروسوفت.
+arabic.KeepData=هل تريد الاحتفاظ بالإعدادات وسجل التنزيلات؟%n(لا تُحذف الملفات المنزّلة في الحالتين.)
 english.TaskDesktop=Create a desktop shortcut
 english.TaskStartup=Start with Windows
 english.RunNow=Launch {#AppName} now
 english.NoWebView=Microsoft Edge WebView2 Runtime was not found; the app needs it to show its window.%nIt ships with Windows 11 and most Windows 10 PCs. You can continue, and if the app does not open, install it from Microsoft.
-english.KeepData=Keep your settings and download history?%n(The videos you downloaded are never deleted.)
+english.KeepData=Keep your settings and download history?%n(Your downloaded files are never deleted.)
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TaskDesktop}"; GroupDescription: "{cm:AdditionalIcons}"

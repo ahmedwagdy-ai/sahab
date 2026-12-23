@@ -79,9 +79,9 @@
   setInterval(()=>{for(const j of jobs)if(j.status==='scheduled'&&j.at&&j.at<=now()){j.at=0;run(j)}},2000);
   const J=id=>jobs.find(x=>x.id===id);
 
-  const UPD={current:'2.2.0',latest:'2.3.0',newer:true,url:'https://github.com/ahmedwagdy-ai/sahab/releases/tag/v2.3.0',notes:'• Faster playlist reading\n• Fixes for Instagram carousels'};
+  const UPD={current:'2.3.0',latest:'2.4.0',newer:true,url:'https://github.com/ahmedwagdy-ai/sahab/releases/tag/v2.4.0',notes:'• Faster playlist reading\n• Fixes for Instagram carousels'};
   window.MOCK={
-    init:async()=>({cfg:{...cfg},sysLang:'ar',jobs:JSON.parse(JSON.stringify(jobs)),version:'2026.11.23',tools:true,app_version:'2.2.0',external:Qs.get('ext')?[Qs.get('ext')]:[],data_dir:'C:\\Users\\Hassan\\AppData\\Roaming\\Sahab'}),
+    init:async()=>({cfg:{...cfg},sysLang:'ar',jobs:JSON.parse(JSON.stringify(jobs)),version:'2026.11.23',tools:true,app_version:'2.3.0',external:Qs.get('ext')?[Qs.get('ext')]:[],data_dir:'C:\\Users\\Hassan\\AppData\\Roaming\\Sahab'}),
     save_cfg:async c=>{Object.assign(cfg,c);return true},
     clipboard:async()=>Qs.get('clip')||window.MOCK_CLIP||'', pick_folder:async()=>'E:\\Videos',
     probe:async(url,o)=>{await new Promise(r=>setTimeout(r,500));const sc=codeOf(url);
@@ -106,7 +106,7 @@
     shutdown_cancel:async()=>true,force_close:async()=>{},
     check_app_update:async(force=false)=>{await new Promise(r=>setTimeout(r,force?700:100));const m=Qs.get('appupd');
       if(!force&&!cfg.upd_check)return{skipped:true};cfg.last_check=Math.floor(now());
-      if(m==='err')return{error:'<urlopen error timed out>'};if(m==='none')return{...UPD,latest:'2.2.0',newer:false};return{...UPD}},
+      if(m==='err')return{error:'<urlopen error timed out>'};if(m==='none')return{...UPD,latest:'2.3.0',newer:false};return{...UPD}},
     open_url:async u=>{if(!/^https:\/\//.test(u))return false;toast('open_url → '+u,'info');return true},
     open_extension_dir:async()=>{if(Qs.has('noext'))return false;return true},
     register_protocol:async()=>true,

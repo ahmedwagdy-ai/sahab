@@ -86,7 +86,7 @@ select,input[data-i]{height:44px}
 .clip{border-radius:18px;border:1.5px dashed var(--ac);background:var(--acs)}
 .clip svg{color:var(--ac)}
 .plhint{color:var(--ac)}
-.warn{border-radius:16px}
+#warn{border-radius:16px}
 .empty .art{background:transparent;border:1.5px solid var(--bd);color:var(--ac);border-radius:50%}
 /* links underlined like "Show in folder" */
 .job .lk,.job .link{text-decoration:underline;text-underline-offset:3px}
@@ -223,6 +223,8 @@ select,input[data-i]{height:44px}
 .rsch .tbtn{flex:none}.rsch .schs{order:9;flex-basis:100%;min-width:0}
 /* a modal dialog/sheet is open: background toasts go behind the scrim instead of covering its buttons */
 body:has(.dlg.show) .toasts,body:has(.sheet.show) .toasts{z-index:15}
+/* messages have no buttons: clicks go through them, and beside the open settings they move to the free side */
+.toasts{pointer-events:none}body:has(.panel.show) .toasts{inset-inline-end:auto;inset-inline-start:16px}
 .ibtn.on{border-color:var(--ac);color:var(--acx)}
 /* history page */
 .hist{display:none}
@@ -335,7 +337,68 @@ bdi.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #url{font-family:inherit;font-size:14px}
 
 /* 2-col option grids: minmax(0,1fr) so a long save path (nowrap) ellipsizes instead of pushing the card wider than the window */
-.grid,.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>*,.quick>*{min-width:0}.fbtn{min-width:0}.fbtn span.p{min-width:0}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>*{min-width:0}.fbtn{min-width:0}.fbtn span.p{min-width:0}
 
 /* URL box placeholder: one line with an ellipsis at narrow widths (it used to wrap and show a clipped 2nd line); RTL placeholder reads from the right */
 #url:placeholder-shown{white-space:nowrap;text-overflow:ellipsis}#url::placeholder{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}:root[dir=rtl] #url:placeholder-shown{direction:rtl}
+
+/* ===== v2.3: compact option toolbar, dropdown menus, one-line switches ===== */
+[hidden]{display:none!important}
+.quick{display:block;padding-top:14px}
+.tbw{container-type:inline-size}
+.obar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.obar .fld{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.obar .fld label{margin:0;font-size:11.5px;line-height:17px}
+.dd{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1.5px solid var(--bd);border-radius:14px;color:var(--tx);font-size:13px;font-weight:600;white-space:nowrap;min-width:0;max-width:260px;transition:border-color .15s,box-shadow .15s}
+.dd:hover{border-color:var(--ac)}
+.dd[aria-expanded=true]{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.dd svg,.sw2 svg{width:16px;height:16px}
+.dd .v{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dd .lead{display:grid;color:var(--mu)}
+.dd .cv{display:grid;margin-inline-start:auto;color:var(--mu);transition:transform .15s}.dd .cv svg{width:14px;height:14px}
+.dd[aria-expanded=true] .cv{transform:rotate(180deg)}
+.obar .fld[data-k=quality] .dd{min-width:120px}
+.seg.sw2{height:38px;width:auto;padding:2px;border-radius:14px;display:inline-flex;flex:none}
+.seg.sw2 button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 11px;border-radius:11px;font-size:13px}
+.sw2 .fm{font-size:10.5px;font-weight:500;color:var(--mu);letter-spacing:.2px}
+.seg.sw2 button.on .fm{color:inherit;opacity:.78}
+.advb{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 8px;border-radius:12px;font-size:13px;font-weight:500;color:var(--tx);white-space:nowrap;margin-inline-start:auto}
+.advb:hover{background:var(--s2)}.advb svg{width:14px;height:14px;color:var(--acx);transition:transform .15s}
+.advb[aria-expanded=true] svg{transform:rotate(180deg)}
+.dd:focus-visible,.advb:focus-visible,.sw2 button:focus-visible,.tog:focus-visible,.chip:focus-visible,.fbtn:focus-visible{outline:2px solid var(--acx);outline-offset:2px}
+/* narrower windows: drop the secondary bits so the toolbar stays on one row */
+@container (max-width:900px){.quick .obar{gap:8px}.quick .obar .lead{display:none}.quick .obar .dd{padding:0 10px}.quick .obar .dd[data-folder]{max-width:150px}.quick .obar .fld[data-k=quality] .dd{min-width:100px}.quick .obar .seg.sw2 button{padding:0 9px}.quick .obar .advb{padding:0 2px}}
+@container (max-width:740px){.quick .obar{gap:6px}.quick .obar .fm{display:none}.quick .obar .fld[data-k=quality] .dd{min-width:90px}}
+/* menu */
+.pop{position:fixed;z-index:70;min-width:180px;max-width:min(340px,calc(100vw - 16px));padding:6px;border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);overflow-y:auto;animation:in .12s}
+:root[data-theme=dark] .pop{background:rgb(34,30,30)}:root[data-theme=light] .pop{background:rgb(255,252,250)}
+.pop .ph{padding:6px 10px 7px;font-size:11.8px;color:var(--mu);line-height:1.5}
+.pop hr{border:0;border-top:1px solid var(--bd);margin:5px 10px}
+.pop .it{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;align-items:center;width:100%;min-height:34px;padding:6px 10px;border-radius:12px;text-align:start;font-size:13px;color:var(--tx);outline:0}
+.pop .it:hover,.pop .it:focus{background:var(--s2)}
+.pop .it:focus-visible{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.pop .ck{display:grid;color:var(--acx)}.pop .ck svg{width:16px;height:16px;stroke-width:2.4}
+.pop .m{display:flex;align-items:center;gap:7px;font-weight:500}.pop .it[aria-selected=true] .m{font-weight:700}
+.pop .d{display:block;font-size:11.8px;color:var(--mu);line-height:1.5;margin-top:1px;overflow-wrap:anywhere}
+.pop .row1{display:flex;align-items:center;gap:14px;justify-content:space-between}.pop .row1 .d{margin:0;white-space:nowrap}
+.pop .bg{font-size:10px;font-weight:600;line-height:15px;padding:0 5px;border-radius:5px;border:1px solid var(--bd);color:var(--mu)}
+/* advanced options, settings and dialog: a switch or a dropdown sits at the end of its own line */
+.fld .hint{min-height:0}
+.c-tog{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;cursor:pointer}
+.c-tog .tx{min-width:0}.c-tog label{cursor:pointer;margin-bottom:0}.c-tog .hint{margin-top:3px}
+.adv .c-tog label,.dlg .grid .c-tog label,.adv .fld label,.dlg .grid .fld label,.panel .fld label,.step .fld label{font-size:12.5px;color:var(--tx)}
+.tog{width:auto;height:auto;padding:0;border:0;background:none;border-radius:12px;flex:none;margin-top:1px}
+.c-tog:hover .sw{border-color:var(--ac)}
+#pbody .c-dd,.step .c-dd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pbody .c-dd label,.step .c-dd label{margin:0;min-width:0}
+#pbody .c-dd .dd,.step .c-dd .dd{flex:none;max-width:210px;height:36px}
+input[data-i]{height:38px;border-radius:14px;font-size:13px}
+.c-inp input{max-width:260px}.c-inp input::placeholder,.c-clip input::placeholder{direction:ltr}
+.c-clip .two input{flex:0 1 112px;min-width:0;text-align:center;direction:ltr}
+.fbtn{height:38px;border-radius:14px;font-size:13px}.fbtn svg{width:16px;height:16px}
+.adv.show{padding-top:14px;margin-top:14px;border-top:1px solid var(--bd)}
+/* posts with several items: number + thumbnail */
+.pi.car{grid-template-columns:22px 28px 44px minmax(0,1fr) auto auto}
+.pt{position:relative;width:44px;height:32px;border-radius:7px;overflow:hidden;background:var(--s3);display:grid;place-items:center;color:var(--mu)}
+.pt svg{width:15px;height:15px}.pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pi b{font-weight:600}

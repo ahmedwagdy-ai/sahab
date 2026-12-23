@@ -1,12 +1,12 @@
-"""README screenshots from the REAL 2.2 exe (offline, fake yt-dlp, sample titles).
-Writes docs/main-dark.png, docs/downloads.png, docs/history.png. usage: s16_readme.py [app_dir]"""
+"""README screenshots from the REAL exe (offline, fake yt-dlp, sample titles).
+Writes every docs/*.png except logo.png. usage: s16_readme.py [app_dir]"""
 import base64, json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s12
 if len(sys.argv) > 1: s12.APP = sys.argv[1]
 OUT = s12.ROOT + "/docs/"
 s12.prep()
-json.dump({"tag_name": "v2.2.0"}, open(s12.RUN + "/same.json", "w"))          # no update banner in README shots
+json.dump({"tag_name": "v2.3.0"}, open(s12.RUN + "/same.json", "w"))          # no update banner in README shots
 env = s12.env_for("file:///" + s12.RUN + "/same.json", fast=False)
 env.update(FAKE_TITLE="Building a Home Lab - Full Walkthrough", FAKE_CHAN="Tech Notes", FAKE_PL="Python Crash Course", FAKE_EP="Lesson")
 p = subprocess.Popen([s12.RUN + "/Sahab.exe"], env=env, cwd=s12.RUN)
@@ -20,8 +20,8 @@ try:
         open(OUT + name, "wb").write(base64.b64decode(r["result"]["data"])); print("wrote", OUT + name)
     ev("{if(SH)closeSheet();cfg.lang='en';cfg.theme='dark';cfg.confirm=false;cfg.folder='D:\\\\Downloads\\\\Sahab';saveCfg();applyAll()}")
     time.sleep(.5)
-    def add(u, at=None):
-        ev("api.add([%s],cleanO(cfg),null,null,%s)" % (json.dumps(u), "null" if at is None else str(int(at))))
+    def add(u, at=None):   # files go to the scratch folder; D:\Downloads\Sahab is only what the window shows
+        ev("api.add([%s],{...cleanO(cfg),folder:%s},null,null,%s)" % (json.dumps(u), json.dumps(s12.OUT.replace("/", "\\")), "null" if at is None else str(int(at))))
         time.sleep(.4)
     def name(part, title, chan):   # sample titles for jobs the fake never fetched (scheduled / failed at fetch)
         ev("{const j=[...jobs.values()].find(j=>j.url.includes(%s));if(j){j.title=%s;j.channel=%s;upsert(j)}}" % (json.dumps(part), json.dumps(title), json.dumps(chan)))
@@ -46,5 +46,17 @@ try:
     ev("document.querySelector('.nav[data-f=history]').click()"); time.sleep(1.2)
     ev("{document.querySelectorAll('#hlist .hrow .ttl').forEach(e=>{if(e.textContent.includes('geo1'))e.textContent='Live Concert - Full Show (2026)'})}")
     SHOT("history.png")
+    # the smaller shots of the table: Arabic, light theme, playlist dialog, settings
+    pg.call("Emulation.setDeviceMetricsOverride", width=1358, height=954, deviceScaleFactor=1, mobile=False)
+    def look(lang, theme):
+        ev("{cfg.lang='%s';cfg.theme='%s';filter='all';applyAll();document.querySelector('#scroll').scrollTop=0}" % (lang, theme)); time.sleep(.6)
+    look("ar", "dark"); SHOT("main-arabic.png")
+    look("en", "light"); SHOT("main-light.png")
+    look("en", "dark")
+    ev("openSettings()"); time.sleep(.7); SHOT("settings.png")
+    ev("{document.querySelector('#panel').classList.remove('show');hideScrim()}"); time.sleep(.4)
+    ev("{cfg.confirm=true;const u=document.querySelector('#url');u.value='https://www.youtube.com/playlist?list=PLfake2';u.dispatchEvent(new Event('input'));document.querySelector('#go').click()}")
+    s12.wait_for(ev, "document.querySelectorAll('#dlg .pi').length>0", 25); time.sleep(1)
+    SHOT("playlist-dialog.png")
 finally:
     s12.kill(); s12.reg_del_tree(s12.PROTO_KEY)

@@ -11,7 +11,9 @@ os.makedirs(RUN + "/bin")
 for n in ("yt-dlp", "ffmpeg", "ffprobe"):
     shutil.copy(R + f"/_test/fake/{n}.exe", RUN + f"/bin/{n}.exe")
 def kill():
-    subprocess.run(["powershell.exe", "-NoProfile", "-Command", "Get-Process Sahab,yt-dlp,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force"])
+    sys.argv, a = sys.argv[:1], sys.argv
+    import s12                       # path-scoped kill: only the test runs' own processes
+    sys.argv = a; s12.kill()
 kill(); time.sleep(1)
 env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333", WEBVIEW2_USER_DATA_FOLDER=RUN + "/wv",
            FAKE_LOG=RUN + "/argv.log", FAKE_TITLE="Sample reel", FAKE_CHAN="sample.account",
@@ -72,7 +74,7 @@ try:
     ev("document.querySelector('#dx').click()")
     # 6 login error inside the dialog
     add("https://www.instagram.com/p/login2/"); ev("document.querySelector('#go').click()")
-    time.sleep(2.5)
+    wait_for("document.querySelectorAll('#dlg .login').length", 20)
     check("dialog-login-box", ev("document.querySelectorAll('#dlg .login').length")==1)
     pg.shot(R + "/_ref/s11_dlglogin.png")
     # 7 clipboard bar (simulate via checkClip stub)

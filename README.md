@@ -19,7 +19,18 @@ Paste or drop any link · Send links from your browser · Schedule downloads · 
 
 <br>
 
-## 🆕 What's new in 2.2
+## 🆕 What's new in 2.3
+
+- **Compact options bar** — type, quality, audio language, subtitles and save folder sit in one row of small menus instead of large button groups. The confirm dialog uses the same controls.
+- **Clearer wording** — the Arabic and English texts were rewritten in a consistent, formal style. *No audio* is now an entry of the audio-language menu.
+- **Another quality is a new file** — downloading the same video again in 720p, or without sound, no longer collides with the first file; it is saved beside it as `… (720p)` or `… (no audio)`.
+- **Pause button is back** — the pause button of a running download was invisible (only `Space` worked).
+- **Long names** — a long save folder, playlist title or video title no longer sends a file to the wrong folder or gives several videos the same name; only the titles are shortened.
+- **Link read once** — after the confirm dialog, the download reuses the information already read (for up to 30 minutes) instead of reading the link a second time.
+- **Fixes** — correct file path and size for sites that offer one ready-made file, real total size for playlists and multi-item posts, no duplicated audio track, better size estimates (hidden when the size is unknown), and numbered items with previews, where available, in Instagram multi-item posts.
+
+<details>
+<summary><b>What came with 2.2</b></summary>
 
 - **Browser extension** — right-click any page, link or video → *Download with Sahab*. The link opens straight in the app ([details](#-browser-extension)).
 - **Drag & drop** — drop a link (or text containing links) anywhere on the window.
@@ -32,6 +43,8 @@ Paste or drop any link · Send links from your browser · Schedule downloads · 
 - **Keyboard shortcuts**, a **welcome screen** on first run, **search + site filters** for the downloads list, and an **update notice** when a new Sahab release is out (checks GitHub at most once a day; can be turned off).
 - Single window: opening a second Sahab (or a `sahab://` link) hands the link to the one already running.
 
+</details>
+
 <br>
 
 ## ✨ Why Sahab
@@ -40,10 +53,10 @@ Paste or drop any link · Send links from your browser · Schedule downloads · 
 
 |   |   |
 |---|---|
-| 🌐 **Any site, one box** | Paste a link from YouTube, Instagram, Facebook, TikTok, X, Reddit, Vimeo and more. Sahab recognises the site, shows its badge, and hides options the site can't honour. |
+| 🌐 **Any site, one box** | Paste a link from YouTube, Instagram, Facebook, TikTok, X, Reddit, Vimeo and more. Sahab recognises the site and shows its badge. Audio languages and subtitles depend on what the site provides. |
 | 🔐 **Login when a site asks** | If a site needs you signed in, Sahab says so and offers *Use Firefox / Edge / Chrome* to read your saved browser session — it never sees your password. |
 | 🎧 **Audio tracks, done right** | Arabic + English, Arabic only, original only, or all languages. If a track doesn't exist, it falls back — no duplicates, no failed downloads. |
-| 📋 **Playlists you control** | Tick the exact videos you want, set a range like `1-5, 8, 10-12`, start from newest, and skip what you already have. |
+| 📋 **Playlists you control** | Tick the exact videos you want, set a range like `1-5, 8, 10-12`, reverse the order, and skip previous downloads. |
 | ✅ **Confirm before you start** | A single dialog for format, tracks, subtitles and the video list, with a live **estimated size**. |
 | ⏸ **Pause & resume** | Per download. Closing the app asks before it cancels anything. |
 | ⏰ **Schedule** | Start a download at a set time today or tomorrow — handy for night-time data plans. |
@@ -82,7 +95,7 @@ Paste or drop any link · Send links from your browser · Schedule downloads · 
 
 ## 📥 Install
 
-1. Download **`Sahab-Setup-2.2.0.exe`** from the [Releases](../../releases) page.
+1. Download **`Sahab-Setup-2.3.0.exe`** from the [Releases](../../releases) page.
 2. Run it and click **Next → Next → Install**.
 3. Open **Sahab** from the Start menu or desktop.
 
@@ -91,7 +104,7 @@ Paste or drop any link · Send links from your browser · Schedule downloads · 
 - Needs **Microsoft Edge WebView2**, which ships with Windows 11 and most Windows 10 PCs. The installer warns you if it's missing.
 - The installer isn't code-signed yet, so Windows SmartScreen may warn on first run: **More info → Run anyway**.
 
-**Portable instead?** Download **`Sahab-Portable-2.2.0-win64.zip`**, unzip it anywhere and run `Sahab.exe`. Keep the folder together (`Sahab.exe`, `_internal`, `bin`, `extension`); settings and history are saved beside the exe.
+**Portable instead?** Download **`Sahab-Portable-2.3.0-win64.zip`**, unzip it anywhere and run `Sahab.exe`. Keep the folder together (`Sahab.exe`, `_internal`, `bin`, `extension`); settings and history are saved beside the exe.
 
 | | Setup | Portable |
 |---|---|---|
@@ -193,28 +206,28 @@ installer/             Inno Setup script (AR/EN wizard) + icon and banner genera
 design/                Design explorations: options, identity, full-app preview
 ```
 
-**Testing without the internet.** `_test/fake_ytdlp.py` imitates `yt-dlp`'s output, so every flow — playlists, pause/resume, errors, scheduling, history, drag & drop, `sahab://` links, the update button, tray, taskbar progress — is exercised against the *real* built `.exe` without downloading a byte (`_test/s11.py`–`s15.py`, `_test/unit_v22.py`).
+**Testing without the internet.** `_test/fake_ytdlp.py` imitates `yt-dlp`'s output, so every flow — playlists, pause/resume, errors, scheduling, history, drag & drop, `sahab://` links, the update button, tray, taskbar progress — is exercised against the *real* built `.exe` without downloading a byte (`_test/s11.py`–`s19_buttons.py`; `s19` clicks every button with a real mouse event). `_test/unit.py`, `unit_v22.py` and `unit_v23.py` test `app.py` directly, without the built app.
 
 <br>
 
 ## 🎛 What each option does
 
-Every option in the UI shows the real `yt-dlp` flag it uses.
+The `yt-dlp` flag behind each option:
 
 | Option | `yt-dlp` |
 |---|---|
 | Whole playlist / single video | `--yes-playlist` / `--no-playlist` |
 | Video range | `--playlist-items` |
-| Newest first | `--playlist-reverse` |
-| Skip already downloaded | `--download-archive` |
+| Reverse playlist order | `--playlist-reverse` |
+| Skip previous downloads | `--download-archive` |
 | Chapters (automatic) | `--embed-chapters` |
-| Remove sponsor segments | `--sponsorblock-remove` |
-| Download a clip | `--download-sections` |
-| Browser sign-in | `--cookies-from-browser` |
+| Remove non-essential segments (SponsorBlock) | `--sponsorblock-remove` |
+| Download part of the video | `--download-sections` |
+| Sign in with a browser | `--cookies-from-browser` |
 | Retry on disconnect | `--retries` `--fragment-retries` |
 | Speed limit | `--limit-rate` |
-| File name template | `-o` |
-| All audio languages | `--audio-multistreams` |
+| File name format | `-o` |
+| All available languages | `--audio-multistreams` |
 | Automatic retry when a site blocks the request | `--impersonate chrome` |
 
 <br>

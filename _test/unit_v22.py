@@ -80,7 +80,7 @@ def flog_reset():
 
 # ------------------------------------------------------------------ 1. version / config / init
 section("version, config keys, init payload")
-check("APP_VERSION is 2.2.0", app.APP_VERSION == "2.2.0")
+check("APP_VERSION is 2.3.0", app.APP_VERSION == "2.3.0")
 for k, v in (("first_run", True), ("upd_check", True), ("last_check", 0), ("skip_ver", "")):
     check(f"DEFAULTS[{k}] = {v!r}", app.DEFAULTS.get(k) == v)
 fresh = new_api("fresh")
@@ -95,7 +95,7 @@ upg = new_api("upgrader", settings={"lang": "ar", "folder": TMP, "history": [old
 check("upgrader (settings without first_run) -> first_run False", upg._cfg["first_run"] is False)
 check("old jobs get the 2.2 fields", all(k in upg._jobs["old1"] for k in app.JOB_NEW))
 ini = upg.init()
-check("init() app_version", ini.get("app_version") == "2.2.0")
+check("init() app_version", ini.get("app_version") == "2.3.0")
 check("init() data_dir", ini.get("data_dir") == os.path.join(TMP, "upgrader"))
 check("init() external is a list", ini.get("external") == [])
 check("init() cfg carries new keys", all(k in ini["cfg"] for k in ("first_run", "upd_check", "last_check", "skip_ver")))
@@ -298,20 +298,20 @@ def upd_json(name, d):
     return "file:///" + p.replace("\\", "/")
 
 
-os.environ["SAHAB_UPDATE_URL"] = upd_json("newer.json", {"tag_name": "v2.3.0", "html_url":
-                                                         "https://github.com/ahmedwagdy-ai/sahab/releases/tag/v2.3.0",
+os.environ["SAHAB_UPDATE_URL"] = upd_json("newer.json", {"tag_name": "v2.4.0", "html_url":
+                                                         "https://github.com/ahmedwagdy-ai/sahab/releases/tag/v2.4.0",
                                                          "body": "notes here"})
 r = up.check_app_update(True)
-check("newer release", r.get("newer") is True and r.get("latest") == "2.3.0" and r.get("current") == "2.2.0", r)
+check("newer release", r.get("newer") is True and r.get("latest") == "2.4.0" and r.get("current") == "2.3.0", r)
 check("url + notes", r.get("url", "").startswith("https://github.com/") and r.get("notes") == "notes here")
 check("last_check written", up._cfg["last_check"] >= now and
       json.load(open(os.path.join(TMP, "upd", "settings.json"), encoding="utf-8"))["last_check"] >= now)
 check("not forced within 24h -> skipped", up.check_app_update(False) == {"skipped": True})
 up.save_cfg({"last_check": 0})
 check("save_cfg cannot reset last_check", up._cfg["last_check"] >= now)
-os.environ["SAHAB_UPDATE_URL"] = upd_json("same.json", {"tag_name": "v2.2.0", "html_url": "https://github.com/x"})
+os.environ["SAHAB_UPDATE_URL"] = upd_json("same.json", {"tag_name": "v2.3.0", "html_url": "https://github.com/x"})
 r = up.check_app_update(True)
-check("same version -> newer False", r.get("newer") is False and r.get("latest") == "2.2.0", r)
+check("same version -> newer False", r.get("newer") is False and r.get("latest") == "2.3.0", r)
 os.environ["SAHAB_UPDATE_URL"] = upd_json("older.json", {"tag_name": "2.1.9"})
 check("older version -> newer False", up.check_app_update(True).get("newer") is False)
 os.environ["SAHAB_UPDATE_URL"] = upd_json("badurl.json", {"tag_name": "v9.0", "html_url": "javascript:alert(1)"})
@@ -324,13 +324,13 @@ check("bad JSON shape -> {error}", "error" in up.check_app_update(True))
 up._cfg["upd_check"] = False
 up._cfg["last_check"] = 0
 check("upd_check off -> skipped (not forced)", up.check_app_update(False) == {"skipped": True})
-os.environ["SAHAB_UPDATE_URL"] = upd_json("newer.json", {"tag_name": "v2.3.0", "html_url": "https://github.com/a"})
+os.environ["SAHAB_UPDATE_URL"] = upd_json("newer.json", {"tag_name": "v2.4.0", "html_url": "https://github.com/a"})
 check("upd_check off but forced -> checks", up.check_app_update(True).get("newer") is True)
 up._cfg.update(upd_check=True, last_check=0, skip_ver="")
 up._calls.clear()
 up._bg_update_check()
-check("background check pushes onAppUpdate", [c[1]["latest"] for c in up._calls if c[0] == "onAppUpdate"] == ["2.3.0"])
-up._cfg.update(last_check=0, skip_ver="2.3.0")
+check("background check pushes onAppUpdate", [c[1]["latest"] for c in up._calls if c[0] == "onAppUpdate"] == ["2.4.0"])
+up._cfg.update(last_check=0, skip_ver="2.4.0")
 up._calls.clear()
 up._bg_update_check()
 check("skip_ver suppresses onAppUpdate", not [c for c in up._calls if c[0] == "onAppUpdate"])
@@ -395,8 +395,9 @@ flog_reset()
 j, jid = run("https://www.youtube.com/watch?v=dl403")
 dl = [a for a in flog() if "--progress" in a]
 check("403 on download -> download retried with impersonation -> done",
-      j["status"] == "done" and j["imp"] is True and len(dl) == 2 and "--impersonate" in dl[1]
-      and "--impersonate" not in dl[0], (j["status"], j["error"], dl))
+      j["status"] == "done" and j["imp"] is True and len(dl) == 3 and "--impersonate" in dl[2]
+      and not any("--impersonate" in a for a in dl[:2]) and "--load-info-json" in dl[0]   # saved data, link, link+imp
+      and dl[1][-1] == dl[2][-1] == j["url"], (j["status"], j["error"], dl))
 
 for url, code, imp in (("https://www.youtube.com/watch?v=geo1", "geo", False),
                        ("https://www.youtube.com/watch?v=removed1", "removed", False),
@@ -632,7 +633,7 @@ check("site_of yt/ig/fb/tt/x/web", [app.site_of(u)[0] for u in (
 check("needs_login", app.needs_login("Use --cookies-from-browser", {"cookies": "none"})
       and not app.needs_login("Use --cookies-from-browser", {"cookies": "edge"}))
 check("want_pl playlist url", app.want_pl("https://www.youtube.com/playlist?list=PL1", {}))
-check("formats aren", app.formats({"tracks": "aren"})[1].startswith("bv+ba[language^=ar]+ba[language^=en]"))
+check("formats aren", "+ba[language^=ar]+ba[language^=en]/" in app.formats({"tracks": "aren"})[1])
 a = app.build_args({**app.OPT_DEFAULTS}, "C:\\o", True, [3, 4], "C:\\a.txt")
 check("build_args playlist items + archive", "--playlist-items" in a and "--download-archive" in a)
 flog_reset()
